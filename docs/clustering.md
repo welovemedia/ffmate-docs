@@ -132,7 +132,7 @@ For more details on how debugging works in FFmate, see [Debugging](/docs/debuggi
 
 FFmate needs a **PostgreSQL** server that all FFmate instances can reach. You’ve got a few ways to get there, depending on your environment and comfort level.
 
-- **For local development**, Docker is usually the quickest route. Pull the official image, run a container, and you’ll have a database ready in minutes.  
+- **For local development**, Docker is usually the quickest way. Pull the official image, run a container, and you’ll have a database ready in minutes.  
 
     [Postgres on Docker Hub](https://hub.docker.com/_/postgres)
 

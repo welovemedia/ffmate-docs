@@ -403,7 +403,7 @@ Each FFmate instance counts only its own events, starting from `0` every time it
     ```
 
 *   **REST API GaugeVec**
-    *   `ffmate_rest_api{method, path}` – Counts all incoming HTTP requests, labeled by the HTTP method and the API route. Routes with a `uuid` share one series, for example `/api/v1/tasks/{uuid}`.
+    *   `ffmate_rest_api{method, path}` – Counts all incoming HTTP requests, labeled by the HTTP method and the API endpoint. Endpoints with a `uuid` share one series, for example `/api/v1/tasks/{uuid}`.
 
     #### Example
     ```plain

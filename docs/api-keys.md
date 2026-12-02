@@ -30,23 +30,23 @@ curl 'http://localhost:3000/api/v1/tasks' \
      -H 'X-API-Key: ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A'
 ```
 
-API keys work on every protected route, for example `/api/v1/tasks`, `/api/v1/presets` and `/metrics`. If a request has both an API key and basic auth credentials, FFmate only checks the API key.
+API keys work on every protected endpoint, for example `/api/v1/tasks`, `/api/v1/presets` and `/metrics`. If a request has both an API key and basic auth credentials, FFmate only checks the API key.
 
 ::: info Note
 - An unknown, rotated or deleted key gets `401` with `{"error":"invalid api key"}`.
-- A key without the access level a route needs gets `403` with `{"error":"api key has insufficient access for this route"}`.
+- A key without the access level an endpoint needs gets `403` with `{"error":"api key has insufficient access for this route"}`.
 :::
 
 ### Access Levels
 
-The access level restricts which routes an API key can call:
+The access level restricts which endpoints an API key can call:
 
-| Routes | `read` access | `write` access |
+| Endpoints | `read` access | `write` access |
 |---|---|---|
 | `GET` on `/api/v1/tasks`, `/api/v1/batches`, `/api/v1/presets`, `/api/v1/watchfolders`, `/api/v1/webhooks`, `/api/v1/clients` and `/api/v1/settings` | allowed | allowed |
 | `POST`, `PUT`, `PATCH` and `DELETE` on `/api/v1/tasks`, `/api/v1/batches`, `/api/v1/presets`, `/api/v1/watchfolders`, `/api/v1/webhooks`, `/api/v1/settings` and `/api/v1/debug` | `403` | allowed |
-| Every route under `/api/v1/apikeys` | `403` | `403` |
-| All other protected routes, e.g. `/metrics` | allowed | allowed |
+| Every endpoint under `/api/v1/apikeys` | `403` | `403` |
+| All other protected endpoints, e.g. `/metrics` | allowed | allowed |
 
 An API key with `read` access can list and view tasks, presets, watchfolders and webhooks. Creating, changing, canceling, restarting or deleting them needs an API key with `write` access.
 
@@ -99,7 +99,7 @@ Requests without a `name`, or with an `access` other than `read` or `write`, are
 
 The response adds these read-only fields:
 
-- **`uuid`** – Identifies the API key in the routes below.
+- **`uuid`** – Identifies the API key in the endpoints below.
 - **`prefix`** – The first 12 characters of the key, e.g. `ffm_f2paiZBr`. Every key starts with `ffm_`, and the rest of the prefix changes when the API key is rotated.
 - **`key`** – The full key. FFmate returns it only when an API key is created or rotated.
 - **`createdAt`** and **`updatedAt`** – When the API key was created and last changed. Rotating a key changes `updatedAt`.
