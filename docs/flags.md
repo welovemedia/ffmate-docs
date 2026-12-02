@@ -1,14 +1,15 @@
 ---
 title: "FFmate Command-Line Flags"
 outline: [2, 3]
-description: "Every FFmate command and flag: server options such as port, database, labels and basic auth, and the update and version commands."
+description: "Every FFmate command and flag: server options such as port, database, labels and basic auth, and the mcp, update and version commands."
 ---
 
 # Command-Line Interface (CLI)
 
-FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides three distinct commands:
+FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides four distinct commands:
 
 * `server:` This is the main command that runs FFmate.
+* `mcp:` This command starts the MCP server, which connects AI assistants and agents to a running FFmate instance.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
 
@@ -204,6 +205,46 @@ The Web UI receives live updates over a WebSocket connection (`/api/v1/ws`), so 
   ffmate server --debug="*:task,*:watchfolder"
   ```
 The full debugging guide can be found in the [debugging documentation](/docs/debugging.md).
+
+## MCP Command
+
+The `mcp` command starts the [MCP server](/docs/mcp.md). It has two subcommands: `ffmate mcp stdio` for AI applications that start the MCP server themselves, and `ffmate mcp http` for AI applications that connect over HTTP. The MCP server doesn't run tasks. It passes every request on to the FFmate instance that `--server` points to.
+
+### `--server` {#mcp-server}
+
+*   **Syntax:** `--server <url>` or `--server="<url>"`
+*   **Purpose:** Sets the FFmate instance the MCP server connects to. This flag is mandatory for both subcommands.
+*   **Value:** The URL of the FFmate instance, starting with `http://` or `https://`.
+*   **Default:** None. Without it, the command ends with `required flag(s) "server" not set`.
+*   **Example:** `ffmate mcp stdio --server="http://localhost:3000"`
+
+### `--basic-auth` {#mcp-basic-auth}
+
+*   **Syntax:** `--basic-auth <credentials>` or `--basic-auth="<credentials>"`
+*   **Purpose:** Sets the credentials `ffmate mcp stdio` uses for an FFmate instance that runs with [`--basic-auth`](#basic-auth).
+*   **Value:** Either `username:password` or an [API key](/docs/api-keys.md).
+*   **Default:** No credentials.
+*   **Example:** `ffmate mcp stdio --server="http://localhost:3000" --basic-auth="admin:a-long-random-password"`
+
+`ffmate mcp http` doesn't have this flag. It takes the credentials from each request. See [Connecting over HTTP](/docs/mcp.md#connecting-over-http).
+
+### `--host` {#mcp-host}
+
+*   **Syntax:** `--host <address>` or `--host="<address>"`
+*   **Purpose:** Sets the network interface `ffmate mcp http` listens on.
+*   **Value:** An IP address or hostname.
+*   **Default:** `127.0.0.1`. Only AI applications on the same computer can connect.
+*   **Example:** `ffmate mcp http --server="http://localhost:3000" --host="0.0.0.0"`
+
+### `--port` {#mcp-port}
+
+*   **Syntax:** `--port <number>`
+*   **Purpose:** Sets the port `ffmate mcp http` listens on.
+*   **Value:** A port number.
+*   **Default:** `3001`. The MCP server is reachable at `http://127.0.0.1:3001/mcp`.
+*   **Example:** `ffmate mcp http --server="http://localhost:3000" --port 3100`
+
+The `mcp` command also accepts [`--debug`](#debug), for example `--debug="*:mcp"`.
 
 ## Update Command
 
