@@ -1,6 +1,6 @@
 ---
 title: "FFmate FAQ"
-description: "Answers to common FFmate questions about installing, tasks, presets, watchfolders, webhooks, clustering and security."
+description: "Answers to common FFmate questions about installing, tasks, presets, watchfolders, webhooks, API keys, the MCP server, clustering and security."
 ---
 
 # FFmate FAQ
@@ -99,9 +99,59 @@ Learn more → [`--host`](/docs/flags#host) and [`--basic-auth`](/docs/flags#bas
 <details>
 <summary>How do I protect FFmate with a username and password?</summary>
 
-Start the server with `--basic-auth`, e.g. `ffmate server --basic-auth="admin:secret"`. The API, the Web UI and `/metrics` then need the username and password. `/health`, `/api/v1/version` and the Swagger UI stay open. The browser asks for them when opening the Web UI. Scripts and other programs can use an [API key](/docs/api-keys.md) instead of the password.
+Start the server with `--basic-auth`, e.g. `ffmate server --basic-auth="admin:secret"`. The API, the Web UI and `/metrics` then need the username and password. `/health`, `/api/v1/version` and the Swagger UI stay open. The browser asks for them when opening the Web UI. Scripts and applications can use an [API key](/docs/api-keys.md) instead of basic auth.
 
 Learn more → [`--basic-auth`](/docs/flags#basic-auth)
+</details>
+
+<details>
+<summary>How do I let a script or application call the API without the username and password?</summary>
+
+Create an API key and send it in the `X-API-Key` header, e.g. `curl -H 'X-API-Key: ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A' http://localhost:3000/api/v1/tasks`. API keys are created on the API keys page of the Web UI or with `POST /api/v1/apikeys`. They only work on an FFmate instance started with `--basic-auth`.
+
+Learn more → [API Keys](/docs/api-keys)
+</details>
+
+<details>
+<summary>What is the difference between an API key with read access and one with write access?</summary>
+
+An API key with `read` access can list and view tasks, presets, watchfolders and webhooks. Creating, changing, canceling, restarting or deleting them needs an API key with `write` access. For example, a monitoring dashboard gets `read` access and a render farm scheduler gets `write` access.
+
+Learn more → [Access Levels](/docs/api-keys#access-levels)
+</details>
+
+<details>
+<summary>What do I do when an API key is lost or leaked?</summary>
+
+Rotate it. FFmate returns a new key, and the previous key stops working at once. The API key keeps its name and access level. FFmate shows the full key only when an API key is created or rotated, so a lost key can't be shown again.
+
+Learn more → [Rotating an API Key](/docs/api-keys#rotating-an-api-key)
+</details>
+
+## AI Assistants and Agents
+
+<details>
+<summary>Can I use FFmate from an AI assistant such as Claude?</summary>
+
+Yes. FFmate has an MCP server that lets AI assistants and agents create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers one tool for each endpoint of the REST API, for example `createTask` and `listTasks`.
+
+Learn more → [MCP Server](/docs/mcp)
+</details>
+
+<details>
+<summary>How do I connect an AI application to FFmate?</summary>
+
+AI applications that support MCP bundles, for example Claude Desktop, install the `.mcpb` file that comes with each FFmate release. Other AI applications start the MCP server with `ffmate mcp stdio --server=http://localhost:3000`, or connect over HTTP to an MCP server started with `ffmate mcp http --server=http://localhost:3000`. In all three cases an FFmate instance must already be running.
+
+Learn more → [Connecting with stdio](/docs/mcp#connecting-with-stdio) and [Connecting over HTTP](/docs/mcp#connecting-over-http)
+</details>
+
+<details>
+<summary>Does the MCP server work when FFmate runs with a username and password?</summary>
+
+Yes. The MCP server passes on basic auth credentials or an [API key](/docs/api-keys). With `ffmate mcp stdio`, set them with `--basic-auth`. With `ffmate mcp http`, the AI application sends them with each request. An assistant that should only read gets an API key with `read` access.
+
+Learn more → [MCP Server](/docs/mcp)
 </details>
 
 ## Tasks
