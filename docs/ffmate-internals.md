@@ -285,7 +285,7 @@ Every message is a JSON object with a `subject` and a `payload`. The payload is 
 ```
 
 | Subject | Sent when |
-|---|---|
+| --- | --- |
 | `task:created`, `task:updated`, `task:deleted` | A task is created, changes or is deleted. |
 | `preset:created`, `preset:updated`, `preset:deleted` | A preset is created, changes or is deleted. |
 | `watchfolder:created`, `watchfolder:updated`, `watchfolder:deleted` | A watchfolder is created, changes or is deleted. `watchfolder:updated` is also sent after every scan. |

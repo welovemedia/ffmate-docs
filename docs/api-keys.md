@@ -42,7 +42,7 @@ API keys work on every protected endpoint, for example `/api/v1/tasks`, `/api/v1
 The access level restricts which endpoints an API key can call:
 
 | Endpoints | `read` access | `write` access |
-|---|---|---|
+| --- | --- | --- |
 | `GET` on `/api/v1/tasks`, `/api/v1/batches`, `/api/v1/presets`, `/api/v1/watchfolders`, `/api/v1/webhooks`, `/api/v1/clients` and `/api/v1/settings` | allowed | allowed |
 | `POST`, `PUT`, `PATCH` and `DELETE` on `/api/v1/tasks`, `/api/v1/batches`, `/api/v1/presets`, `/api/v1/watchfolders`, `/api/v1/webhooks`, `/api/v1/settings` and `/api/v1/debug` | `403` | allowed |
 | Every endpoint under `/api/v1/apikeys` | `403` | `403` |

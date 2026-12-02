@@ -243,7 +243,7 @@ docker run -it --rm --user 1000:1000 \
 The Docker image supports these environment variables:
 
 | Variable | Description | Default |
-|---|---|---|
+| --- | --- | --- |
 | `PORT` | The port FFmate listens on inside the container. When changing it, change the `-p` mapping too. | `3000` |
 | `DATABASE` | Path to the SQLite database, or a `postgresql://` URI for [clustering](/docs/clustering.md). | `/app/db/sqlite.db` |
 | `MAX_CONCURRENT_TASKS` | Maximum number of FFmpeg tasks running at the same time. | `3` |
