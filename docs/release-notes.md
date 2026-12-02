@@ -19,6 +19,10 @@ An overview of new features, enhancements, and bug fixes for each version.
   Added support for API keys to access the REST API. API keys can be created in the Web UI or through the REST API. For details, see [API Keys](/docs/api-keys.md).
   <!-- commits: b2eab6014 (ffmate-ui cb3f2e6ec) -->
 
+- **MCP Server**
+  Added an MCP server that lets AI assistants and agents create and follow tasks and manage presets, watchfolders and webhooks. Start it with `ffmate mcp`, or install the MCP bundle that comes with each release. For details, see [MCP Server](/docs/mcp.md).
+  <!-- commits: 38e7b8c83, 3ce07cc83 -->
+
 - **FFmate Instance Labels in Task Details**
   Task details in the Web UI now show the labels of the FFmate instance that ran the task. For details, see [Task Details](/docs/web-ui.md#task-details).
   <!-- commits: e39f91369 (ffmate-ui 0585d88ae) -->
@@ -94,6 +98,10 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **Swagger UI**
   Requests sent with **Try it out** in the Swagger UI now go to the address the Swagger UI was opened from, instead of always to `localhost`. For details, see [Swagger](/docs/swagger.md).
   <!-- commits: c9a968bdc -->
+
+- **Swagger UI Parameters**
+  The Swagger UI now has the `uuid` field for updating presets, watchfolders and webhooks, so **Try it out** works for them. For details, see [Swagger](/docs/swagger.md).
+  <!-- commits: 38e7b8c83 -->
 
 - **Clients Pagination**
   Pagination with `page` and `perPage` now works in `GET /api/v1/clients`. For details, see [Client Endpoint](/docs/ffmate-internals.md#client-endpoint).
