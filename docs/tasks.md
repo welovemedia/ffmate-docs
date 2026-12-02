@@ -14,15 +14,15 @@ Every task follows a structured **lifecycle**, progressing from submission to ex
 
 Before diving into task execution, let's first go through the **lifecycle** of tasks and their corresponding **statuses** in FFmate.
 
-| Status            | Description                                       |
-|-------------------|---------------------------------------------------|
-| `QUEUED`          | The task is waiting in the processing queue      |
-| `PRE_PROCESSING`  | The task's pre-processing script is running      |
-| `RUNNING`         | The main FFmpeg command is currently executing   |
-| `POST_PROCESSING` | The task's post-processing script is running     |
-| `DONE_SUCCESSFUL` | The task completed successfully                  |
-| `DONE_ERROR`      | The task encountered an error and failed         |
-| `DONE_CANCELED`   | The task was manually canceled before completion |
+| Status | Description |
+| --- | --- |
+| `QUEUED` | The task is waiting in the processing queue |
+| `PRE_PROCESSING` | The task's pre-processing script is running |
+| `RUNNING` | The main FFmpeg command is currently executing |
+| `POST_PROCESSING` | The task's post-processing script is running |
+| `DONE_SUCCESSFUL` | The task completed successfully |
+| `DONE_ERROR` | The task encountered an error and failed |
+| `DONE_CANCELED` | The task was manually canceled before completion |
 
 ### Task Flow:
 The diagram below shows how a task progresses through its lifecycle in FFmate
@@ -189,7 +189,7 @@ This is a powerful feature for:
 When a task sets a `preset`, FFmate fills in the task from the preset as follows:
 
 | Setting | Result |
-|---|---|
+| --- | --- |
 | `command` | Always taken from the preset. The task's own `command` is ignored. |
 | `inputFile`, `name`, `metadata` | Always taken from the task. |
 | `outputFile`, `priority`, `preProcessing`, `postProcessing` | Taken from the preset only if the task doesn't set them. |

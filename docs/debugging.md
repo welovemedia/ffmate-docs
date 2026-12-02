@@ -115,15 +115,15 @@ The value for `--debug` is a comma-separated string of rules that you can combin
 
 ### Common Examples
 
-| Goal                                                | Command                                                |
-| --------------------------------------------------- | ------------------------------------------------------ |
-| **Default (status, warnings, errors)**              | `ffmate server` (or `--debug="info:?,warn:?,error:?"`)  |
-| **See everything**                                  | `ffmate server --debug="*"`                            |
-| **See all `info` + `error` logs**                   | `ffmate server --debug="info:?,error:?"`                |
-| **Focus on tasks and watch folders**                | `ffmate server --debug="*:task,*:watchfolder"`         |
-| **See all errors + API calls**                      | `ffmate server --debug="error:?,debug:http"`           |
-| **Everything except debug noise**                   | `ffmate server --debug="*,-debug:?"`                   |
-| **No logs**                                         | `ffmate server --debug=""`                             |
+| Goal | Command |
+| --- | --- |
+| **Default (status, warnings, errors)** | `ffmate server` (or `--debug="info:?,warn:?,error:?"`) |
+| **See everything** | `ffmate server --debug="*"` |
+| **See all `info` + `error` logs** | `ffmate server --debug="info:?,error:?"` |
+| **Focus on tasks and watch folders** | `ffmate server --debug="*:task,*:watchfolder"` |
+| **See all errors + API calls** | `ffmate server --debug="error:?,debug:http"` |
+| **Everything except debug noise** | `ffmate server --debug="*,-debug:?"` |
+| **No logs** | `ffmate server --debug=""` |
 
 
 ## Setting debug from the API

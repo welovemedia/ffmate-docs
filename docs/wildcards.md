@@ -19,10 +19,10 @@ Wildcards work in:
 
 These wildcards return the **complete file path**, including the directory, filename, and extension.
 
-| Wildcard         | Description                          | Example Output          |
-|-----------------|----------------------------------|-------------------------|
-| `${INPUT_FILE}`  | Full path of the input file      | `/source/input.mp4`     | 
-| `${OUTPUT_FILE}` | Full path of the output file     | `/destination/output.mp4`    |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${INPUT_FILE}` | Full path of the input file | `/source/input.mp4` |
+| `${OUTPUT_FILE}` | Full path of the output file | `/destination/output.mp4` |
 #### Example:
 
 ```sh
@@ -39,12 +39,12 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 These wildcards return the **filename** from the full path, either with or without the extension.
 
-| Wildcard               | Description                                         | Example Output    |
-|------------------------|-----------------------------------------------------|-------------------|
-| `${INPUT_FILE_BASE}`   | Filename with extension (without the path)         | `input.mp4`      |
-| `${OUTPUT_FILE_BASE}`  | Filename with extension (without the path)         | `output.mp4`     |
-| `${INPUT_FILE_BASENAME}` | Filename without extension                        | `input`          |
-| `${OUTPUT_FILE_BASENAME}` | Filename without extension                        | `output`         |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${INPUT_FILE_BASE}` | Filename with extension (without the path) | `input.mp4` |
+| `${OUTPUT_FILE_BASE}` | Filename with extension (without the path) | `output.mp4` |
+| `${INPUT_FILE_BASENAME}` | Filename without extension | `input` |
+| `${OUTPUT_FILE_BASENAME}` | Filename without extension | `output` |
 
 
 #### Example:
@@ -71,12 +71,12 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 These wildcards return **the file extension** and the **directory path**.
 
-| Wildcard                  | Description                               | Example Output    |
-|---------------------------|-------------------------------------------|-------------------|
-| `${INPUT_FILE_EXTENSION}` | File extension of the input file         | `.mp4`           |
-| `${OUTPUT_FILE_EXTENSION}` | File extension of the output file        | `.mp4`           |
-| `${INPUT_FILE_DIR}`       | Directory path of the input file         | `/source`        |
-| `${OUTPUT_FILE_DIR}`      | Directory path of the output file        | `/destination`        |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${INPUT_FILE_EXTENSION}` | File extension of the input file | `.mp4` |
+| `${OUTPUT_FILE_EXTENSION}` | File extension of the output file | `.mp4` |
+| `${INPUT_FILE_DIR}` | Directory path of the input file | `/source` |
+| `${OUTPUT_FILE_DIR}` | Directory path of the output file | `/destination` |
 #### Example:
 
 ```sh
@@ -99,16 +99,16 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 These wildcards return the **current date and time** values when the task runs.
 
-| Wildcard                   | Description                                | Example Output   |
-|----------------------------|--------------------------------------------|------------------|
-| `${DATE_YEAR}`             | Full year (4 digits)                      | `2024`           |
-| `${DATE_SHORTYEAR}`        | Short year (last 2 digits)                | `24`             |
-| `${DATE_MONTH}`            | Month number (01-12)                      | `01`             |
-| `${DATE_DAY}`              | Day of the month (01-31)                   | `15`             |
-| `${DATE_WEEK}`             | ISO week number (1-53)                    | `3`              |
-| `${TIME_HOUR}`             | Hour (24-hour format, 00-23)              | `14`             |
-| `${TIME_MINUTE}`           | Minute (00-59)                            | `05`             |
-| `${TIME_SECOND}`           | Second (00-59)                            | `32`             |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${DATE_YEAR}` | Full year (4 digits) | `2024` |
+| `${DATE_SHORTYEAR}` | Short year (last 2 digits) | `24` |
+| `${DATE_MONTH}` | Month number (01-12) | `01` |
+| `${DATE_DAY}` | Day of the month (01-31) | `15` |
+| `${DATE_WEEK}` | ISO week number (1-53) | `3` |
+| `${TIME_HOUR}` | Hour (24-hour format, 00-23) | `14` |
+| `${TIME_MINUTE}` | Minute (00-59) | `05` |
+| `${TIME_SECOND}` | Second (00-59) | `32` |
 
 #### Example:
 
@@ -133,12 +133,12 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 These wildcards return **Unix timestamps** based on the current system time.
 
-| Wildcard                      | Description                                | Example Output          |
-|--------------------------------|--------------------------------------------|-------------------------|
-| `${TIMESTAMP_SECONDS}`        | Unix timestamp in seconds                 | `1705318712`           |
-| `${TIMESTAMP_MILLISECONDS}`   | Unix timestamp with milliseconds precision | `1705318712123`         |
-| `${TIMESTAMP_MICROSECONDS}`   | Unix timestamp with microseconds precision | `1705318712123456`      |
-| `${TIMESTAMP_NANOSECONDS}`    | Unix timestamp with nanoseconds precision  | `1705318712123456789`   |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${TIMESTAMP_SECONDS}` | Unix timestamp in seconds | `1705318712` |
+| `${TIMESTAMP_MILLISECONDS}` | Unix timestamp with milliseconds precision | `1705318712123` |
+| `${TIMESTAMP_MICROSECONDS}` | Unix timestamp with microseconds precision | `1705318712123456` |
+| `${TIMESTAMP_NANOSECONDS}` | Unix timestamp with nanoseconds precision | `1705318712123456789` |
 
 
 #### Example:
@@ -167,9 +167,9 @@ You can reference any key that was:
 - **Provided during task creation** via the `metadata` object, or  
 - **Automatically populated** by FFmate (for example, when a task is triggered by a watchfolder).  
 
-| Wildcard Pattern            | Description                                     |
-|-----------------------------|-------------------------------------------------|
-| `${METADATA_<json-path>}`   | Inserts the value from the `metadata` object at the given JSON path. If the path doesn't exist, it's replaced with nothing. |
+| Wildcard Pattern | Description |
+| --- | --- |
+| `${METADATA_<json-path>}` | Inserts the value from the `metadata` object at the given JSON path. If the path doesn't exist, it's replaced with nothing. |
 
 ---
 
@@ -218,9 +218,9 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 This wildcard returns the **source** of the task: either `api` or `watchfolder`.
 
-| Wildcard    | Description                                                | Example Output        |
-|-------------|------------------------------------------------------------|------------------------|
-| `${SOURCE}` | Returns the source that triggered the task (either API or watchfolder) | `api` or `watchfolder`  |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${SOURCE}` | Returns the source that triggered the task (either API or watchfolder) | `api` or `watchfolder` |
 
 ---
 
@@ -263,9 +263,9 @@ esac
 This wildcard returns the full, resolved path to the `FFmpeg` executable as configured in FFmate (see [command-line flags](/docs/flags.md#ffmpeg)). It is particularly useful for advanced workflows that require chaining multiple `ffmpeg` calls within a single command, such as **two-pass encoding**.
 
 
-| Wildcard    | Description                                  | Example Output      |
-|-------------|----------------------------------------------|---------------------|
-| `${FFMPEG}` | Returns the full path to the FFmpeg executable | `/usr/bin/ffmpeg`   |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${FFMPEG}` | Returns the full path to the FFmpeg executable | `/usr/bin/ffmpeg` |
 
 #### Example: Two-Pass VP9 Encoding
 
@@ -284,9 +284,9 @@ This command performs a two-pass VP9 encode. FFmate **automatically** prepends t
 
 This wildcard generates **random unique identifiers**.
 
-| Wildcard       | Description                        | Example Output                                  |
-|---------------|------------------------------------|------------------------------------------------|
-| `${UUID}`     | Randomly generated UUID (v4)      | `550e8400-e29b-41d4-a716-446655440000`        |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${UUID}` | Randomly generated UUID (v4) | `550e8400-e29b-41d4-a716-446655440000` |
 
 
 #### Example:
@@ -313,10 +313,10 @@ FFmate resolves `inputFile` and `outputFile` once, when the task starts. A `${UU
 
 These wildcards return the **operating system name** and **CPU architecture**.
 
-| Wildcard       | Description                        | Example Output  |
-|---------------|------------------------------------|----------------|
-| `${OS_NAME}`  | Operating system name             | `linux`        |
-| `${OS_ARCH}`  | CPU architecture                  | `amd64`        |
+| Wildcard | Description | Example Output |
+| --- | --- | --- |
+| `${OS_NAME}` | Operating system name | `linux` |
+| `${OS_ARCH}` | CPU architecture | `amd64` |
 
 #### Example:
 

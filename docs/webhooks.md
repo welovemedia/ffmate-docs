@@ -21,19 +21,19 @@ Direct webhooks are only available for the following events. A task accepts the 
 
 ### Task Events
 
-| Event           | Description                                      |
-|-----------------|--------------------------------------------------|
-| `task.created`  | Triggered when a new task is added               |
-| `task.updated`  | Triggered when a task’s status or details change |
-| `task.deleted`  | Triggered when a task is deleted                 |
+| Event | Description |
+| --- | --- |
+| `task.created` | Triggered when a new task is added |
+| `task.updated` | Triggered when a task’s status or details change |
+| `task.deleted` | Triggered when a task is deleted |
 
 ### Preset Events
 
-| Event            | Description                                   |
-|------------------|-----------------------------------------------|
-| `preset.created` | Triggered when a new preset is created        |
+| Event | Description |
+| --- | --- |
+| `preset.created` | Triggered when a new preset is created |
 | `preset.updated` | Triggered when an existing preset is modified |
-| `preset.deleted` | Triggered when a preset is removed            |
+| `preset.deleted` | Triggered when a preset is removed |
 
 
 Global and direct webhooks can work together. For example: 
@@ -68,49 +68,49 @@ FFmate supports a range of webhook events, organized into categories based on wh
 
 ### Task Events:
 
-| Event              | Description |
-|--------------------|-------------|
-| `task.created`    | Triggered when a new task is added |
-| `task.updated`    | Triggered when a task's status or details are updated |
-| `task.deleted`    | Triggered when a task is deleted |
+| Event | Description |
+| --- | --- |
+| `task.created` | Triggered when a new task is added |
+| `task.updated` | Triggered when a task's status or details are updated |
+| `task.deleted` | Triggered when a task is deleted |
 
 ---
 
 ### Batch Events:
 
-| Event              | Description |
-|--------------------|-------------|
-| `batch.created`   | Triggered when a new batch of tasks is created |
-| `batch.finished`  | Triggered when a batch of tasks is completed |
+| Event | Description |
+| --- | --- |
+| `batch.created` | Triggered when a new batch of tasks is created |
+| `batch.finished` | Triggered when a batch of tasks is completed |
 
 ---
 
 ### Preset Events:
 
-| Event              | Description |
-|--------------------|-------------|
-| `preset.created`  | Triggered when a new preset is created |
-| `preset.updated`  | Triggered when an existing preset is modified |
-| `preset.deleted`  | Triggered when a preset is removed |
+| Event | Description |
+| --- | --- |
+| `preset.created` | Triggered when a new preset is created |
+| `preset.updated` | Triggered when an existing preset is modified |
+| `preset.deleted` | Triggered when a preset is removed |
 
 ---
 
 ### Watchfolder Events:
-| Event                  | Description |
-|------------------------|-------------|
-| `watchfolder.created`  | Triggered when a new watchfolder is created |
-| `watchfolder.updated`  | Triggered when an existing watchfolder is modified |
-| `watchfolder.deleted`  | Triggered when a watchfolder is removed |
+| Event | Description |
+| --- | --- |
+| `watchfolder.created` | Triggered when a new watchfolder is created |
+| `watchfolder.updated` | Triggered when an existing watchfolder is modified |
+| `watchfolder.deleted` | Triggered when a watchfolder is removed |
 
 ---
 
 ### Webhook Events
 
-| Event              | Description                                   |
-|--------------------|-----------------------------------------------|
-| `webhook.created`  | Triggered when a new webhook is registered    |
-| `webhook.updated`  | Triggered when an existing webhook is updated |
-| `webhook.deleted`  | Triggered when a webhook is removed           |
+| Event | Description |
+| --- | --- |
+| `webhook.created` | Triggered when a new webhook is registered |
+| `webhook.updated` | Triggered when an existing webhook is updated |
+| `webhook.deleted` | Triggered when a webhook is removed |
 
 
 

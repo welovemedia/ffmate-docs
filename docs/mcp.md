@@ -12,7 +12,7 @@ The MCP server is part of FFmate and starts with the `ffmate mcp` command. It do
 An AI application connects to the MCP server in one of two ways:
 
 | Command | How the AI application connects | For example |
-|---|---|---|
+| --- | --- | --- |
 | `ffmate mcp stdio` | The AI application starts the MCP server itself, on the same computer. | A desktop application such as Claude Desktop |
 | `ffmate mcp http` | The MCP server keeps running, and AI applications connect to `http://127.0.0.1:3001/mcp`. | An agent that connects over HTTP |
 
@@ -124,7 +124,7 @@ The MCP server doesn't check credentials itself. If the FFmate instance runs wit
 The MCP server offers one tool for each endpoint in the [Swagger UI](/docs/swagger.md):
 
 | Area | Tools |
-|---|---|
+| --- | --- |
 | [Tasks](/docs/tasks.md) | `createTask`, `getTask`, `listTasks`, `cancelTask`, `restartTask`, `deleteTask` |
 | [Batches](/docs/tasks.md#submitting-multiple-tasks-as-a-batch) | `createBatch`, `getBatch` |
 | [Presets](/docs/presets.md) | `createPreset`, `getPreset`, `listPresets`, `updatePreset`, `deletePreset` |
@@ -168,7 +168,7 @@ A task runs after `createTask` has returned. To see how far it is, an assistant 
 AI applications that support the [MCP tasks extension](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks) can follow a task without these calls. For them, `createTask`, `restartTask` and `createBatch` return an MCP task. Its ID is the task's `uuid`, and FFmate asks the AI application to check it every 2 seconds. The status of the MCP task follows the status of the task:
 
 | Task status | MCP task status | Status message |
-|---|---|---|
+| --- | --- | --- |
 | `QUEUED`, `PRE_PROCESSING`, `POST_PROCESSING` | `working` | The task status, e.g. `QUEUED` |
 | `RUNNING` | `working` | The progress, e.g. `RUNNING 42%` |
 | `DONE_SUCCESSFUL` | `completed` | `DONE_SUCCESSFUL` |
