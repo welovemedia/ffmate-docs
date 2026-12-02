@@ -5,11 +5,8 @@ layout: home
 
 hero:
   name: "FFmate"
-  text: "FFmpeg Automation for the Modern Stack"
-  tagline: Turn messy transcoding into clean, reliable workflows
-  image:
-    src: /icon.webp
-    alt: ffmate
+  text: 'The <span class="ff-accent">FFmpeg</span> Server Your AI Agent Understands'
+  tagline: Turn messy transcoding into clean, reliable workflows that you and your AI agent can run
   actions:
     - theme: brand
       text: Get Started
