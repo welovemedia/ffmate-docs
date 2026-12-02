@@ -106,6 +106,7 @@ export default withMermaid({
           { text: "Clustering", link: "/docs/clustering" },
           { text: "Webhooks", link: "/docs/webhooks" },
           { text: "API Keys", link: "/docs/api-keys" },
+          { text: "MCP Server", link: "/docs/mcp" },
           { text: "Web UI", link: "/docs/web-ui" },
         ],
       },
