@@ -42,6 +42,7 @@ The `--debug` flag lets you filter by these labels, so you control exactly what 
 * `info:task` – Logs the major stages of a task's lifecycle: when it's created, when it's picked from the queue, when pre- and post-processing finish, and when it's canceled or finishes successfully.
 * `info:watchfolder` – Logs when a new watchfolder is created, when its settings are updated, or when it is deleted.
 * `info:preset` – Logs when a preset is created or deleted.
+* `info:mcp` – Logs when the [MCP server](/docs/mcp.md) starts, and with `ffmate mcp http` the address it listens on.
 
 *   **Example:** Use `--debug="info:?"` to get a high-level overview of what the application is doing without low-level details.
 
@@ -56,6 +57,7 @@ The `--debug` flag lets you filter by these labels, so you control exactly what 
 * `debug:task` –  Provides the most detailed, step-by-step view of the entire task processing system. It shows when the queue is checked for new jobs, when a task is picked up, and when its status changes. Turn this on when jobs seem to be "stuck" in the queue or are not being picked up as expected.
 * `debug:watchfolder` – Logs each watchfolder scan, why a scan was skipped (suspended, labels don't match, or another FFmate instance is scanning it), and every task created for a new file.
 * `debug:webhook` – Logs every webhook FFmate sends and every delivery it records. If your application isn't receiving notifications, this log will tell you if FFmate is sending them.
+* `debug:mcp` – Logs every tool call the [MCP server](/docs/mcp.md) passes on to the FFmate instance, with the tool name and the endpoint, e.g. `calling tool createTask (POST /tasks)`.
 * `debug:middleware` – Logs the registration of background request processors, like the compression or the `debug:http` logger itself. This is primarily for debugging the FFmate application itself. You generally won't need this unless you are modifying the source code.
 
 *   **Example:** Use `--debug="debug:http,debug:task"` to see every incoming API call and all the detailed, verbose steps of the task processing queue, which is ideal for debugging a failing task.
