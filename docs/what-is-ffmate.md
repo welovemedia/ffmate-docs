@@ -18,6 +18,7 @@ Whether you’re a developer building a media pipeline, a workflow engineer mana
 
 - **REST API** – Create and control tasks, presets, watchfolders and webhooks from any tool or script. See [Swagger](/docs/swagger.md).
 - **Queueing System** – Run several tasks at the same time, with priorities.
+- **MCP Server** – Let AI assistants and agents create and follow tasks and manage presets, watchfolders and webhooks. See [MCP Server](/docs/mcp.md).
 - **Cluster Support** – Run multiple FFmate instances together, sharing the same database for scaling and redundancy.
 - **Labels** – Choose which FFmate instances pick up which tasks, for example only the ones with a GPU.
 - **Automatic Retries** – Run failed tasks again automatically.
