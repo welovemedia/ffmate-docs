@@ -5,9 +5,11 @@ description: "The FFmate MCP server lets AI assistants and agents create and fol
 
 # MCP Server
 
-The **MCP server** in FFmate lets AI assistants and agents work with an FFmate instance. An assistant such as Claude can create tasks, follow their progress and manage presets, watchfolders and webhooks. MCP is the [Model Context Protocol](https://modelcontextprotocol.io), a standard that AI applications use to call other applications.
+The **MCP server** connects AI assistants and agents directly to FFmate, so they can transcode media, manage presets and set up watchfolders through natural language. With 35 tools covering the full FFmate API, an agent can create, follow, cancel and restart tasks, submit batches, manage presets, watchfolders and webhooks, and see which FFmate instances are in a cluster. On an FFmate instance with [`--basic-auth`](/docs/flags.md#basic-auth) turned on, each agent can get its own [API key](/docs/api-keys.md) that limits what it is allowed to do.
 
-The MCP server is part of FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance, which the `--server` flag points to.
+Whether the agent runs in [Claude](https://claude.ai), [ChatGPT](https://chatgpt.com), [Grok Build](https://docs.x.ai/build/overview) or any other AI application that supports [MCP](https://modelcontextprotocol.io), the MCP server takes care of the connection to FFmate, the credentials and the progress updates, so the agent can focus on the work. Setup takes a few minutes. In Claude Desktop, install the [MCP bundle](#installing-the-mcp-bundle) and enter the address of the FFmate instance. Other AI applications start the MCP server with a [short configuration](#connecting-with-stdio) or connect to it [over HTTP](#connecting-over-http).
+
+The MCP server is part of FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance.
 
 An AI application connects to the MCP server in one of two ways:
 
