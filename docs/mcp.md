@@ -15,7 +15,7 @@ AI agents and assistants connect in one of three ways:
 
 The MCP server is built into FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance.
 
-The MCP server runs with one of two commands:
+The MCP server runs with one of two [commands](/docs/flags.md#mcp-command):
 
 | Command | How the AI application connects | For example |
 | --- | --- | --- |
