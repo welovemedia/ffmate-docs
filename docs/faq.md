@@ -141,7 +141,7 @@ Learn more → [MCP Server](/docs/mcp)
 <details>
 <summary>How do I connect an AI application to FFmate?</summary>
 
-For AI agents that support MCP bundles, like Claude Code, install the `.mcpb` file that comes with each FFmate release. For the other AI agents, start the MCP server with `ffmate mcp stdio --server=http://localhost:3000`, or start it with `ffmate mcp http --server=http://localhost:3000` and connect over HTTP. In all three cases an FFmate instance must already be running.
+For AI agents that support MCP bundles, like Claude Desktop, install the `.mcpb` file that comes with each FFmate release. For the other AI agents, start the MCP server with `ffmate mcp stdio --server=http://localhost:3000`, or start it with `ffmate mcp http --server=http://localhost:3000` and connect over HTTP. In all three cases an FFmate instance must already be running.
 
 Learn more → [Connecting with stdio](/docs/mcp#connecting-with-stdio) and [Connecting over HTTP](/docs/mcp#connecting-over-http)
 </details>
