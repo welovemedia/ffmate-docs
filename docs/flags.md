@@ -9,7 +9,7 @@ description: "Every FFmate command and flag: server options such as port, databa
 FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides four distinct commands:
 
 * `server:` This is the main command that runs FFmate.
-* `mcp:` This command starts the MCP server, which connects AI assistants and agents to a running FFmate instance.
+* `mcp:` Starts the [MCP server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
 
