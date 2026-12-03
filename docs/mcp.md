@@ -32,7 +32,7 @@ An AI agent with `write` access can create tasks, presets and watchfolders, and 
 
 ## Installing the MCP Bundle
 
-Every FFmate release has an MCP bundle for each operating system. An MCP bundle is a `.mcpb` file that contains FFmate and the stdio configuration. AI agents that support MCP bundles, like Claude Desktop, are set up in one step, without a configuration file. Below are the links to the `.mcpb` file for each operating system:
+Every FFmate release has an MCP bundle for each operating system. An MCP bundle is a `.mcpb` file that contains FFmate and the stdio configuration. AI agents that support MCP bundles, like Claude Desktop, are set up in one step, without a configuration file. Below are the links to the `.mcpb` files of the latest release:
 
 - [macOS – Apple Silicon (arm64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_arm64.mcpb)
 - [macOS – Intel (x86_64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_x86_64.mcpb)
