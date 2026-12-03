@@ -10,7 +10,7 @@ The **MCP server** gives AI agents direct access to everything FFmate does. With
 AI agents and assistants connect in one of three ways:
 
 - **MCP bundle** – The easiest way to set up the FFmate MCP server in Claude Desktop. Download the [MCP bundle](#installing-the-mcp-bundle), enter the address of the FFmate instance, and setup is done.
-- **stdio** – All the major AI agents, such as Claude Code, ChatGPT Desktop and Grok Build, work with stdio. They start the MCP server themselves and only need a [short configuration](#connecting-with-stdio).
+- **stdio** – All the major AI agents, such as Claude Code, ChatGPT Desktop and Grok Build, work with stdio. They start the MCP server themselves and only need [a few lines of configuration](#connecting-with-stdio).
 - **HTTP** – If an AI agent or assistant doesn't support stdio, it can connect to the MCP server [over HTTP](#connecting-over-http).
 
 The MCP server is built into FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance.
