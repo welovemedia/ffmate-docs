@@ -5,45 +5,45 @@ description: "FFmate is an open-source server that queues and runs FFmpeg tasks 
 
 # What is FFmate?
 
-**FFmate is a modern and powerful automation layer built on top of [FFmpeg](https://ffmpeg.org/)—designed to make video and audio transcoding simpler, smarter, and easier to integrate.**
+**FFmate is a modern and powerful automation layer built on top of [FFmpeg](https://ffmpeg.org/)—designed to make video and audio transcoding simpler, smarter, and easier to integrate, for people and AI agents alike.**
 
 
 While `FFmpeg` is the industry standard for media encoding and conversion, it can be complex to use directly—especially at scale.  
 
 With FFmate, you get all the raw power of `FFmpeg`—plus the tools you need to automate, monitor, and scale your workflows with ease.
 
-Whether you’re a developer building a media pipeline, a workflow engineer managing a farm of agents, or a non-technical user needing simple batch conversions, FFmate is designed to work for you.
+Whether you’re a developer building a media pipeline, a workflow engineer needing to run transcoding at scale, or a non-technical user who wants simple batch conversions, FFmate brings all the tools for you and your AI agents to use `FFmpeg` in the simplest and most powerful way.
 
-## 🚀 Key Features
+## Key Features
 
-- **REST API** – Create and control tasks, presets, watchfolders and webhooks from any tool or script. See [Swagger](/docs/swagger.md).
-- **Queueing System** – Run several tasks at the same time, with priorities.
-- **MCP Server** – Let AI assistants and agents create and follow tasks and manage presets, watchfolders and webhooks. See [MCP Server](/docs/mcp.md).
-- **Cluster Support** – Run multiple FFmate instances together, sharing the same database for scaling and redundancy.
-- **Labels** – Choose which FFmate instances pick up which tasks, for example only the ones with a GPU.
-- **Automatic Retries** – Run failed tasks again automatically.
+- **REST API** – Create and control tasks, presets, watchfolders and webhooks from any external app or script. See [Swagger](/docs/swagger.md).
+- **Queueing System** – Submit as many tasks as needed. They wait in a queue and run by priority.
+- **MCP Server** – Enables AI agents to control FFmate end-to-end, making it fully agentic. See [MCP Server](/docs/mcp.md).
+- **Cluster Support** – Run multiple FFmate instances together on different machines, even in different locations. See [Clustering](/docs/clustering.md).
+- **Labels** – In a cluster, choose which FFmate instances pick up which tasks, for example only the ones with a GPU.
+- **Automatic Retries** – Set how many times a failed task is retried.
 - **Wildcards** – Insert file names, dates, metadata and more into commands, file paths and scripts.
-- **Webhook Notifications** – Receive real-time updates for seamless integration with external workflows.
+- **Webhook Notifications** – Send real-time updates to external endpoints whenever a task, batch, preset or watchfolder changes, so external workflows can react to what happens in FFmate.
 - **Watchfolder** – Automatically detect and process new files as they appear.
 - **Pre & Post Processing Actions** – Execute custom commands or scripts before and after transcoding.
-- **Preconfigured Presets** – Simplify common media conversion tasks with ready-to-use settings.
-- **Web UI** – Monitor and configure transcoding workflows with an intuitive interface.
-- **Monitoring** – Check each FFmate instance with a health endpoint and Prometheus metrics. See [FFmate Internals](/docs/ffmate-internals.md).
-- **Password Protection** – Protect the API and Web UI with a username and password.
+- **Preconfigured Presets** – FFmate comes with 20 ready-to-use presets for the most common workflows.
+- **Web UI** – Follow tasks live, manage presets, watchfolders and webhooks, see every FFmate instance and read the logs, all in the browser. See [Web UI](/docs/web-ui.md).
+- **Monitoring** – Check whether each FFmate instance is up and ready with the health endpoint, and track core metrics with Prometheus. See [FFmate Internals](/docs/ffmate-internals.md).
+- **API Keys** – Give each app, script or AI agent that needs to interact with FFmate its own `read` or `write` access API key.
 - **Runs Everywhere** – Windows, macOS, Linux and Docker.
 
 Want to see it in action? Skip to the [Getting started](/docs/getting-started.md)
 
-## 📌 Use Cases
+## Use Cases
 
-### 📽️ Automated Media Transcoding  
+### Automated Media Transcoding  
 
 Easily automate common media processing tasks like video conversion, audio extraction, and thumbnail generation.  
 FFmate allows you to submit multiple `FFmpeg` jobs at once and handles them efficiently through a built-in queueing system.  
 Perfect for post-production pipelines, cloud workflows, or any scenario where repetitive transcoding needs to be streamlined.
 
 
-### ⚙️ Workflow & Pipeline Automation  
+### Workflow & Pipeline Automation  
 
 Use FFmate’s webhook system to sync with:
 
@@ -51,12 +51,12 @@ Use FFmate’s webhook system to sync with:
 - Media asset management (MAM) platforms  
 - Cloud-based production or publishing workflows  
 
-No polling required—just plug in your endpoint and go.
+No polling required—just configure your target endpoints and go.
 
-### ☁️ Scalable FFmpeg Job Management  
+### Scalable FFmpeg Job Management  
 
 Run FFmate as a centralized, API-first backend for `FFmpeg` job orchestration.  
-Set how many tasks each FFmate instance runs at the same time, based on the machine's resources. When one machine isn't enough, add more FFmate instances as a [cluster](/docs/clustering.md). They share one queue.  
+Set how many tasks each FFmate instance runs at the same time, based on the machine's resources. When one machine isn't enough, create a [cluster](/docs/clustering.md) and have multiple FFmate instances work on the same queue.  
 With full control over job priority, queuing, and task lifecycle, FFmate is ideal for high-volume transcoding environments where reliability and automation matter.
 
 Use it to power:
@@ -66,6 +66,6 @@ Use it to power:
 - Internal development tools that need `FFmpeg` processing on demand.
 
 
-### 🗂️ Drop Folder Ingest (Watchfolder)  
+### Drop Folder Ingest  
 
 Set up a watchfolder to automatically detect new files and trigger predefined processing workflows—perfect for camera card offloads, shared storage, or ingest pipelines.
