@@ -5,48 +5,54 @@ description: "The FFmate MCP server lets AI assistants and agents create and fol
 
 # MCP Server
 
-The **MCP server** connects AI assistants and agents directly to FFmate, so they can transcode media, manage presets and set up watchfolders through natural language. With 35 tools covering the full FFmate API, an agent can create, follow, cancel and restart tasks, submit batches, manage presets, watchfolders and webhooks, and see which FFmate instances are in a cluster. On an FFmate instance with [`--basic-auth`](/docs/flags.md#basic-auth) turned on, each agent can get its own [API key](/docs/api-keys.md) that limits what it is allowed to do.
+The **MCP server** gives AI agents direct access to everything FFmate does. With 35 tools covering the full FFmate API, an agent can create, follow, cancel and restart tasks, submit batches, manage presets, watchfolders and webhooks, and see which FFmate instances are in a cluster.
 
-Whether the agent runs in [Claude](https://claude.ai), [ChatGPT](https://chatgpt.com), [Grok Build](https://docs.x.ai/build/overview) or any other AI application that supports [MCP](https://modelcontextprotocol.io), the MCP server takes care of the connection to FFmate, the credentials and the progress updates, so the agent can focus on the work. Setup takes a few minutes. In Claude Desktop, install the [MCP bundle](#installing-the-mcp-bundle) and enter the address of the FFmate instance. Other AI applications start the MCP server with a [short configuration](#connecting-with-stdio) or connect to it [over HTTP](#connecting-over-http).
+AI agents and assistants connect in one of three ways:
 
-The MCP server is part of FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance.
+- **MCP bundle** – The easiest way to set up the FFmate MCP server in Claude Desktop. Download the [MCP bundle](#installing-the-mcp-bundle), enter the address of the FFmate instance, and setup is done.
+- **stdio** – All the major AI agents, such as Claude Code, ChatGPT Desktop and Grok Build, work with stdio. They start the MCP server themselves and only need a [short configuration](#connecting-with-stdio).
+- **HTTP** – If an AI agent or assistant doesn't support stdio, it can connect to the MCP server [over HTTP](#connecting-over-http).
 
-An AI application connects to the MCP server in one of two ways:
+The MCP server is built into FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance.
+
+The MCP server runs with one of two commands:
 
 | Command | How the AI application connects | For example |
 | --- | --- | --- |
 | `ffmate mcp stdio` | The AI application starts the MCP server itself, on the same computer. | A desktop application such as Claude Desktop |
 | `ffmate mcp http` | The MCP server keeps running, and AI applications connect to `http://127.0.0.1:3001/mcp`. | An agent that connects over HTTP |
 
-If the FFmate instance runs with [`--basic-auth`](/docs/flags.md#basic-auth), the MCP server needs basic auth credentials or an [API key](/docs/api-keys.md). For example, an assistant that only reports on the queue gets an API key with `read` access. It can list tasks but not create or delete them.
+The MCP server uses the same credentials as the FFmate instance: the username and password set with [`--basic-auth`](/docs/flags.md#basic-auth), or an [API key](/docs/api-keys.md). For example, an assistant that only reports on the queue gets an API key with `read` access. It can list tasks but not create or delete them.
 
-In a [cluster](/docs/clustering.md), `--server` points to one of the FFmate instances. Tasks created through the MCP server are picked up by any FFmate instance in the cluster.
+In a [cluster](/docs/clustering.md), the MCP server only needs to connect to one FFmate instance. As all FFmate instances in the cluster share one queue, an AI agent sees every task, and a task it creates can run on any of them.
 
 ::: info Note
-An assistant with `write` access can create tasks, presets and watchfolders, and these can run commands on the computer FFmate runs on. Only give `write` access to assistants that are allowed to do that.
+An AI agent with `write` access can create tasks, presets and watchfolders, and these can run commands on the computer FFmate runs on. Only give `write` access to AI agents that are allowed to do that.
+:::
+
+## Installing the MCP Bundle
+
+Every FFmate release has an MCP bundle for each operating system. An MCP bundle is a `.mcpb` file that contains FFmate and the stdio configuration. AI agents that support MCP bundles, like Claude Desktop, are set up in one step, without a configuration file. Below are the links to the `.mcpb` file for each operating system:
+
+- [macOS – Apple Silicon (arm64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_arm64.mcpb)
+- [macOS – Intel (x86_64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_x86_64.mcpb)
+- [Windows – AMD64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Windows_x86_64.mcpb)
+- [Windows – ARM64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Windows_arm64.mcpb)
+- [Linux – ARM64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Linux_arm64.mcpb)
+- [Linux – x86_64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Linux_x86_64.mcpb)
+
+The MCP bundle has two settings:
+
+- **ffmate server** – The URL of the FFmate instance. Default: `http://localhost:3000`.
+- **Credentials** – Only for an FFmate instance that runs with `--basic-auth`: either `username:password` or an API key.
+
+::: info Note
+The MCP bundle doesn't start FFmate. Start an FFmate instance first, and enter its address in **ffmate server**.
 :::
 
 ## Connecting with stdio
 
-With `ffmate mcp stdio`, the AI application starts the MCP server and exchanges messages with it through standard input and output. Claude Desktop and Cursor, for example, take a configuration like this one:
-
-```json
-{
-  "mcpServers": {
-    "ffmate": {
-      "command": "ffmate",
-      "args": ["mcp", "stdio", "--server=http://localhost:3000"]
-    }
-  }
-}
-```
-
-`command` is the path to the `ffmate` binary. The command has two flags:
-
-- **`--server`** *[mandatory]* – The URL of the FFmate instance, starting with `http://` or `https://`. For example: `--server=http://localhost:3000`.
-- **`--basic-auth`** *[optional]* – The credentials for an FFmate instance that runs with `--basic-auth`: either `username:password` or an API key. Default: no credentials.
-
-The same configuration for an FFmate instance that runs with `--basic-auth`, with an API key:
+AI agents like ChatGPT Desktop, Grok Build, Claude Code and Antigravity connect with a configuration like the one below. Where the configuration goes, and in which format, depends on the AI agent:
 
 ```json
 {
@@ -64,41 +70,30 @@ The same configuration for an FFmate instance that runs with `--basic-auth`, wit
 }
 ```
 
-### Installing the MCP Bundle
+`command` is the path to the `ffmate` binary. `args` starts the MCP server with `mcp stdio` and two flags:
 
-Every FFmate release has an MCP bundle for each operating system. An MCP bundle is a `.mcpb` file that contains FFmate and the stdio configuration. AI applications that support MCP bundles, for example Claude Desktop, install it without a configuration file:
-
-- [macOS – Apple Silicon (arm64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_arm64.mcpb)
-- [macOS – Intel (x86_64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_x86_64.mcpb)
-- [Windows – AMD64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Windows_x86_64.mcpb)
-- [Windows – ARM64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Windows_arm64.mcpb)
-- [Linux – ARM64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Linux_arm64.mcpb)
-- [Linux – x86_64](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Linux_x86_64.mcpb)
-
-The MCP bundle has two settings:
-
-- **ffmate server** – The URL of the FFmate instance. Default: `http://localhost:3000`.
-- **Credentials** – Only for an FFmate instance that runs with `--basic-auth`: either `username:password` or an API key.
-
-::: info Note
-The MCP bundle doesn't start an FFmate instance. An FFmate instance must already be running at the URL in **ffmate server**.
-:::
+- **`--server`** *[mandatory]* – The URL of the FFmate instance, for example `--server=http://localhost:3000`.
+- **`--basic-auth`** *[optional]* – Only for an FFmate instance that runs with `--basic-auth`. Either `username:password` or an API key.
 
 ## Connecting over HTTP
 
-To run the MCP server for AI applications that connect over HTTP, start it with `ffmate mcp http`:
+To run the FFmate MCP server for an AI application or agent that connects over HTTP, start it with `ffmate mcp http`:
 
 ```sh
 ffmate mcp http --server=http://localhost:3000
 ```
 
-The MCP server listens on `http://127.0.0.1:3001/mcp`. The command has three flags:
+The MCP server listens on `http://127.0.0.1:3001/mcp`.
+
+The `ffmate mcp http` command has three flags:
 
 - **`--server`** *[mandatory]* – The URL of the FFmate instance, starting with `http://` or `https://`.
 - **`--host`** *[optional]* – The network interface the MCP server listens on. Default: `127.0.0.1`. Only AI applications on the same computer can connect.
 - **`--port`** *[optional]* – The port the MCP server listens on. Default: `3001`.
 
-The MCP server has no credentials of its own. It takes them from each request and passes them on to the FFmate instance, which checks them. An AI application sends either basic auth in the `Authorization` header or an API key in the `X-API-Key` header. An API key also works as a bearer token, for example `Authorization: Bearer ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A`.
+### Sending Requests over HTTP
+
+The MCP server doesn't store any credentials. If the FFmate instance runs with `--basic-auth`, every request an AI agent sends to the MCP server must include credentials, and the FFmate instance checks them. The AI agent can either send basic auth in the `Authorization` header or an API key in the `X-API-Key` header. If the AI agent only supports bearer tokens, it can send the API key as `Authorization: Bearer ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A`, and the MCP server passes it on to the FFmate instance as an API key.
 
 To call a tool, send a `POST` request to `/mcp`:
 
@@ -123,7 +118,7 @@ The MCP server doesn't check credentials itself. If the FFmate instance runs wit
 
 ## Tools
 
-The MCP server offers one tool for each endpoint in the [Swagger UI](/docs/swagger.md):
+The MCP server has one tool for each endpoint in the [Swagger UI](/docs/swagger.md):
 
 | Area | Tools |
 | --- | --- |
@@ -138,7 +133,7 @@ The MCP server offers one tool for each endpoint in the [Swagger UI](/docs/swagg
 | [Debug](/docs/debugging.md#setting-debug-from-the-api) | `setDebugNamespace`, `disableDebug` |
 | Version | `getVersion` |
 
-A tool takes the same input as its endpoint. Values from the path and the query string of the endpoint are arguments with the same name, for example `uuid`, `page`, `perPage` and `status`. The request body goes into the `body` argument. A `createTask` call with a `body`:
+Tools take the same input as their endpoints. Values from the path and the query string of an endpoint are arguments with the same name, for example `uuid`, `page`, `perPage` and `status`. The request body goes into the `body` argument. A `createTask` call with a `body`:
 
 ```json
 {
@@ -154,7 +149,7 @@ A tool takes the same input as its endpoint. Values from the path and the query 
 }
 ```
 
-The tool returns the JSON that the endpoint returns, here the new task with the status `QUEUED`. A tool whose endpoint returns no body, for example `deleteTask`, returns `success (status 204)`.
+Tools return the same JSON as their endpoints. A tool whose endpoint returns no body, for example `deleteTask`, returns `success (status 204)`.
 
 ::: info Note
 - If FFmate rejects a request, the tool returns an error that starts with `ffmate responded with status`, for example `ffmate responded with status 401` when the credentials are missing.
@@ -165,9 +160,12 @@ The tool returns the JSON that the endpoint returns, here the new task with the 
 
 ## Following Tasks
 
-A task runs after `createTask` has returned. To see how far it is, an assistant calls `getTask` with the task's `uuid`, or `getBatch` for a batch.
+AI agents and assistants have two ways to follow a task after creating it:
 
-AI applications that support the [MCP tasks extension](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks) can follow a task without these calls. For them, `createTask`, `restartTask` and `createBatch` return an MCP task. Its ID is the task's `uuid`, and FFmate asks the AI application to check it every 2 seconds. The status of the MCP task follows the status of the task:
+- **Calling `getTask`** – The AI agent calls `getTask` with the task's `uuid`, or `getBatch` for a batch, to see how far it is. FFmate doesn't set how often. The AI agent decides when to call the tool again, for example when it is asked for an update.
+- **MCP tasks** – AI agents that support the [MCP tasks extension](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks) get progress updates automatically for `createTask`, `restartTask` and `createBatch`. The AI application asks the MCP server for the status with the MCP method `tasks/get`, and the MCP server looks it up in FFmate.
+
+The status of the MCP task follows the status of the task:
 
 | Task status | MCP task status | Status message |
 | --- | --- | --- |
@@ -179,7 +177,9 @@ AI applications that support the [MCP tasks extension](https://tasks.extensions.
 
 A `completed` MCP task holds the finished task as its result. For a task that ended as `DONE_ERROR`, the result is marked as an error.
 
-For a batch, the ID of the MCP task is `batch:` followed by the batch's `uuid`. The MCP task stays `working` until every task in the batch is done, with a status message such as `50%: 1/2 tasks done, 1 running, 0 queued`. Its result is the batch with all its tasks.
+For a [batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch), the ID of the MCP task is `batch:` followed by the batch's `uuid`. The MCP task status stays `working` until every task in the batch is done, with a status message such as `50%: 1/2 tasks done, 1 running, 0 queued`. Once every task is done, the MCP task returns the batch and all its tasks.
+
+### Canceling an MCP Task
 
 Canceling the MCP task cancels the task. For a batch, it cancels every task that isn't done yet.
 

@@ -32,8 +32,6 @@ http://localhost:3000/swagger/index.html
 
 The Swagger UI documents every endpoint under `/api/v1`: tasks, batches, presets, watchfolders, webhooks, API keys, clients, settings, debug and version. The [health check, metrics and WebSocket endpoints](/docs/ffmate-internals.md) are not part of it.
 
-The [MCP server](/docs/mcp.md) offers each of these endpoints as a tool for AI assistants and agents.
-
 ## Downloading the API Specification
 
 The specification behind the Swagger UI is available as a JSON file in Swagger 2.0 format:
