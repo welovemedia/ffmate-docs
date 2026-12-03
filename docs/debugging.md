@@ -9,18 +9,12 @@ FFmate offers powerful, fine-grained debugging options that allow you to capture
 
 ## Enabling Debug Mode
 
-You can enable debug logging in two ways:
+To turn on debug logging, start FFmate with the `--debug` flag. It works with every `ffmate` command, most often with `ffmate server`:
 
-1.  **Using the Command-Line Flag:**
-    *   The most common way is to use the global `--debug` flag when running any `ffmate` command (especially `ffmate server`).
-    *   **Syntax:** `ffmate server --debug="<namespaces>"`
-    *   **Example:** `ffmate server --debug="error:?,*:task"`
+*   **Syntax:** `ffmate server --debug="<namespaces>"`
+*   **Example:** `ffmate server --debug="error:?,*:task"`
 
-2.  **Using OS Environment Variable:**
-    *   You can set the environment variable before running FFmate.
-    *   **Syntax (Linux/macOS):** `export DEBUGO="*"; ffmate server`
-    *   **Syntax (Windows PowerShell):** `$env:DEBUGO="*"; ffmate server`
-    *   If both the flag and the environment variable are set, the command-line flag will take precedence.
+In Docker, set the `DEBUGO` environment variable instead, for example `-e DEBUGO="*"`. The Docker image passes it to `--debug`. See [Optional Environment Variables](/docs/getting-started.md#optional-environment-variables).
 
 ## Understanding Namespaces
 
