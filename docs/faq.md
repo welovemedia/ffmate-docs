@@ -87,7 +87,7 @@ Learn more → [`--database`](/docs/flags#database)
 <details>
 <summary>Is it safe to make FFmate reachable from the network?</summary>
 
-Only with protection. By default, FFmate listens on all network interfaces (`0.0.0.0`) and has no password. Anyone who can reach its port can create tasks and presets, and their [pre- and post-processing scripts](/docs/pre-post-prcessing) can run any command on the computer FFmate runs on.
+Yes, once it is protected with `--basic-auth`. By default, FFmate listens on all network interfaces (`0.0.0.0`) and has no password. Anyone who can reach its port can create tasks and presets, and their [pre- and post-processing scripts](/docs/pre-post-prcessing) can run any command on the computer FFmate runs on.
 
 * To keep FFmate on the local machine, start it with `--host 127.0.0.1`.
 * To share it on a network, start it with `--basic-auth` and limit access with a firewall.
@@ -133,7 +133,7 @@ Learn more → [Rotating an API Key](/docs/api-keys#rotating-an-api-key)
 <details>
 <summary>Can I use FFmate from an AI assistant such as Claude?</summary>
 
-Yes. FFmate has an MCP server that lets AI assistants and agents create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers one tool for each endpoint of the REST API, for example `createTask` and `listTasks`.
+Yes. FFmate has an MCP server that lets AI assistants and agents create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers 35 tools, for example `createTask` and `listTasks`.
 
 Learn more → [MCP Server](/docs/mcp)
 </details>
@@ -141,7 +141,7 @@ Learn more → [MCP Server](/docs/mcp)
 <details>
 <summary>How do I connect an AI application to FFmate?</summary>
 
-AI applications that support MCP bundles, for example Claude Desktop, install the `.mcpb` file that comes with each FFmate release. Other AI applications start the MCP server with `ffmate mcp stdio --server=http://localhost:3000`, or connect over HTTP to an MCP server started with `ffmate mcp http --server=http://localhost:3000`. In all three cases an FFmate instance must already be running.
+For AI agents that support MCP bundles, like Claude Code, install the `.mcpb` file that comes with each FFmate release. For the other AI agents, start the MCP server with `ffmate mcp stdio --server=http://localhost:3000`, or start it with `ffmate mcp http --server=http://localhost:3000` and connect over HTTP. In all three cases an FFmate instance must already be running.
 
 Learn more → [Connecting with stdio](/docs/mcp#connecting-with-stdio) and [Connecting over HTTP](/docs/mcp#connecting-over-http)
 </details>
