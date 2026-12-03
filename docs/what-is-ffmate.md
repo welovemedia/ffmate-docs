@@ -69,3 +69,9 @@ Use it to power:
 ### Drop Folder Ingest  
 
 Set up a watchfolder to automatically detect new files and trigger predefined processing workflows—perfect for camera card offloads, shared storage, or ingest pipelines.
+
+## Who's Behind FFmate
+
+FFmate is created and maintained by developers and product managers at [MoovIT GmbH](https://moovit.de), a German systems integrator and software company that brings video production and IT together.
+
+MoovIT sponsors FFmate by letting the team build and maintain it during their working hours, alongside MoovIT's own projects. This support is what makes FFmate possible and keeps it free and open source under the [AGPL-3.0 license](https://opensource.org/license/agpl-v3).
