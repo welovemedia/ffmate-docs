@@ -1,6 +1,6 @@
 ---
 title: "FFmate FAQ"
-description: "Answers to common FFmate questions about installing, tasks, presets, watchfolders, webhooks, API keys, the MCP server, clustering and security."
+description: "Answers to common FFmate questions about installing, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
 ---
 
 # FFmate FAQ
@@ -371,7 +371,7 @@ Learn more → [Debugging](/docs/debugging)
 <details>
 <summary>How do I check that FFmate is running, e.g. from Kubernetes or a load balancer?</summary>
 
-Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password. For Prometheus, FFmate also provides counters at `GET /metrics`.
+Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password. For Prometheus, FFmate also provides metrics at `GET /metrics`, for example how many tasks are queued.
 
 Learn more → [Health Endpoint](/docs/ffmate-internals#health-endpoint)
 </details>
@@ -382,6 +382,30 @@ Learn more → [Health Endpoint](/docs/ffmate-internals#health-endpoint)
 `GET /api/v1/webhooks/executions` lists every webhook delivery, newest first, with the request FFmate sent and the response your server returned.
 
 Learn more → [Webhook logs](/docs/webhooks#webhook-logs)
+</details>
+
+<details>
+<summary>How do I back up FFmate?</summary>
+
+Run `ffmate backup export backup.json`. The JSON file holds tasks, presets, watchfolders, webhooks, webhook logs and API keys. Add `--include="presets,watchfolders,webhooks"` to save only the setup. The export works with SQLite and PostgreSQL, also while FFmate is running.
+
+Learn more → [Backup Command](/docs/flags#backup-command)
+</details>
+
+<details>
+<summary>How do I restore a backup or move FFmate to another server?</summary>
+
+Stop every FFmate instance that uses the target database, then run `ffmate backup restore backup.json --database=<target>`. The target can be a SQLite file or a PostgreSQL URI, so this also moves an FFmate instance from SQLite to a cluster. Records with the same `uuid` are replaced, everything else in the database stays.
+
+Learn more → [`ffmate backup restore`](/docs/flags#backup-restore)
+</details>
+
+<details>
+<summary>Which Prometheus metrics does FFmate have?</summary>
+
+Counters, gauges and histograms for tasks, FFmpeg speed, scripts, watchfolders, webhooks, requests and the cluster, for example `ffmate_tasks_finished_total` and `ffmate_cluster_tasks{status="QUEUED"}`. In a cluster, scrape every FFmate instance.
+
+Learn more → [Metrics](/docs/ffmate-internals#metrics)
 </details>
 
 <details>

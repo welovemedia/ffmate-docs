@@ -1,15 +1,16 @@
 ---
 title: "FFmate Command-Line Flags"
 outline: [2, 3]
-description: "Every FFmate command and flag: server options such as port, database, labels and basic auth, and the mcp, update and version commands."
+description: "Every FFmate command and flag: server options such as port, database, labels and basic auth, and the mcp, backup, update and version commands."
 ---
 
 # Command-Line Interface (CLI)
 
-FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides four distinct commands:
+FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides five distinct commands:
 
 * `server:` This is the main command that runs FFmate.
 * `mcp:` Starts the [MCP server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
+* `backup:` Saves tasks, presets, watchfolders, webhooks and API keys to a JSON file and restores them with `ffmate backup export` and `ffmate backup restore`.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
 
@@ -246,6 +247,48 @@ The `mcp` command starts the [MCP server](/docs/mcp.md). It has two subcommands:
 
 The `mcp` command also accepts [`--debug`](#debug), for example `--debug="*:mcp"`.
 
+## Backup Command
+
+The `backup` command saves the data of an FFmate database to a JSON file and restores it from that file, for example to move FFmate to another server or from SQLite to [PostgreSQL](/docs/clustering.md). A backup holds tasks, presets, watchfolders, webhooks, [webhook logs](/docs/webhooks.md#webhook-logs) and [API keys](/docs/api-keys.md). Settings aren't part of it. The command has two subcommands, `ffmate backup export` and `ffmate backup restore`.
+
+### `ffmate backup export` {#backup-export}
+
+Writes a backup of the database to a file. The export can run while FFmate is running:
+
+```bash
+ffmate backup export backup.json --database="~/.ffmate/db.sqlite"
+```
+
+With `-` as the path, the backup goes to the terminal output, for example to compress it: `ffmate backup export - | gzip > backup.json.gz`. A path that points to the SQLite database itself is refused with `the backup path must not be the database or one of its files`.
+
+### `--include` {#backup-include}
+
+*   **Syntax:** `--include <sections>` or `--include="<sections>"`
+*   **Purpose:** Sets which data `ffmate backup export` writes. For example, `--include="presets,watchfolders,webhooks"` saves the setup without the task history.
+*   **Value:** One or more of `tasks`, `presets`, `watchfolders`, `webhooks`, `webhookExecutions` and `apiKeys`, separated by commas. Any other name ends the command with `unknown backup section`. With `tasks`, the backup also holds the FFmate instances that ran those tasks.
+*   **Default:** Everything.
+*   **Example:** `ffmate backup export setup.json --include="presets,webhooks"`
+
+### `ffmate backup restore` {#backup-restore}
+
+Writes the data of a backup into the database. Stop every FFmate instance that uses the database first:
+
+```bash
+ffmate backup restore backup.json --database="~/.ffmate/db.sqlite"
+```
+
+With `-` as the path, the backup is read from the terminal input, for example `gunzip -c backup.json.gz | ffmate backup restore -`.
+
+A record with the same `uuid` as one in the database replaces it. Everything else in the database stays, including data the backup doesn't contain. If one record can't be restored, nothing is restored. API keys from a backup keep working. A task that was running when the backup was made is set to `DONE_ERROR` with the error `client not available after restore`.
+
+### `--database` {#backup-database}
+
+*   **Syntax:** `--database <value>` or `--database="<value>"`
+*   **Purpose:** Sets the database `ffmate backup export` reads from and `ffmate backup restore` writes to.
+*   **Value:** A SQLite file path or a PostgreSQL URI, the same as [`--database`](#database) of the `server` command. `ffmate backup restore` creates a SQLite database that doesn't exist yet. `ffmate backup export` ends with `database not found` instead.
+*   **Default:** The default SQLite database: `~/.ffmate/db.sqlite` on macOS and Linux, `%APPDATA%\ffmate\db.sql` on Windows.
+*   **Example:** `ffmate backup restore backup.json --database="postgresql://user:password@localhost:5432/ffmate"`
+
 ## Update Command
 
 Checks for and applies new versions of the FFmate binary.  
@@ -287,5 +330,5 @@ Prints the currently installed FFmate version and exits.
 ```bash
 ffmate version
 Output:
-version: 2.0.18
+version: 2.2.0
 ```
