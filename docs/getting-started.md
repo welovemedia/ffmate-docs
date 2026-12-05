@@ -192,7 +192,7 @@ See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-au
 ### Running FFmate with Docker
 
 FFmate is also available as a Docker image hosted on GitHub Container Registry, for `amd64` and `arm64`.
-The Docker image comes with [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg), an FFmpeg build with extra codecs, and `ffprobe`. It also includes `bash`, `jq` and `curl` for [pre/post-processing scripts](/docs/pre-post-prcessing.md).
+The Docker image comes with [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg), an FFmpeg build with extra codecs, and `ffprobe`. It also includes `bash`, `jq` and `curl` for [pre/post-processing scripts](/docs/pre-post-prcessing.md). On `amd64`, the image also has `intel-media-driver`, the Intel driver FFmpeg needs to encode HEVC on Intel graphics hardware.
 
 You can pull and run FFmate using Docker with a single command:
 
@@ -390,5 +390,5 @@ ffmate version
 FFmate prints the version, for example:
 
 ```
-version: 2.0.18
+version: 2.2.0
 ```
