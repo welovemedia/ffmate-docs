@@ -298,134 +298,77 @@ In a [cluster](/docs/clustering.md), every FFmate instance sends the updates of 
 
 ### Metrics
 
-FFmate exposes a set of internal counters via the **`GET /metrics`** endpoint, formatted for a **Prometheus server**. These metrics are updated in real-time as events occur within the application and can be scraped to monitor FFmate's activity and health.
+FFmate exposes metrics for a **Prometheus server** at **`GET /metrics`**, for example `http://localhost:3000/metrics`. With [`--basic-auth`](/docs/flags.md#basic-auth), Prometheus needs the username and password too.
 
-By default, you can access them at `http://localhost:3000/metrics`. With [`--basic-auth`](/docs/flags.md#basic-auth), Prometheus needs the username and password too.
+Counters end in `_total`. They count only the events of the FFmate instance that answers and start from `0` every time it starts. In a [cluster](/docs/clustering.md), scrape every FFmate instance. The `ffmate_cluster_` metrics are the exception: FFmate reads them from the database, so every FFmate instance that shares a database reports the same values. Combine them with `max`, not `sum`, for example `max without(instance) (ffmate_cluster_tasks)`.
 
-Each FFmate instance counts only its own events, starting from `0` every time it starts. In a [cluster](/docs/clustering.md), scrape every FFmate instance.
+Besides the metrics below, `/metrics` also has the standard `go_` and `process_` metrics of the Go runtime.
 
-*   **Batch Gauges**
-    *   `ffmate_batch_created` – Total number of batches created.
-    *   `ffmate_batch_finished` – Total number of batches where all associated tasks have completed (either successfully, with an error, or by being canceled).
+*   **FFmate Instance**
+    *   `ffmate_info{version, identifier, cluster}` – Always `1`. The `version` and `identifier` labels hold the FFmate version and the [`--identifier`](/docs/flags.md#identifier).
+    *   `ffmate_tasks_running` – Tasks this FFmate instance is processing right now.
+    *   `ffmate_tasks_max_concurrent` – The value of [`--max-concurrent-tasks`](/docs/flags.md#max-concurrent-tasks).
+    *   `ffmate_ffmpeg_available` – `1` if FFmate found FFmpeg, otherwise `0`.
 
-    #### Example
-    ```plain
-    # HELP ffmate_batch_created Number of created batches
-    # TYPE ffmate_batch_created gauge
-    ffmate_batch_created 3
-    # HELP ffmate_batch_finished Number of finished batches
-    # TYPE ffmate_batch_finished gauge
-    ffmate_batch_finished 2
-    ```
+*   **Tasks and Batches**
+    *   `ffmate_tasks_created_total`, `ffmate_tasks_deleted_total`, `ffmate_tasks_canceled_total` and `ffmate_tasks_restarted_total` – Tasks created, deleted, canceled and restarted.
+    *   `ffmate_tasks_finished_total{result}` – Tasks that ended, by `result`: `success`, `error` or `canceled`.
+    *   `ffmate_tasks_failed_total{stage}` – Failed tasks, by the `stage` they failed in: `pre_processing`, `setup`, `ffmpeg`, `post_processing` or `interrupted`. `interrupted` counts tasks set to `DONE_ERROR` because their FFmate instance stopped unexpectedly.
+    *   `ffmate_tasks_retried_total` – Automatic retries of failed tasks.
+    *   `ffmate_tasks_updated_total` – Tasks set to `DONE_ERROR` after their FFmate instance stopped unexpectedly, plus every retry of a failed task. Other status changes and progress updates aren't counted.
+    *   `ffmate_task_duration_seconds{result}` – Histogram of how long tasks took from start to end, by `result`.
+    *   `ffmate_task_queue_wait_seconds` – Histogram of how long tasks waited in the queue before this FFmate instance started them.
+    *   `ffmate_batches_created_total` and `ffmate_batches_finished_total` – Batches created, and batches whose tasks have all ended.
 
-*   **Task Gauges**
-    *   `ffmate_task_created` – Total number of tasks added to the queue.
-    *   `ffmate_task_deleted` – Total number of tasks that have been deleted.
-    *   `ffmate_task_updated` – Number of tasks set to `DONE_ERROR` after their FFmate instance stopped unexpectedly, plus every retry of a failed task. Other status changes and progress updates aren't counted.
-    *   `ffmate_task_canceled` – Total number of tasks that have been explicitly canceled by a user.
-    *   `ffmate_task_restarted` – Total number of tasks that have been restarted.
+*   **FFmpeg**
+    *   `ffmate_ffmpeg_speed_ratio` – Histogram of the encoding speed of finished FFmpeg commands. `1` is realtime, `2` is twice as fast.
+    *   `ffmate_ffmpeg_media_seconds_total` – Seconds of media FFmpeg processed.
+    *   `ffmate_ffmpeg_wall_seconds_total` – Seconds FFmpeg ran.
 
-    #### Example
-    ```plain
-    # HELP ffmate_task_created Number of created tasks
-    # TYPE ffmate_task_created gauge
-    ffmate_task_created 18
-    ffmate_task_deleted 4
-    ffmate_task_updated 3
-    ffmate_task_canceled 1
-    ffmate_task_restarted 1
-    ```
+*   **Pre- and Post-Processing**
+    *   `ffmate_processing_runs_total{stage, result}` – Script runs, by `stage` and `result`. `stage` is `pre` or `post`, `result` is `success` or `error`.
+    *   `ffmate_processing_duration_seconds{stage}` – Histogram of how long the scripts ran.
+    *   `ffmate_processing_script_exit_codes_total{stage, code}` – Exit codes of the scripts. `-1` means the script couldn't start or was stopped.
 
-*   **Preset Gauges**
-    *   `ffmate_preset_created` – Total number of presets created.
-    *   `ffmate_preset_updated` – Total number of presets that have been updated.
-    *   `ffmate_preset_deleted` – Total number of presets that have been deleted.
+*   **Presets, Watchfolders and Webhooks**
+    *   `ffmate_presets_created_total`, `ffmate_presets_updated_total` and `ffmate_presets_deleted_total`, and the same three for `watchfolders` and `webhooks`, for example `ffmate_webhooks_created_total`.
+    *   `ffmate_presets_global_total{name}` – Presets created or updated from the built-in preset library, by the library preset's `name`.
+    *   `ffmate_watchfolder_scans_total{result}` – Watchfolder scans, by `result`: `success` or `error`.
+    *   `ffmate_watchfolder_scan_duration_seconds` – Histogram of how long a scan took.
+    *   `ffmate_watchfolder_files_queued_total` – Files watchfolders picked up, one task each.
+    *   `ffmate_webhooks_fired_total{kind}` – Webhooks fired, by `kind`: `global` or `direct`.
+    *   `ffmate_webhook_delivery_attempts_total{status}` – Delivery tries, by the receiver's status class: `2xx`, `3xx`, `4xx`, `5xx`, or `error` when no response came back.
+    *   `ffmate_webhook_deliveries_total{event, result}` – Deliveries that ended, by `event` and `result`: `success`, or `failed` after all retries.
+    *   `ffmate_webhook_delivery_attempt_duration_seconds` – Histogram of how long one delivery try took.
 
-    #### Example
-    ```plain
-    # HELP ffmate_preset_created Number of created presets
-    # TYPE ffmate_preset_created gauge
-    ffmate_preset_created 5
-    ffmate_preset_updated 2
-    ffmate_preset_deleted 1
-    ```
+*   **REST API**
+    *   `ffmate_http_request_duration_seconds{method, route, code}` – Histogram of request durations, by HTTP method, endpoint and status code. Endpoints with a `uuid` share one series, for example `/api/v1/tasks/{uuid}`. Requests rejected with `401` are counted too.
+    *   `ffmate_http_requests_in_flight` – Requests FFmate is answering right now.
 
-*   **Webhook Gauges**
-    *   `ffmate_webhook_created` – Total number of global webhooks created.
-    *   `ffmate_webhook_updated` – Total number of global webhooks updated.
-    *   `ffmate_webhook_deleted` – Total number of global webhooks deleted.
-    *   `ffmate_webhook_executed` – Total number of times a global webhook has been fired.
-    *   `ffmate_webhook_executed_direct` – Total number of times a "direct" webhook (defined inside a task or preset) has been fired.
+*   **WebSocket**
+    *   `ffmate_websocket_connections` – Open WebSocket connections.
+    *   `ffmate_websocket_connects_total` and `ffmate_websocket_disconnects_total` – WebSocket connections opened and closed.
+    *   `ffmate_websocket_messages_sent_total` – Messages sent to WebSocket connections.
+    *   `ffmate_websocket_broadcasts_dropped_total{queue}` – Updates dropped because a queue was full, by `queue`: `local` or `cluster`.
 
-    #### Example
-    ```plain
-    # HELP ffmate_webhook_created Number of created webhooks
-    # TYPE ffmate_webhook_created gauge
-    ffmate_webhook_created 4
-    ffmate_webhook_updated 1
-    ffmate_webhook_deleted 1
-    ffmate_webhook_executed 12
-    ffmate_webhook_executed_direct 25
-    ```
+*   **Cluster**
+    *   `ffmate_cluster_tasks{status}` – Tasks in the database, by `status`, for example `ffmate_cluster_tasks{status="QUEUED"}`.
+    *   `ffmate_cluster_clients{state}` – FFmate instances in the database, by `state`: `online`, or `offline` when not seen for 60 seconds.
+    *   `ffmate_cluster_oldest_queued_task_age_seconds` – How long the task that has waited longest has been `QUEUED`. `0` if no task is queued.
+    *   `ffmate_cluster_state_errors_total` – Failed database queries for the `ffmate_cluster_` metrics.
+    *   `ffmate_cluster_notifications_sent_total`, `ffmate_cluster_notifications_received_total`, `ffmate_cluster_notification_errors_total{step}`, `ffmate_cluster_notification_bytes_total{direction}` and `ffmate_cluster_listener_events_total{event}` – Updates the FFmate instances of a cluster send each other through PostgreSQL. With SQLite, they stay at `0`.
 
-*   **Watchfolder Gauges**
-    *   `ffmate_watchfolder_created` – Total number of watch folders created.
-    *   `ffmate_watchfolder_updated` – Total number of watch folders that have been updated.
-    *   `ffmate_watchfolder_deleted` – Total number of watch folders that have been deleted.
-    *   `ffmate_watchfolder_executed` – Total number of scan cycles that have been run across all watch folders.
-
-    #### Example
-    ```plain
-    # HELP ffmate_watchfolder_created Number of created watchfolders
-    # TYPE ffmate_watchfolder_created gauge
-    ffmate_watchfolder_created 3
-    ffmate_watchfolder_updated 1
-    ffmate_watchfolder_deleted 0
-    ffmate_watchfolder_executed 27
-    ```
-
-*   **Websocket Gauges**
-    *   `ffmate_websocket_connect` – Total number of successful WebSocket connections.
-    *   `ffmate_websocket_disconnect` – Total number of WebSocket disconnections.
-    *   `ffmate_websocket_broadcast` – Total number of messages broadcast to all connected WebSocket clients.
-
-    #### Example
-    ```plain
-    # HELP ffmate_websocket_connect Number of websocket connections
-    # TYPE ffmate_websocket_connect gauge
-    ffmate_websocket_connect 15
-    # HELP ffmate_websocket_disconnect Number of websocket disconnections
-    # TYPE ffmate_websocket_disconnect gauge
-    ffmate_websocket_disconnect 13
-    # HELP ffmate_websocket_broadcast Number of broadcasted messages
-    # TYPE ffmate_websocket_broadcast gauge
-    ffmate_websocket_broadcast 310
-    ```
-
-*   **REST API GaugeVec**
-    *   `ffmate_rest_api{method, path}` – Counts all incoming HTTP requests, labeled by the HTTP method and the API endpoint. Endpoints with a `uuid` share one series, for example `/api/v1/tasks/{uuid}`.
-
-    #### Example
-    ```plain
-    # HELP ffmate_rest_api Number of requests against the RestAPI
-    # TYPE ffmate_rest_api gauge
-    ffmate_rest_api{method="GET",path="/api/v1/tasks"} 5
-    ffmate_rest_api{method="POST",path="/api/v1/tasks"} 10
-    ffmate_rest_api{method="GET",path="/api/v1/tasks/{uuid}"} 7
-    ```
-
-*   **Other GaugeVecs**
-
-    These only appear after the first matching event.
-
-    *   `ffmate_task_preProcessing{sidecarPath, scriptPath}` – Counts pre-processing runs. Each label is `true` if that path was set but empty, otherwise `false`.
-    *   `ffmate_task_postProcessing{sidecarPath, scriptPath}` – The same for post-processing runs.
-    *   `ffmate_preset_global{name}` – Counts presets created or updated from the built-in preset library, labeled by the library preset's name.
-    *   `ffmate_umami{url, screen, language}` – Counts Web UI usage events, labeled by page, screen size and language.
-
-    #### Example
-    ```plain
-    # HELP ffmate_task_preProcessing Number of preProcessing
-    # TYPE ffmate_task_preProcessing gauge
-    ffmate_task_preProcessing{scriptPath="false",sidecarPath="false"} 3
-    ```
+#### Example
+```plain
+# HELP ffmate_tasks_finished_total Number of tasks that reached a final state, counted by the instance that set it
+# TYPE ffmate_tasks_finished_total counter
+ffmate_tasks_finished_total{result="success"} 18
+ffmate_tasks_finished_total{result="error"} 2
+# HELP ffmate_cluster_tasks Number of tasks in the database by status (same value on every instance sharing the database)
+# TYPE ffmate_cluster_tasks gauge
+ffmate_cluster_tasks{status="QUEUED"} 4
+ffmate_cluster_tasks{status="RUNNING"} 3
+# HELP ffmate_http_request_duration_seconds Duration of HTTP requests by method, route template and status code
+# TYPE ffmate_http_request_duration_seconds histogram
+ffmate_http_request_duration_seconds_count{code="200",method="GET",route="/api/v1/tasks/{uuid}"} 7
+```
