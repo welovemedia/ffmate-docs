@@ -47,7 +47,7 @@ Learn more → [Installing FFmpeg](/docs/getting-started#installing-ffmpeg)
 <details>
 <summary>What port does FFmate run on, and how do I change it?</summary>
 
-FFmate’s API & Web UI listen on port **3000** by default. Add `--port <number>` when you start the server, e.g. `ffmate server --port 8080`. In Docker, set the `PORT` environment variable and change the `-p` port mapping to match.
+FFmate's API and Web UI listen on port 3000 by default. Add `--port <number>` when you start the server, e.g. `ffmate server --port 8080`. In Docker, set the `PORT` environment variable and change the `-p` port mapping to match.
 
 Learn more → [`--port`](/docs/flags#port)
 </details>
@@ -202,8 +202,8 @@ Learn more → [Tasks](/docs/tasks)
 <details>
 <summary>How do I cancel a running task?</summary>
 
-`PATCH /api/v1/tasks/{uuid}/cancel` marks a queued or running task `DONE_CANCELED` right away. A running FFmpeg command is stopped.
-The Web UI offers a one‑click “Cancel” button too.
+`PATCH /api/v1/tasks/{uuid}/cancel` marks a queued or running task `DONE_CANCELED` right away. A running FFmpeg command is stopped. A [pre- or post-processing script](/docs/pre-post-prcessing) that is already running isn't stopped. It runs to the end, and the task stays `DONE_CANCELED`.
+The Web UI offers a one-click "Cancel" button too.
 
 Learn more → [Canceling a Task](/docs/tasks#canceling-a-task)
 </details>
@@ -237,7 +237,7 @@ Learn more → [Clustering](/docs/clustering)
 <details>
 <summary>How do I submit a batch of tasks?</summary>
 
-POST to `/api/v1/batches` with the tasks in a `tasks` array: `{"tasks": [ … ]}`. FFmate assigns a shared `batch` ID so you can track them as a group while each task still runs independently.
+POST to `/api/v1/batches` with the tasks in a `tasks` array: `{"tasks": [ … ]}`. FFmate assigns a shared `batch` ID so you can track them as a group while each task still runs independently. When the last task of the batch finishes or is canceled, FFmate sends a [`batch.finished`](/docs/webhooks#batch-events) webhook.
 
 Learn more → [Submitting Multiple Tasks as a Batch](/docs/tasks#submitting-multiple-tasks-as-a-batch)
 </details>
@@ -351,13 +351,11 @@ Learn more → [How Watchfolders Work](/docs/watchfolder#how-watchfolders-work)
 ## Server, Monitoring and Debugging
 
 <details>
-<summary>How do I run FFmate on a different port with five concurrent tasks?</summary>
+<summary>How many tasks does FFmate run at the same time?</summary>
 
-```bash
-ffmate server --port 8080 --max-concurrent-tasks 5
-```
+Three per FFmate instance by default. Change it with `--max-concurrent-tasks`, e.g. `ffmate server --max-concurrent-tasks 5`. Further tasks wait in `QUEUED` until one of the running tasks finishes.
 
-Learn more → [Server Command Flags](/docs/flags#server-command-flags)
+Learn more → [`--max-concurrent-tasks`](/docs/flags#max-concurrent-tasks)
 </details>
 
 <details>
