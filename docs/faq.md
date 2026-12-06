@@ -194,7 +194,8 @@ The most common reasons:
 
 * FFmate can't find FFmpeg. Check the startup log, and set the path with `--ffmpeg` if needed.
 * FFmate is already running as many tasks as [`--max-concurrent-tasks`](/docs/flags#max-concurrent-tasks) allows. The task starts when one of them finishes.
-* The task has [labels](/docs/tasks#task-properties), but no FFmate instance has a matching label.
+* The task has [labels](/docs/tasks#task-properties), but no FFmate instance has a matching label. An FFmate instance without labels never picks up a task with labels.
+* Other queued tasks have a higher [`priority`](/docs/tasks#task-properties). FFmate runs them first.
 
 Learn more → [Tasks](/docs/tasks)
 </details>
@@ -265,7 +266,7 @@ Learn more → [Pre and Post Processing](/docs/pre-post-prcessing)
 <details>
 <summary>How do I run tasks only on certain FFmate instances, e.g. ones with a GPU?</summary>
 
-Give those FFmate instances a label with `--labels`, e.g. `ffmate server --labels="gpu"`, and add the same label to the tasks or presets: `"labels": ["gpu"]`. Tasks with labels only run on FFmate instances with a matching label. Tasks without labels run on any FFmate instance.
+Give those FFmate instances a label with `--labels`, e.g. `ffmate server --labels="gpu"`, and add the same label to the tasks or presets: `"labels": ["gpu"]`. Tasks with labels only run on FFmate instances with a matching label. Tasks without labels run on any FFmate instance. The labels of tasks and presets can use `*` as a wildcard: `gpu-*` matches an FFmate instance labelled `gpu-nvidia`.
 
 Learn more → [`--labels`](/docs/flags#labels)
 </details>
@@ -275,7 +276,7 @@ Learn more → [`--labels`](/docs/flags#labels)
 <details>
 <summary>How do I use presets to simplify recurring tasks?</summary>
 
-Create a preset (Web UI or `/api/v1/presets`) once, then reference its UUID in future tasks or watchfolders using `"preset": "<uuid>"`. The command and settings are then managed in one place.
+Create a preset (Web UI or `/api/v1/presets`) once, then reference its UUID in future tasks or watchfolders using `"preset": "<uuid>"`. The command and settings are then managed in one place. With a `preset`, FFmate always takes the command from the preset, and the task's own `command` is ignored. See [Using a Preset](/docs/tasks#using-a-preset).
 
 Learn more → [Presets](/docs/presets)
 </details>
