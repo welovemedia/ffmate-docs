@@ -543,7 +543,7 @@ Learn more → [Debugging](/docs/debugging)
 <details>
 <summary>How do I check that FFmate is running, e.g. from Kubernetes or a load balancer?</summary>
 
-Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password. For Prometheus, FFmate also provides metrics at `GET /metrics`, for example how many tasks are queued.
+Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password.
 
 Learn more → [Health Endpoint](/docs/ffmate-internals#health-endpoint)
 </details>
@@ -607,7 +607,7 @@ Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 <details>
 <summary>Where can I get help or report bugs?</summary>
 
-Join the Discord community, file issues on GitHub, or reach out via the support links in the docs’ *Community & Support* page. Feedback on docs is welcome—every page has an “Edit this page” link!
+Join the Discord community or file issues on GitHub.
 
 Learn more → [Community & Support](/docs/ffmate-community)
 </details>

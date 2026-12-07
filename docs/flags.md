@@ -10,7 +10,7 @@ FFmate’s command-line interface is the main way to start and manage the applic
 
 * `server:` This is the main command that runs FFmate.
 * `mcp:` Starts the [Model Context Protocol (MCP) server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
-* `backup:` Saves tasks, presets, watchfolders, webhooks and API keys to a JSON file and restores them with `ffmate backup export` and `ffmate backup restore`.
+* `backup:` `ffmate backup export` saves tasks, presets, watchfolders, webhooks and API keys to a JSON file and `ffmate backup restore` restores them, either to the same system or to another FFmate instance.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
 

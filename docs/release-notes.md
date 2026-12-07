@@ -18,10 +18,10 @@ An overview of new features, enhancements, and bug fixes for each version.
 ### New Features
 
 - **Backup and Restore**
-  The new `ffmate backup export` and `ffmate backup restore` commands save tasks, presets, watchfolders, webhooks, webhook logs and API keys to a JSON file and restore them, for example to move FFmate from SQLite to PostgreSQL. For details, see [Backup Command](/docs/flags.md#backup-command).
+  Added a new `ffmate backup` command. `ffmate backup export` and `ffmate backup restore` save tasks, presets, watchfolders, webhooks, webhook logs and API keys to a JSON file and restore them, for example to move FFmate from SQLite to PostgreSQL. For details, see [Backup Command](/docs/flags.md#backup-command).
   <!-- commits: 44180225e -->
 
-- **More Metrics**
+- **Additional Metrics**
   `/metrics` now also shows task results and durations, queue wait times, FFmpeg speed, script exit codes, webhook deliveries, request durations, and the tasks and FFmate instances of the whole cluster. For details, see [Metrics](/docs/ffmate-internals.md#metrics).
   <!-- commits: afbd6a46c -->
 
