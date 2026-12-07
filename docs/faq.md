@@ -107,7 +107,7 @@ Learn more → [`--basic-auth`](/docs/flags#basic-auth)
 <details>
 <summary>How do I let a script or application call the API without the username and password?</summary>
 
-Create an API key and send it in the `X-API-Key` header, e.g. `curl -H 'X-API-Key: ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A' http://localhost:3000/api/v1/tasks`. API keys are created on the API keys page of the Web UI or with `POST /api/v1/apikeys`. They only work on an FFmate instance started with `--basic-auth`.
+Create an API key and send it in the `X-API-Key` header, e.g. `curl -H 'X-API-Key: YOUR_API_KEY' http://localhost:3000/api/v1/tasks`. API keys are created on the API keys page of the Web UI or with `POST /api/v1/apikeys`. They only work on an FFmate instance started with `--basic-auth`.
 
 Learn more → [API Keys](/docs/api-keys)
 </details>
@@ -133,7 +133,7 @@ Learn more → [Rotating an API Key](/docs/api-keys#rotating-an-api-key)
 <details>
 <summary>Can I use FFmate from an AI assistant such as Claude?</summary>
 
-Yes. FFmate has an MCP server that lets AI assistants and agents create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers 35 tools, for example `createTask` and `listTasks`.
+Yes. FFmate has a Model Context Protocol (MCP) server that lets AI agents and assistants create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers 35 tools, for example `createTask` and `listTasks`.
 
 Learn more → [MCP Server](/docs/mcp)
 </details>
@@ -275,7 +275,7 @@ Learn more → [`--labels`](/docs/flags#labels)
 <details>
 <summary>How do I use presets to simplify recurring tasks?</summary>
 
-Create a preset (Web UI or `/api/v1/presets`) once, then reference its UUID in future tasks or watchfolders using `"preset": "<uuid>"`. The command and settings are then managed in one place.
+Create a preset once, in the Web UI or with `/api/v1/presets`, then reference its `uuid` in future tasks or watchfolders using `"preset": "{uuid}"`. The command and settings are then managed in one place.
 
 Learn more → [Presets](/docs/presets)
 </details>
