@@ -154,7 +154,7 @@ FFmate returns a JSON array with all configured webhooks. The `X-Total` response
 To retrieve the details of a specific webhook, send a `GET` request to the FFmate API using its `uuid`.
 
 ```sh
-curl -X GET http://localhost:3000/api/v1/webhooks/{webhookId}
+curl -X GET http://localhost:3000/api/v1/webhooks/{uuid}
 ```
 FFmate returns a JSON object containing the details of the requested webhook.
 
@@ -165,7 +165,7 @@ FFmate returns a JSON object containing the details of the requested webhook.
 To modify an existing webhook, such as changing its **target URL** or the **event** it subscribes to, send a `PUT` request to the FFmate API with the **webhook's `uuid`** in the URL and the new configuration in the request body. The request body should **contain the same fields** as when creating a new webhook.
 
 ```sh
-curl -X PUT http://localhost:3000/api/v1/webhooks/{webhookId} \
+curl -X PUT http://localhost:3000/api/v1/webhooks/{uuid} \
      -H "Content-Type: application/json" \
      -d '{
        "event": "task.updated",
@@ -182,7 +182,7 @@ FFmate returns the updated webhook object in JSON format. A `webhook.updated` ev
 To remove a webhook, send a `DELETE` request with its `uuid`:
 
 ```sh
-curl -X DELETE http://localhost:3000/api/v1/webhooks/{webhookId}
+curl -X DELETE http://localhost:3000/api/v1/webhooks/{uuid}
 ```
 
 FFmate responds with a `204` No Content status. The webhook will be removed from the system. A `webhook.deleted` event is also fired via [webhooks](#webhook-events)
