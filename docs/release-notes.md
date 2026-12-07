@@ -29,7 +29,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   On `amd64`, the Docker image now includes `intel-media-driver`, so FFmpeg can encode HEVC on Intel graphics hardware. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
   <!-- commits: 12d6e84e8 -->
 
-## Version 2.2.0 (04-12-2026)
+## Version 2.2.0 (2026-12-04)
 
 ### New Features
 
@@ -121,14 +121,14 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **In-Memory Database**
   FFmate started with `--database=":memory:"` now keeps all its data in one database. Requests no longer fail with `no such table`. For details, see [--database](/docs/flags.md#database).
 
-## Version 2.1.1 (06-11-2026)
+## Version 2.1.1 (2026-11-06)
 
 ### Changes
 
 - **Docker `latest` Tag**
   `ghcr.io/welovemedia/ffmate:latest` now always points to the newest release. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
 
-## Version 2.1.0 (05-11-2026)
+## Version 2.1.0 (2026-11-05)
 
 ### Breaking Changes
 
@@ -201,21 +201,21 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **Telemetry Errors**
   FFmate no longer crashes if sending telemetry fails.
 
-## Version 2.0.18 (20-02-2026)
+## Version 2.0.18 (2026-02-20)
 
 ### Bug Fixes
 
 - **PostgreSQL Options**
   Options at the end of the PostgreSQL URI now work. Before, FFmate put an extra `?` in front of them, so the database didn't receive them. This matters for example when connecting to a PostgreSQL server without SSL, such as a local Docker container: `postgresql://user:pass@localhost/ffmate?sslmode=disable`.
 
-## Version 2.0.15 (07-10-2025)
+## Version 2.0.15 (2025-10-07)
 
 ### Bug Fixes
 
 - **Preset Scripts**
   Tasks created from a preset now get the preset's pre- and post-processing scripts.
 
-## Version 2.0.14 (01-10-2025)
+## Version 2.0.14 (2025-10-01)
 
 ### Bug Fixes
 
@@ -225,14 +225,14 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **PostgreSQL URI**
   FFmate no longer treats a `postgresql://` URI as a file path when it prepares the database folder.
 
-## Version 2.0.10 (01-10-2025)
+## Version 2.0.10 (2025-10-01)
 
 ### Bug Fixes
 
 - **Database Folder**
   FFmate now creates the folder for the SQLite database on startup if it doesn't exist.
 
-## Version 2.0.7 (27-09-2025)
+## Version 2.0.7 (2025-09-27)
 
 ### Changes
 
@@ -244,21 +244,21 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **Watchfolders in the Web UI**
   The Web UI now uses the renamed `/watchfolders` endpoint.
 
-## Version 2.0.2 (26-09-2025)
+## Version 2.0.2 (2025-09-26)
 
 ### Changes
 
 - **Clear Error When the Server Can't Start**
   If FFmate can't start its server, for example because another program already uses port 3000, it now logs `failed to start ffmate server` with the reason and exits. Before, it kept running without the API and Web UI. To use another port, start FFmate with [`--port`](/docs/flags.md#port).
 
-## Version 2.0.1 (26-09-2025)
+## Version 2.0.1 (2025-09-26)
 
 ### Breaking Changes
 
 - **Endpoint Names**
   The endpoints are now consistently plural: `/api/v1/watchfolders` and `/api/v1/batches`. The singular `/api/v1/watchfolder` and `/api/v1/batch` from 2.0.0 have been removed.
 
-## Version 2.0 (26-09-2025)
+## Version 2.0 (2025-09-26)
 
 FFmate 2.0 is a **complete rewrite** of the project, powered by the amazing [Goyave](https://goyave.dev/) framework. This new version delivers a more structured, maintainable, and efficient codebase, paving the way for community members to get involved and shape FFmate’s future.
 While we’ve aimed to remain mostly backward-compatible with 1.x, some adjustments to existing setups may be necessary.
@@ -323,7 +323,7 @@ While we’ve aimed to remain mostly backward-compatible with 1.x, some adjustme
 - **FFmpeg Detection**
   In version 2.0, **FFmpeg** detection stops once FFmpeg has been found, saving resources. If FFmpeg isn't found at startup, FFmate checks again every 10 seconds.
 
-## Version 1.2.0 (08-09-2025)
+## Version 1.2.0 (2025-09-08)
 
 ### New Features
 
@@ -362,7 +362,7 @@ While we’ve aimed to remain mostly backward-compatible with 1.x, some adjustme
 - **Go Runtime Update**
   Updated Go to version `1.25.0`.
 
-## Version 1.1.0 (14-07-2025)
+## Version 1.1.0 (2025-07-14)
 
 ### New Features
 
@@ -385,7 +385,7 @@ While we’ve aimed to remain mostly backward-compatible with 1.x, some adjustme
 - **Script Error Logging**
   FFmate now logs stderr output when a pre- or post-process script exits with a non-zero code.
 
-## Version 1.0.8 (29-05-2025)
+## Version 1.0.8 (2025-05-29)
 
 ### New Features
 
