@@ -43,7 +43,7 @@ The Dashboard provides a real-time overview of all `FFmpeg` tasks—letting you 
 
 View all active and completed tasks in real time, including their status, progress, input file and the FFmate instance running them. Tasks submitted together as a [batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch) are grouped under one **Batch** row, and tasks created by a watchfolder have a folder icon.
 
-<ZoomImg src="/img/ffmate-dashboard-task-statuses.webp" alt="FFmate Dashboard listing tasks with name, priority, status, progress, input file and client. Running tasks show a progress bar and the time remaining, three tasks are grouped under a Batch row, and a watchfolder task has a folder icon"/>
+<ZoomImg src="/img/ffmate-dashboard-task-statuses.webp" alt="FFmate Dashboard listing tasks with their status and progress, with running tasks and a group of tasks under a Batch row."/>
 
 ### Filtering Task Statuses
 
@@ -81,7 +81,7 @@ To remove a task, hover over it and click the **delete** icon. The icon appears 
 
 Click on any task to see its full execution details, including progress, errors, `FFmpeg` command, input/output paths, pre/post-processing information, webhooks and the FFmate instance that ran it, with its version, operating system, architecture and labels. The details also show the task's labels and how many retries have run.
 
-<ZoomImg src="/img/ffmate-dashboard-task-details.webp" alt="FFmate task details opened below a finished task, showing UUID, priority, status, progress, the command, input and output files with their resolved values, pre- and post-processing scripts and sidecar paths, and the client that ran the task"/>
+<ZoomImg src="/img/ffmate-dashboard-task-details.webp" alt="FFmate task details below a finished task, with its command, input and output files, scripts and the client that ran it."/>
 
 <ZoomImg src="/img/ffmate-dashboard-task-details-labels-retries.webp" alt="FFmate task details of a failed task with the Retry row showing 2/2 and the Labels row showing prores highlighted"/>
 
@@ -97,7 +97,7 @@ Click the **plus (+) button** in the bottom-right corner of the Watchfolders pag
 
 Specify the name, folder path, preset, scan interval, number of growth checks, and optional file extension filters. Turn off **Enabled** to create the watchfolder in a suspended state. You can also add labels.
 
-<ZoomImg src="/img/ffmate-watchfolder-add-new-form-input.webp" alt="FFmate New watchfolder form filled in with name, description, path, preset, interval, growth check, include and exclude extensions, and the Enabled switch turned on"/>
+<ZoomImg src="/img/ffmate-watchfolder-add-new-form-input.webp" alt="FFmate New watchfolder form filled in with name, path, preset, interval, growth check and extension filters."/>
 
 Labels are added at the bottom of the form with **+ Label**.
 
@@ -113,7 +113,7 @@ The watchfolder list displays all configured watchfolders along with their curre
 
 Click on any watchfolder to view its full configuration, including assigned preset, filter rules, scan settings, and monitored folder path.
 
-<ZoomImg src="/img/ffmate-watchfolder-details.webp" alt="FFmate watchfolder details opened below a watchfolder, showing UUID, status, last check, preset, interval, growth check, path and the include and exclude filters"/>
+<ZoomImg src="/img/ffmate-watchfolder-details.webp" alt="FFmate watchfolder details below a watchfolder, with its status, last check, preset, interval, path and filters."/>
 
 ### Updating a Watchfolder
 
@@ -141,7 +141,7 @@ You can create your own custom preset or choose from a set of predefined, ready-
 
 The form covers the name, description, `FFmpeg` command, output file, priority, and pre- and post-processing settings, including **Import sidecar**. It also has fields for retries and labels.
 
-<ZoomImg src="/img/ffmate-presets-add-new-form-input.webp" alt="FFmate New preset form filled in with name, description, command, output file, priority and a post-processing script. The global presets to start from are listed on the left"/>
+<ZoomImg src="/img/ffmate-presets-add-new-form-input.webp" alt="FFmate New preset form filled in with name, command, output file, priority and a post-processing script."/>
 
 **Retries** sits next to **Priority**. Labels are added at the bottom of the form with **+ Label**.
 
@@ -218,7 +218,7 @@ The **Clients** page lists every FFmate instance connected to the database, with
 
 Click an FFmate instance to see its details: version, FFmpeg path, labels, operating system, architecture and the maximum number of concurrent tasks.
 
-<ZoomImg src="/img/ffmate-clients-details.webp" alt="FFmate Clients page with the details of the FFmate instance studio-encoder-01 highlighted, showing version, FFmpeg path, labels, OS, architecture and max concurrent tasks"/>
+<ZoomImg src="/img/ffmate-clients-details.webp" alt="FFmate Clients page with the details of studio-encoder-01: version, FFmpeg path, labels, OS and max concurrent tasks."/>
 
 ## API Keys
 
@@ -263,4 +263,4 @@ Click **Logs** at the bottom of the sidebar to open a real-time log window at th
 
 This view shows live FFmate activity, including task execution, watchfolder events, and system messages. In a [cluster](/docs/clustering.md), it only shows the logs of the FFmate instance the Web UI is connected to.
 
-<ZoomImg src="/img/ffmate-logs-details.webp" alt="FFmate Dashboard with the log window open at the bottom of the screen, showing timestamped entries for a created preset, created tasks and watchfolder activity"/>
+<ZoomImg src="/img/ffmate-logs-details.webp" alt="FFmate Dashboard with the log window open, showing timestamped entries for a preset, tasks and watchfolder activity."/>
