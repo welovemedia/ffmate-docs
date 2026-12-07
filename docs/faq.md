@@ -1,6 +1,6 @@
 ---
 title: "FFmate FAQ"
-description: "Answers to common FFmate questions about installing, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
+description: "Answers to common FFmate questions about installing, Docker, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
 ---
 
 # FFmate FAQ
@@ -47,7 +47,7 @@ Learn more → [Installing FFmpeg](/docs/getting-started#installing-ffmpeg)
 <details>
 <summary>What port does FFmate run on, and how do I change it?</summary>
 
-FFmate’s API & Web UI listen on port **3000** by default. Add `--port <number>` when you start the server, e.g. `ffmate server --port 8080`. In Docker, set the `PORT` environment variable and change the `-p` port mapping to match.
+FFmate's API and Web UI listen on port 3000 by default. Add `--port <number>` when you start the server, e.g. `ffmate server --port 8080`. In Docker, set the `PORT` environment variable and change the `-p` port mapping to match.
 
 Learn more → [`--port`](/docs/flags#port)
 </details>
@@ -80,6 +80,52 @@ In a SQLite database. By default it's created at:
 Use `--database` to choose another file, or a `postgresql://` URI to run several FFmate instances as a [cluster](/docs/clustering).
 
 Learn more → [`--database`](/docs/flags#database)
+</details>
+
+## Docker
+
+<details>
+<summary>How does FFmate in Docker reach my media files?</summary>
+
+Mount the folders into the container with `-v`, then use the paths inside the container in tasks, presets and watchfolders. For example, with `-v /mnt/media:/media`, the file `/mnt/media/in.mov` on the host is `/media/in.mov` for FFmate:
+
+```json
+{ "inputFile": "/media/in.mov", "outputFile": "/media/out/in.mp4" }
+```
+
+A path on the host, such as `/mnt/media/in.mov`, doesn't exist inside the container, and the task fails.
+
+Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate-with-docker)
+</details>
+
+<details>
+<summary>How do I keep tasks and presets when the container is recreated?</summary>
+
+Mount a folder on the host to `/app/db`, where FFmate keeps its database, e.g. `-v $(pwd)/ffmate-data:/app/db`. Without it, all tasks, presets, watchfolders and webhooks are gone when the container is removed.
+
+Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate-with-docker)
+</details>
+
+<details>
+<summary>How do I use <code>--labels</code>, <code>--host</code> or <code>--basic-auth</code> in Docker?</summary>
+
+These flags have no environment variable. Add them by replacing the container's start command. The replaced command doesn't read the image's environment variables, so pass `--database` as well, otherwise FFmate doesn't use the database in `/app/db`:
+
+```sh
+docker run -it --rm -p 3000:3000 -v $(pwd)/ffmate-data:/app/db \
+  ghcr.io/welovemedia/ffmate:latest \
+  /app/ffmate server --database=/app/db/sqlite.db --labels=gpu
+```
+
+Learn more → [Optional Environment Variables](/docs/getting-started#optional-environment-variables)
+</details>
+
+<details>
+<summary>Which tools can scripts use in the Docker image?</summary>
+
+Besides FFmpeg and `ffprobe`, the image includes `bash`, `jq` and `curl`. A [pre- or post-processing script](/docs/pre-post-processing) can use them, for example to read a JSON sidecar or to call an API when a task is done.
+
+Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate-with-docker)
 </details>
 
 ## Security
@@ -126,6 +172,22 @@ Learn more → [Access Levels](/docs/api-keys#access-levels)
 Rotate it. FFmate returns a new key, and the previous key stops working at once. The API key keeps its name and access level. FFmate shows the full key only when an API key is created or rotated, so a lost key can't be shown again.
 
 Learn more → [Rotating an API Key](/docs/api-keys#rotating-an-api-key)
+</details>
+
+<details>
+<summary>How do I use HTTPS?</summary>
+
+FFmate itself only serves HTTP. For HTTPS, put a reverse proxy such as Caddy, nginx or Traefik in front of it, and start FFmate with `--host 127.0.0.1` so it can only be reached through the proxy. The proxy must allow WebSocket connections, which the Web UI uses for live updates.
+
+Learn more → [`--host`](/docs/flags#host)
+</details>
+
+<details>
+<summary>Can FFmate sign webhook requests?</summary>
+
+No. FFmate doesn't sign webhook requests or add a secret to them. To let the receiver check that a request comes from FFmate, put a username and password in the webhook URL, e.g. `https://ffmate:<secret>@hooks.example.com/ffmate`. FFmate then sends them as basic auth with every request. Anyone who can view webhooks in FFmate, for example with an API key with read access, can see this password.
+
+Learn more → [Webhooks](/docs/webhooks)
 </details>
 
 ## AI Assistants and Agents
@@ -188,22 +250,56 @@ Learn more → [Monitoring a Task](/docs/tasks#monitoring-a-task)
 </details>
 
 <details>
+<summary>Why did my task fail, and where do I see the error?</summary>
+
+Open the task in the Web UI, or get it with `GET /api/v1/tasks/{uuid}`. Its `error` field says why it failed:
+
+* When FFmpeg fails, it holds FFmpeg's output. The reason is in the last lines, for example `Error opening input files: No such file or directory`.
+* When a pre- or post-processing script fails, it starts with `PreProcessing failed:` or `PostProcessing failed:`, followed by what the script printed and its exit code.
+
+Learn more → [Monitoring a Task](/docs/tasks#monitoring-a-task)
+</details>
+
+<details>
+<summary>Why does my webhook get so many <code>task.updated</code> events?</summary>
+
+While FFmpeg runs, FFmate saves the task's progress every second, and every save fires a `task.updated` webhook. For fewer events, add `-stats_period` with the number of seconds to the task's or preset's `command`. For an update every 5 seconds:
+
+```json
+{ "command": "-y -i ${INPUT_FILE} -c:v libx264 -stats_period 5 ${OUTPUT_FILE}" }
+```
+
+The task's progress then also updates only every 5 seconds.
+
+Learn more → [Webhooks](/docs/webhooks)
+</details>
+
+<details>
 <summary>Why does my task stay in QUEUED?</summary>
 
 The most common reasons:
 
 * FFmate can't find FFmpeg. Check the startup log, and set the path with `--ffmpeg` if needed.
 * FFmate is already running as many tasks as [`--max-concurrent-tasks`](/docs/flags#max-concurrent-tasks) allows. The task starts when one of them finishes.
-* The task has [labels](/docs/tasks#task-properties), but no FFmate instance has a matching label.
+* The task has [labels](/docs/tasks#task-properties), but no FFmate instance has a matching label. An FFmate instance without labels never picks up a task with labels.
+* Other queued tasks have a higher [`priority`](/docs/tasks#task-properties). FFmate runs them first.
 
 Learn more → [Tasks](/docs/tasks)
 </details>
 
 <details>
+<summary>In what order does FFmate run queued tasks?</summary>
+
+The task with the highest `priority` runs first, e.g. `100` before `10`. Tasks with the same priority run in the order they were created. A task without its own `priority` inherits the priority of its preset.
+
+Learn more → [Task Properties](/docs/tasks#task-properties)
+</details>
+
+<details>
 <summary>How do I cancel a running task?</summary>
 
-`PATCH /api/v1/tasks/{uuid}/cancel` marks a queued or running task `DONE_CANCELED` right away. A running FFmpeg command is stopped.
-The Web UI offers a one‑click “Cancel” button too.
+`PATCH /api/v1/tasks/{uuid}/cancel` marks a queued or running task `DONE_CANCELED` right away. A running FFmpeg command is stopped. A [pre- or post-processing script](/docs/pre-post-processing) that is already running isn't stopped. It runs to the end, and the task stays `DONE_CANCELED`.
+The Web UI offers a one-click "Cancel" button too.
 
 Learn more → [Canceling a Task](/docs/tasks#canceling-a-task)
 </details>
@@ -237,7 +333,7 @@ Learn more → [Clustering](/docs/clustering)
 <details>
 <summary>How do I submit a batch of tasks?</summary>
 
-POST to `/api/v1/batches` with the tasks in a `tasks` array: `{"tasks": [ … ]}`. FFmate assigns a shared `batch` ID so you can track them as a group while each task still runs independently.
+POST to `/api/v1/batches` with the tasks in a `tasks` array: `{"tasks": [ … ]}`. FFmate assigns a shared `batch` ID so you can track them as a group while each task still runs independently. When the last task of the batch finishes or is canceled, FFmate sends a [`batch.finished`](/docs/webhooks#batch-events) webhook.
 
 Learn more → [Submitting Multiple Tasks as a Batch](/docs/tasks#submitting-multiple-tasks-as-a-batch)
 </details>
@@ -265,9 +361,25 @@ Learn more → [Pre and Post Processing](/docs/pre-post-processing)
 <details>
 <summary>How do I run tasks only on certain FFmate instances, e.g. ones with a GPU?</summary>
 
-Give those FFmate instances a label with `--labels`, e.g. `ffmate server --labels="gpu"`, and add the same label to the tasks or presets: `"labels": ["gpu"]`. Tasks with labels only run on FFmate instances with a matching label. Tasks without labels run on any FFmate instance.
+Give those FFmate instances a label with `--labels`, e.g. `ffmate server --labels="gpu"`, and add the same label to the tasks or presets: `"labels": ["gpu"]`. Tasks with labels only run on FFmate instances with a matching label. Tasks without labels run on any FFmate instance. The labels of tasks and presets can use `*` as a wildcard: `gpu-*` matches an FFmate instance labelled `gpu-nvidia`.
 
 Learn more → [`--labels`](/docs/flags#labels)
+</details>
+
+<details>
+<summary>Can FFmate return the output file through the API?</summary>
+
+No. The API returns information about the task, not files. FFmate saves the output at the task's `outputFile` path on the computer it runs on. To deliver the file somewhere else, for example to cloud storage, upload it with a [post-processing script](/docs/pre-post-processing).
+
+Learn more → [Pre and Post Processing](/docs/pre-post-processing)
+</details>
+
+<details>
+<summary>Does FFmate create the output folder?</summary>
+
+Yes. If the folder in `outputFile` doesn't exist yet, FFmate creates it, including any missing parent folders. For example, `/output/2026/december/clip.mp4` works even when only `/output` exists.
+
+Learn more → [Task Properties](/docs/tasks#task-properties)
 </details>
 
 ## Presets, Wildcards and Scripts
@@ -275,7 +387,7 @@ Learn more → [`--labels`](/docs/flags#labels)
 <details>
 <summary>How do I use presets to simplify recurring tasks?</summary>
 
-Create a preset once, in the Web UI or with `/api/v1/presets`, then reference its `uuid` in future tasks or watchfolders using `"preset": "{uuid}"`. The command and settings are then managed in one place.
+Create a preset once, in the Web UI or with `/api/v1/presets`, then reference its `uuid` in future tasks or watchfolders using `"preset": "{uuid}"`. The command and settings are then managed in one place. With a `preset`, FFmate always takes the command from the preset, and the task's own `command` is ignored. See [Using a Preset](/docs/tasks#using-a-preset).
 
 Learn more → [Presets](/docs/presets)
 </details>
@@ -326,6 +438,28 @@ Learn more → [How Watchfolders Work](/docs/watchfolder#how-watchfolders-work)
 </details>
 
 <details>
+<summary>Does a watchfolder scan subfolders, and can the output keep the folder structure?</summary>
+
+Yes to both. FFmate picks up new files in every subfolder of the watchfolder. To recreate the same folders in the output, put `${METADATA_ffmate.watchfolder.relativeDir}` in the preset's `outputFile`:
+
+```json
+{ "outputFile": "/media/output/${METADATA_ffmate.watchfolder.relativeDir}/${INPUT_FILE_BASENAME}.mp4" }
+```
+
+For a watchfolder at `/media/incoming`, the file `/media/incoming/shows/ep1.mov` is then saved as `/media/output/shows/ep1.mp4`.
+
+Learn more → [Task Metadata](/docs/wildcards#task-metadata)
+</details>
+
+<details>
+<summary>Why does my watchfolder keep processing its own output?</summary>
+
+The output is saved inside the watchfolder. Because FFmate scans every subfolder too, each output file looks like a new file and gets its own task: `clip.mp4`, then `clip_out.mp4`, then `clip_out_out.mp4`, and so on. Save the output to a folder outside the watchfolder, for example `/media/output` for a watchfolder at `/media/incoming`.
+
+Learn more → [Watchfolders](/docs/watchfolder)
+</details>
+
+<details>
 <summary>Why wasn't a file in my watchfolder picked up?</summary>
 
 Check these:
@@ -341,6 +475,14 @@ Learn more → [Watchfolders](/docs/watchfolder)
 </details>
 
 <details>
+<summary>Why are there <code>.lock</code> files in my watchfolder?</summary>
+
+FFmate creates an empty `.lock` file next to every file it has picked up, e.g. `movie.mp4.lock` next to `movie.mp4`. It marks the file as done, so FFmate doesn't process it again. FFmate therefore needs write access to the watchfolder. Without it, FFmate creates a new task for the same file at every scan.
+
+Learn more → [How Watchfolders Work](/docs/watchfolder#how-watchfolders-work)
+</details>
+
+<details>
 <summary>How do I process a file from a watchfolder again?</summary>
 
 Delete its `.lock` file, e.g. `movie.mp4.lock`. At the next scan, FFmate treats the file as new and creates a task for it.
@@ -348,16 +490,46 @@ Delete its `.lock` file, e.g. `movie.mp4.lock`. At the next scan, FFmate treats 
 Learn more → [How Watchfolders Work](/docs/watchfolder#how-watchfolders-work)
 </details>
 
+## Clustering
+
+<details>
+<summary>How do I run several FFmate instances together?</summary>
+
+Connect them to the same PostgreSQL database. Start each FFmate instance with the same `postgresql://` URI in `--database` and its own `--identifier`:
+
+```bash
+ffmate server --database="postgresql://user:pass@db-host:5432/ffmate" --identifier="ffmate-a"
+```
+
+They then share one queue. Each task runs on whichever FFmate instance is free, and all tasks can be managed through any of them.
+
+Learn more → [Clustering](/docs/clustering)
+</details>
+
+<details>
+<summary>Do all FFmate instances need access to the same files?</summary>
+
+Yes. A task can run on any FFmate instance in the cluster, and each one uses the paths in the task exactly as they are written. So every FFmate instance must reach the input and output files under the same path, for example through shared storage mounted at `/media` on every machine. For files that only one machine can reach, use [labels](/docs/flags#labels) so their tasks only run there.
+
+Learn more → [Requirements](/docs/clustering#requirements)
+</details>
+
+<details>
+<summary>Can I run two FFmate instances on one computer?</summary>
+
+Yes. Give each one its own `--port`, since two FFmate instances can't share a port. The second one stops with `bind: address already in use`. Outside a cluster, also give each one its own `--database` file, otherwise both use the same default database. In a cluster, give each one its own `--identifier`. Without it, both use the computer's name, and FFmate mixes up their tasks, for example it shows a running task as failed.
+
+Learn more → [`--identifier`](/docs/flags#identifier)
+</details>
+
 ## Server, Monitoring and Debugging
 
 <details>
-<summary>How do I run FFmate on a different port with five concurrent tasks?</summary>
+<summary>How many tasks does FFmate run at the same time?</summary>
 
-```bash
-ffmate server --port 8080 --max-concurrent-tasks 5
-```
+Three per FFmate instance by default. Change it with `--max-concurrent-tasks`, e.g. `ffmate server --max-concurrent-tasks 5`. Further tasks wait in `QUEUED` until one of the running tasks finishes.
 
-Learn more → [Server Command Flags](/docs/flags#server-command-flags)
+Learn more → [`--max-concurrent-tasks`](/docs/flags#max-concurrent-tasks)
 </details>
 
 <details>
