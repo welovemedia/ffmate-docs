@@ -27,6 +27,7 @@ These wildcards return the **complete file path**, including the directory, file
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Convert Interview to MP4",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/input.mp4",
        "outputFile": "/volumes/ffmate/destination/output.mp4"
@@ -49,6 +50,7 @@ These wildcards return the **filename** from the full path, either with or witho
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Convert Interview to MKV",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}.mkv",
        "inputFile": "/volumes/ffmate/videos/original_movie.mp4",
        "outputFile": "/volumes/ffmate/converted/${INPUT_FILE_BASENAME}"
@@ -76,6 +78,7 @@ These wildcards return **the file extension** and the **directory path**.
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Export Next to the Source File",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/video.mp4",
        "outputFile": "/volumes/ffmate/destination/${INPUT_FILE_BASENAME}_converted${INPUT_FILE_EXTENSION}"
@@ -107,6 +110,7 @@ These wildcards return the **current date and time** values when the task runs.
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Daily Export by Date",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/video.mp4",
        "outputFile": "/volumes/ffmate/destination/${DATE_YEAR}/${DATE_MONTH}/${DATE_DAY}/video_${TIME_HOUR}-${TIME_MINUTE}-${TIME_SECOND}.mp4",
@@ -136,6 +140,7 @@ These wildcards return **Unix timestamps** based on the current system time.
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Export with Timestamp",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/video.mp4",
        "outputFile": "/volumes/ffmate/destination/video_${TIMESTAMP_SECONDS}.mp4"
@@ -189,6 +194,7 @@ With `${METADATA_}`, you can reference `relativeDir` and automatically recreate 
 curl -X POST http://localhost:3000/api/v1/tasks \
   -H "Content-Type: application/json" \
   -d '{
+    "name": "Client Delivery",
     "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
     "inputFile": "/volumes/ffmate/wf/parent/subfolder1/18moo.mov",
     "outputFile": "/volumes/ffmate/processed/${METADATA_ffmate.watchfolder.relativeDir}/${INPUT_FILE_BASENAME}.mp4"
@@ -260,6 +266,7 @@ This wildcard returns the full, resolved path to the `FFmpeg` executable as conf
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Two-Pass VP9 Encode",
        "command": "-i ${INPUT_FILE} -c:v libvpx-vp9 -b:v 2M -pass 1 -an -f null - && ${FFMPEG} -i ${INPUT_FILE} -c:v libvpx-vp9 -b:v 2M -pass 2 -c:a libopus ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/video.mp4",
        "outputFile": "/volumes/ffmate/destination/video.webm"
@@ -281,6 +288,7 @@ This wildcard generates **random unique identifiers**.
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Export with Unique Name",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/video.mp4",
        "outputFile": "/volumes/ffmate/processed/${UUID}_video.mp4"
@@ -308,6 +316,7 @@ These wildcards return the **operating system name** and **CPU architecture**.
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "Export per Platform",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "/volumes/ffmate/source/video.mp4",
        "outputFile": "/volumes/ffmate/processed/${OS_NAME}/${OS_ARCH}/video.mp4"
