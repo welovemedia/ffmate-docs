@@ -176,7 +176,7 @@ info server started on port '3000' using driver 'sqlite3'
 If port `3000` is already in use, FFmate stops with `failed to start ffmate server: … address already in use`. Start it on a different port with [`--port`](/docs/flags/#port), for example `ffmate server --port 8080`.
 
 ::: danger FFmate is reachable from your network by default
-FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, and does **not** require a password. Anyone who can reach port `3000` on your machine can run commands on it through [pre/post-processing scripts](/docs/pre-post-prcessing.md).
+FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, and does **not** require a password. Anyone who can reach port `3000` on your machine can run commands on it through [pre/post-processing scripts](/docs/pre-post-processing.md).
 
 * **Only using FFmate on this machine?** Start it with `ffmate server --host 127.0.0.1`.
 * **Other machines need access?** Start it with `--basic-auth "username:password"`, and only allow those machines through your firewall.
@@ -192,7 +192,7 @@ See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-au
 ### Running FFmate with Docker
 
 FFmate is also available as a Docker image hosted on GitHub Container Registry, for `amd64` and `arm64`.
-The Docker image comes with [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg), an FFmpeg build with extra codecs, and `ffprobe`. It also includes `bash`, `jq` and `curl` for [pre/post-processing scripts](/docs/pre-post-prcessing.md). On `amd64`, the image also has `intel-media-driver`, the Intel driver FFmpeg needs to encode HEVC on Intel graphics hardware.
+The Docker image comes with [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg), an FFmpeg build with extra codecs, and `ffprobe`. It also includes `bash`, `jq` and `curl` for [pre/post-processing scripts](/docs/pre-post-processing.md). On `amd64`, the image also has `intel-media-driver`, the Intel driver FFmpeg needs to encode HEVC on Intel graphics hardware.
 
 You can pull and run FFmate using Docker with a single command:
 
@@ -205,7 +205,7 @@ docker run -it --rm \
 This will start FFmate and expose the web interface at http://localhost:3000
 
 ::: warning Anyone who can reach the port can run commands in the container
-`-p 3000:3000` publishes FFmate on every network interface of your Docker host, without a password. Since tasks can run [pre/post-processing scripts](/docs/pre-post-prcessing.md), anyone who can reach the port can run commands inside the container, which runs as `root` by default.
+`-p 3000:3000` publishes FFmate on every network interface of your Docker host, without a password. Since tasks can run [pre/post-processing scripts](/docs/pre-post-processing.md), anyone who can reach the port can run commands inside the container, which runs as `root` by default.
 
 **Keep it local.** Publish the port on the Docker host's `localhost` only:
 

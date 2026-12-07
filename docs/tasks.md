@@ -139,12 +139,12 @@ These are the properties that can be set when creating a task in FFmate:
 
 - **`retries`** *[optional]* – How many times FFmate retries the task if it fails (`DONE_ERROR`). Each retry starts 3 seconds after the failure and puts the task back into `QUEUED`. The response field `retried` shows how many retries have run so far. Canceled tasks are not retried. Default: `0`.
 
-- **`preProcessing`** *[optional]* – Defines a [Pre-Processing Script](/docs/pre-post-prcessing.md) to run before the task starts. Useful for preparing files, validating input, or setting up the environment.
+- **`preProcessing`** *[optional]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. Useful for preparing files, validating input, or setting up the environment.
     *   **`scriptPath`**: The full path to the script or executable to run.
     *   **`sidecarPath`**: The full path to the JSON file that contains all task data.
-    *   **`importSidecar`**: Defines if the task will [re-import the sidecar](/docs/pre-post-prcessing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
+    *   **`importSidecar`**: Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
 
-- **`postProcessing`** *[optional]* – Defines a [Post-Processing Script](/docs/pre-post-prcessing.md) to run after the task completes. Useful for cleanup, moving output files, or triggering follow-up actions.
+- **`postProcessing`** *[optional]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. Useful for cleanup, moving output files, or triggering follow-up actions.
     *   **`scriptPath`**: The full path to the script or executable to run.
     *   **`sidecarPath`**: The full path to the JSON file that contains all task data.
 
@@ -242,7 +242,7 @@ curl -X PATCH 'http://localhost:3000/api/v1/tasks/{taskId}/cancel'
 
 FFmate responds with a JSON object containing the updated details of the task. The task's status will be changed to `DONE_CANCELED`, and the progress will be set to 100. A `task.updated` event is also fired via [Global webhook](/docs/webhooks#task-events-1) and [Direct webhook](/docs/webhooks#task-events), with `status` set to `DONE_CANCELED`. There is no separate cancel event. If this was the last unfinished task of a batch, `batch.finished` is fired too.
 
-If `FFmpeg` is already running, FFmate stops it. A [pre- or post-processing script](/docs/pre-post-prcessing.md) that is already running isn't stopped. It runs to the end, and the task stays `DONE_CANCELED`.
+If `FFmpeg` is already running, FFmate stops it. A [pre- or post-processing script](/docs/pre-post-processing.md) that is already running isn't stopped. It runs to the end, and the task stays `DONE_CANCELED`.
 
 💡 Tip: You can also cancel a running task directly from the [FFmate Web UI](/docs/web-ui.md#canceling-tasks) with a single click—no API call needed.
 

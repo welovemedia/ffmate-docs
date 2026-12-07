@@ -102,7 +102,7 @@ export default withMermaid({
           { text: "Wildcards", link: "/docs/wildcards" },
           { text: "Presets", link: "/docs/presets" },
           { text: "Watchfolders", link: "/docs/watchfolder" },
-          { text: "Pre- and Post-Processing", link: "/docs/pre-post-prcessing" },
+          { text: "Pre- and Post-Processing", link: "/docs/pre-post-processing" },
           { text: "Clustering", link: "/docs/clustering" },
           { text: "Webhooks", link: "/docs/webhooks" },
           { text: "API Keys", link: "/docs/api-keys" },

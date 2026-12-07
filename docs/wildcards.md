@@ -10,7 +10,7 @@ description: "Every FFmate wildcard for input and output paths, dates, times, UU
 Wildcards work in:  
 
 - [Tasks](/docs/tasks.md#task-properties) and [presets](/docs/presets.md): `inputFile`, `outputFile` and `command`  
-- [Pre- and post-processing](/docs/pre-post-prcessing.md): `scriptPath` and `sidecarPath`
+- [Pre- and post-processing](/docs/pre-post-processing.md): `scriptPath` and `sidecarPath`
 
 
 ## Input and Output File Information
@@ -161,7 +161,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 ## Task Metadata
 
-This wildcard lets you insert values from the task’s `metadata` object. This works in **any field** where wildcards are supported, including [task](/docs/tasks.md#task-properties) input and output paths, as well as [pre- and post-processing](/docs/pre-post-prcessing.md) actions.  
+This wildcard lets you insert values from the task’s `metadata` object. This works in **any field** where wildcards are supported, including [task](/docs/tasks.md#task-properties) input and output paths, as well as [pre- and post-processing](/docs/pre-post-processing.md) actions.  
 
 You can reference any key that was:  
 - **Provided during task creation** via the `metadata` object, or  

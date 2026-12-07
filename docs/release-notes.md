@@ -65,7 +65,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   Webhooks now accept only the events listed in the docs. Unknown event names are rejected with `422`. For details, see [Webhooks](/docs/webhooks.md#direct-webhooks).
 
 - **Sidecar Import**
-  Importing a sidecar now updates only the name, command, input and output files, metadata, priority and labels. For details, see [Importing a Task's Sidecar](/docs/pre-post-prcessing.md#importing-a-task-s-sidecar).
+  Importing a sidecar now updates only the name, command, input and output files, metadata, priority and labels. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
 
 - **Canceling Tasks**
   When a task is canceled, FFmate now stops FFmpeg right away. For details, see [Canceling a Task](/docs/tasks.md#canceling-a-task).
@@ -83,7 +83,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   FFmpeg commands chained with `&&`, e.g. for two-pass encoding, now run one after the other. File names that contain `&&` no longer break the command. For details, see [FFmpeg Path](/docs/wildcards.md#ffmpeg-path).
 
 - **Script Errors**
-  When a pre- or post-processing script fails, the task's `error` now shows the reason, e.g. `failed to start script` when the script can't be found. For details, see [How Exit Codes Work](/docs/pre-post-prcessing.md#how-exit-codes-work).
+  When a pre- or post-processing script fails, the task's `error` now shows the reason, e.g. `failed to start script` when the script can't be found. For details, see [How Exit Codes Work](/docs/pre-post-processing.md#how-exit-codes-work).
 
 - **Watchfolder Scans**
   Watchfolders now run all `growthChecks` before picking up a file. A changed `interval` now applies from the next scan. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
@@ -340,7 +340,7 @@ While we’ve aimed to remain mostly backward-compatible with 1.x, some adjustme
   Tasks created by watchfolders now include file information under `metadata.ffmate.watchfolder` (fields include `path`, `relativeDir`, `relativePath`, and the watchfolder `uuid`). For details, see the [watchfolder](/docs/watchfolder.md#how-watchfolders-work).
 
 - **Sidecar Re-Import in Pre-Processing**
-  Added the option to re-import the task’s `sidecar` after the pre-processing script finishes. For details, see the [Pre-Post Processing](/docs/pre-post-prcessing.md#importing-a-task-s-sidecar).
+  Added the option to re-import the task’s `sidecar` after the pre-processing script finishes. For details, see the [Pre-Post Processing](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
 
 - **Webhooks API: Get & Update**
   Added new REST endpoints to retrieve a single webhook and to update an existing webhook. For details, see the [webhooks](/docs/webhooks.md).

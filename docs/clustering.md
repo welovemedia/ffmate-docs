@@ -57,7 +57,7 @@ If you don’t set `--identifier`, FFmate defaults to the machine hostname. That
 :::
 
 ::: warning Protect every FFmate instance
-All FFmate instances in a cluster share one database. A task or preset created through **any** FFmate instance can be picked up and run by **every** FFmate instance, including its [pre- and post-processing scripts](/docs/pre-post-prcessing.md). Anyone who can create a task can use these scripts to run any command they like, for example deleting files, on every computer in the cluster. So a single FFmate instance reachable without a password exposes the whole cluster.
+All FFmate instances in a cluster share one database. A task or preset created through **any** FFmate instance can be picked up and run by **every** FFmate instance, including its [pre- and post-processing scripts](/docs/pre-post-processing.md). Anyone who can create a task can use these scripts to run any command they like, for example deleting files, on every computer in the cluster. So a single FFmate instance reachable without a password exposes the whole cluster.
 
 * Start every FFmate instance with the same [`--basic-auth`](/docs/flags.md#basic-auth).
 * Use a firewall so only trusted machines can reach the FFmate instances' ports.

@@ -87,7 +87,7 @@ Learn more → [`--database`](/docs/flags#database)
 <details>
 <summary>Is it safe to make FFmate reachable from the network?</summary>
 
-Yes, once it is protected with `--basic-auth`. By default, FFmate listens on all network interfaces (`0.0.0.0`) and has no password. Anyone who can reach its port can create tasks and presets, and their [pre- and post-processing scripts](/docs/pre-post-prcessing) can run any command on the computer FFmate runs on.
+Yes, once it is protected with `--basic-auth`. By default, FFmate listens on all network interfaces (`0.0.0.0`) and has no password. Anyone who can reach its port can create tasks and presets, and their [pre- and post-processing scripts](/docs/pre-post-processing) can run any command on the computer FFmate runs on.
 
 * To keep FFmate on the local machine, start it with `--host 127.0.0.1`.
 * To share it on a network, start it with `--basic-auth` and limit access with a firewall.
@@ -259,7 +259,7 @@ Learn more → [Task Properties](/docs/tasks#task-properties)
 
 FFmate runs commands and scripts directly, not through a shell. Shell features such as pipes (`|`), redirects (`>`) or `$VARIABLES` don't work. To use them, put them inside a script and call that script.
 
-Learn more → [Pre and Post Processing](/docs/pre-post-prcessing)
+Learn more → [Pre and Post Processing](/docs/pre-post-processing)
 </details>
 
 <details>
@@ -300,7 +300,7 @@ Add a `preProcessing` or `postProcessing` when creating a task or preset:
 
 FFmate runs the script before or after FFmpeg. Add a `sidecarPath` to have FFmate write a JSON file with all task details that the script can read.
 
-Learn more → [Pre and Post Processing](/docs/pre-post-prcessing)
+Learn more → [Pre and Post Processing](/docs/pre-post-processing)
 </details>
 
 ## Watchfolders

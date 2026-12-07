@@ -40,7 +40,7 @@ Global and direct webhooks can work together. For example:
  
 - You might configure a global webhook for `task.created`, `task.updated`, and `task.deleted` that points to a central endpoint, e.g. `https://ffmate.io/webhooks/global`.  
 - For certain tasks submitted via the API, you can attach extra direct webhooks for those same events, e.g. `https://welovemedia.io/hooks/task-events`.  
-- Direct webhooks are set when you create the task or preset. A [sidecar import](/docs/pre-post-prcessing.md#importing-a-task-s-sidecar) can't change them.
+- Direct webhooks are set when you create the task or preset. A [sidecar import](/docs/pre-post-processing.md#importing-a-task-s-sidecar) can't change them.
 
 
 ## Creating a Webhook

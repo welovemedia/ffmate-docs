@@ -41,7 +41,7 @@ The `server` command starts FFmate. All flags listed in this section are specifi
 *   **Example:** `ffmate server --host="127.0.0.1"`
 
 ::: danger Anyone who can reach FFmate can run commands on this machine
-With the default `0.0.0.0` and no `--basic-auth`, FFmate accepts API requests from any machine that can reach its port, without a password. Tasks and presets can define a [`scriptPath`](/docs/pre-post-prcessing.md), which FFmate runs as a system command. So anyone with network access can run any command, with the same permissions as the FFmate process.
+With the default `0.0.0.0` and no `--basic-auth`, FFmate accepts API requests from any machine that can reach its port, without a password. Tasks and presets can define a [`scriptPath`](/docs/pre-post-processing.md), which FFmate runs as a system command. So anyone with network access can run any command, with the same permissions as the FFmate process.
 
 * Only using FFmate on this machine? Use `--host 127.0.0.1`.
 * Need access from other machines? Enable `--basic-auth`, and only allow the machines that need it through your firewall.
