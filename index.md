@@ -1,6 +1,6 @@
 ---
 title: "FFmate: FFmpeg Automation Server"
-description: "Documentation for FFmate, the open-source FFmpeg automation server: queue transcoding tasks through a REST API or the Web UI."
+description: "Documentation for FFmate, the open-source FFmpeg automation server: queue transcoding tasks through a REST API."
 layout: home
 
 hero:
@@ -15,11 +15,4 @@ hero:
       text: View on GitHub
       link: https://github.com/welovemedia/ffmate
 
-features:
- # - title: Hassle-free integration
- #   details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
- # - title:  Fully controllable
- #   details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
- # - title:  Fully customizable
- #   details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
 ---
