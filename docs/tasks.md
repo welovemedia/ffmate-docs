@@ -24,7 +24,7 @@ Before diving into task execution, let's first go through the **lifecycle** of t
 | `DONE_ERROR` | The task encountered an error and failed |
 | `DONE_CANCELED` | The task was manually canceled before completion |
 
-### Task Flow:
+### Task Flow
 The diagram below shows how a task progresses through its lifecycle in FFmate
 
 ```mermaid
@@ -85,15 +85,37 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-FFmate responds with a JSON object that contains the newly created task, including its `uuid`. This `uuid` is used to monitor the task’s progress in the next section. A `task.created` event is also fired via [Global webhooks](/docs/webhooks#task-events) and [Direct webhooks](/docs/webhooks#task-events).
+FFmate returns the new task with its `uuid`. Here are its main fields:
+
+```json
+{
+  "uuid": "0fccc652-2348-4552-8b3d-3e5248df0350",
+  "name": "Final Render for Summer Ad Campaign",
+  "status": "QUEUED",
+  "priority": 10,
+  "inputFile": { "raw": "/media/source/client_project_final_v1.mov" },
+  "outputFile": { "raw": "/media/deliverables/${METADATA_client_id}/final_ad_spot.mp4" },
+  "metadata": {
+    "client_id": "CUST-12345",
+    "editor": "jane.doe",
+    "project_name": "Summer Ad Campaign"
+  },
+  "progress": 0,
+  "createdAt": 1796639483143
+}
+```
+
+`raw` is the value exactly as it was sent. Once the task starts, FFmate adds `resolved` next to it, with every [wildcard](/docs/wildcards.md) filled in. Here, `outputFile` becomes `/media/deliverables/CUST-12345/final_ad_spot.mp4`.
+
+This `uuid` is used to monitor the task’s progress in the next section. A `task.created` event is also fired via [Global webhooks](/docs/webhooks#task-events) and [Direct webhooks](/docs/webhooks#task-events).
 
 ### Task Properties
 
 These are the properties that can be set when creating a task in FFmate:
 
-- **`name`** *[mandatory]* - A short, descriptive name to help identify and track the task in the web UI and API (e.g., "Final Render for Summer Ad Campaign"). Requests without a `name` are rejected with `422`.
+- **`name`** *[mandatory, string]* – A short, descriptive name to help identify and track the task in the Web UI and API (e.g., "Final Render for Summer Ad Campaign"). Requests without a `name` are rejected with `422`.
 
-- **`command`** — The custom command FFmate will use to run `FFmpeg`. This field is **mandatory** unless a `preset` is set. When a `preset` is set, the preset's command is always used and the task's `command` is ignored.  
+- **`command`** *[mandatory without a preset, string]* – The custom command FFmate will use to run `FFmpeg`. When a `preset` is set, the preset's command is always used and the task's `command` is ignored.  
 
   ⚠️ **Important details about how `command` works:** 
 
@@ -120,9 +142,9 @@ These are the properties that can be set when creating a task in FFmate:
   - <a href="https://chat.openai.com/?model=gpt-4&prompt=You%20are%20a%20senior%20media-encoding%20engineer%20and%20%60ffmpeg%60%20power-user.%0AFollow%20the%20outlined%20thinking%20steps%20**before**%20you%20answer.%0A%0A%5BTHINKING%20STEPS%5D%20%20%0A1.%20Draft%20the%20full%20%60ffmpeg%60%20command%3B%20include%3A%20%20%0A%C2%A0%C2%A0%E2%80%A2%20Explicit%20input%28s%29%20and%20output%28s%29%20%0A%C2%A0%C2%A0%E2%80%A2%20All%20necessary%20options%20in%20a%20logical%20order%20%0A%C2%A0%C2%A0%E2%80%A2%20Comments%20%28%23%29%20explaining%20non-obvious%20flags%0A2.%20Double-check%20every%20flag%20against%20typical%20pitfalls%20%28stream-copy%20vs.%20re-encode%2C%20color-matrix%2C%20time-bases%2C%20VFR%2C%20ProRes%20profile%2C%20CRF%20ranges%2C%20hardware%20encoders%29.%0A3.%20Provide%20a%20**single-line%20copy-pasteable%20command**%20plus%20a%20bullet%20list%20of%20key%20decisions.%0A%0A%5BOUTPUT%20FORMAT%5D%0A%60%60%60bash%0A%23%20Command%20%E2%94%80%20ready%20to%20copy%0Affmpeg%20-i%20INPUT%20%E2%80%A6%20-c%3Av%20%E2%80%A6%20-c%3Aa%20%E2%80%A6%20-vf%20%E2%80%A6%20-preset%20%E2%80%A6%20-crf%20%E2%80%A6%20OUTPUT%0A%0A%23%20Explanation%0A%E2%80%A2%20%E2%80%A6%0A%E2%80%A2%20%E2%80%A6%0A%60%60%60%0A%0A%5BUSER%20REQUEST%5D" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a>
   :::
 
-- **`inputFile`** *[optional]* – The path to the input media file that will be processed.
+- **`inputFile`** *[optional, string]* – The path to the input media file that will be processed.
 
-- **`outputFile`** *[optional]* – The path where the transcoded file should be saved. If the specified directory does not exist, FFmate will **create it automatically**.
+- **`outputFile`** *[optional, string]* – The path where the transcoded file should be saved. If the specified directory does not exist, FFmate will **create it automatically**.
 
 ::: tip Handling Input and Output Files
 
@@ -131,26 +153,26 @@ These are the properties that can be set when creating a task in FFmate:
 - If your command **directly specifies input and output paths**, you do **not** need to provide these properties separately.
 :::
 
-- **`priority`** *[optional]* – Sets the task's priority in the processing queue. Higher numbers mean higher priority — for example, a task with priority `100` will be processed before one with `10`. Tasks with the same priority run in the order they were created.  
+- **`priority`** *[optional, integer]* – Sets the task's priority in the processing queue. Higher numbers mean higher priority. For example, a task with priority `100` will be processed before one with `10`. Tasks with the same priority run in the order they were created. Default: the preset's `priority`, or `0`.  
     
-- **`preset`** - The UUID of a pre-configured [Preset](/docs/presets.md) to use for this task. This field is **mandatory** unless a `command` is set. See [Using a Preset](#using-a-preset) for which settings the task takes from the preset.
+- **`preset`** *[mandatory without a command, string]* – The UUID of a pre-configured [Preset](/docs/presets.md) to use for this task. See [Using a Preset](#using-a-preset) for which settings the task takes from the preset.
 
-- **`labels`** *[optional]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label picks up the task. A task without labels runs on any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. See [`--labels`](/docs/flags.md#labels).
+- **`labels`** *[optional, array of strings]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label picks up the task. A task without labels runs on any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. See [`--labels`](/docs/flags.md#labels).
 
-- **`retries`** *[optional]* – How many times FFmate retries the task if it fails (`DONE_ERROR`). Each retry starts 3 seconds after the failure and puts the task back into `QUEUED`. The response field `retried` shows how many retries have run so far. Canceled tasks are not retried. Default: `0`.
+- **`retries`** *[optional, integer]* – How many times FFmate retries the task if it fails (`DONE_ERROR`). Each retry starts 3 seconds after the failure and puts the task back into `QUEUED`. The response field `retried` shows how many retries have run so far. Canceled tasks are not retried. Default: `0`.
 
-- **`preProcessing`** *[optional]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. Useful for preparing files, validating input, or setting up the environment.
-    *   **`scriptPath`**: The full path to the script or executable to run.
-    *   **`sidecarPath`**: The full path to the JSON file that contains all task data.
-    *   **`importSidecar`**: Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
+- **`preProcessing`** *[optional, object]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. For example, to prepare files, validate input or set up the environment.
+    *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
+    *   **`sidecarPath`** *[string]* – The full path to the JSON file that contains all task data.
+    *   **`importSidecar`** *[boolean]* – Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
 
-- **`postProcessing`** *[optional]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. Useful for cleanup, moving output files, or triggering follow-up actions.
-    *   **`scriptPath`**: The full path to the script or executable to run.
-    *   **`sidecarPath`**: The full path to the JSON file that contains all task data.
+- **`postProcessing`** *[optional, object]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. For example, to clean up, move output files or start follow-up actions.
+    *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
+    *   **`sidecarPath`** *[string]* – The full path to the JSON file that contains all task data.
 
-- **`webhooks`** *[optional]* – Direct webhook targets tied only to this task, for example to notify a project management tool whenever the task's status changes. Each entry needs an `event` and a `url`. `event` must be `task.created`, `task.updated` or `task.deleted`. Any other event is rejected with `422`.
+- **`webhooks`** *[optional, array of objects]* – Direct webhook targets tied only to this task, for example to notify a project management tool whenever the task's status changes. Each entry needs an `event` and a `url`. `event` must be `task.created`, `task.updated` or `task.deleted`. Any other event is rejected with `422`.
 
-- **`metadata`** *[optional]* — Any JSON object you want to attach to the task. Common uses include adding context, referencing source files, or integrating with external systems.
+- **`metadata`** *[optional, object]* – Any JSON object you want to attach to the task. Common uses include adding context, referencing source files, or integrating with external systems.
 
 ::: details **Example:** {open}
 
@@ -167,15 +189,13 @@ A sample `metadata` object containing useful context about the source file, prov
 
 This is a powerful feature for:
 
-##### Example 1:
-
+##### Example 1
 1. Your upstream system (CMS/PAM/DAM/MAM/workflow manager) creates a task in FFmate and includes its own identifiers in `metadata` (e.g., `assetId`, `jobId`).
 2. FFmate queues the task, then starts processing it.
 3. When the task finishes, FFmate sends a `task.updated` webhook whose `status` is `DONE_SUCCESSFUL`, `DONE_ERROR` or `DONE_CANCELED`.
 4. The original `metadata` you sent is returned in the webhook payload, so your system can correlate it back to the `assetId` / `jobId` that originated the task.
 
-##### Example 2:
-
+##### Example 2
 1. A file is dropped into a watchfolder.
 2. FFmate creates a task and adds **watchfolder file metadata** to the task’s `metadata` JSON object.
 3. In the task, use the **Task Metadata** wildcard `${METADATA_<json-path>}` to read those values, for example, to recreate the input folder structure in your `outputFile`.
@@ -201,10 +221,10 @@ When a task sets a `preset`, FFmate fills in the task from the preset as follows
 After submitting a task, you can check its current status by sending a `GET` request to the FFmate API:
 
 ```sh
-curl -X GET 'http://localhost:3000/api/v1/tasks/{taskId}'
+curl -X GET 'http://localhost:3000/api/v1/tasks/{uuid}'
 ```
 
-Replace `{taskId}` with the actual task UUID returned in the response when the task was created.
+Replace `{uuid}` with the task's `uuid` from the response when the task was created.
 
 FFmate responds with a JSON object containing the full details of the task.
 
@@ -219,13 +239,28 @@ To get a list of all tasks, send a `GET` request to the FFmate API:
 ```sh
 curl -X GET 'http://localhost:3000/api/v1/tasks?page=0&perPage=100'
 ```
-FFmate returns a JSON array containing all configured tasks. The `X-Total` response header provides the total number of tasks.
+
+FFmate returns a JSON array containing all configured tasks. The `X-Total` response header provides the total number of tasks. Every task in the list looks like the one returned when it was created:
+
+```json
+[
+  {
+    "uuid": "108814c4-41de-4ea2-80ff-5a81ce818d47",
+    "name": "My First Task",
+    "status": "DONE_SUCCESSFUL",
+    "progress": 100,
+    "priority": 2,
+    "createdAt": 1796639459851,
+    "finishedAt": 1796639460297
+  }
+]
+```
 
 **Query Parameters:**
 
-- **`page`** *[optional]* – Specifies which page of results to retrieve. Default: `0`.
-- **`perPage`** *[optional]* – Defines how many tasks should be included in each page. Default: `100`.
-- **`status`** *[optional]* – Only returns tasks with this status, e.g. `?status=DONE_ERROR`. Use one of the statuses from the [table above](#understanding-tasks-in-ffmate).
+- **`page`** *[optional, integer]* – Specifies which page of results to retrieve. Default: `0`.
+- **`perPage`** *[optional, integer]* – Defines how many tasks should be included in each page. Default: `100`.
+- **`status`** *[optional, string]* – Only returns tasks with this status, e.g. `?status=DONE_ERROR`. Use one of the statuses from the [table above](#understanding-tasks-in-ffmate).
 
 💡 Tip: You can also check the status of all tasks: queued, processing, completed, or failed directly in the [FFmate Web UI](/docs/web-ui.md#monitoring-tasks)
 
@@ -237,7 +272,7 @@ FFmate lets you to cancel a task that is currently **queued** or **processing**.
 To cancel a task, send a `PATCH` request to the FFmate API by including the task's `taskID` in the path:
 
 ```sh
-curl -X PATCH 'http://localhost:3000/api/v1/tasks/{taskId}/cancel'
+curl -X PATCH 'http://localhost:3000/api/v1/tasks/{uuid}/cancel'
 ```
 
 FFmate responds with a JSON object containing the updated details of the task. The task's status will be changed to `DONE_CANCELED`, and the progress will be set to 100. A `task.updated` event is also fired via [Global webhook](/docs/webhooks#task-events-1) and [Direct webhook](/docs/webhooks#task-events), with `status` set to `DONE_CANCELED`. There is no separate cancel event. If this was the last unfinished task of a batch, `batch.finished` is fired too.
@@ -250,10 +285,10 @@ If `FFmpeg` is already running, FFmate stops it. A [pre- or post-processing scri
 
 If a task has failed or been canceled, FFmate allows you to restart it without needing to resubmit the job manually.
 
-To restart a task, send a `PATCH` request to the FFmate API by including the task's `ID` in the path:
+To restart a task, send a `PATCH` request to the FFmate API by including the task's `uuid` in the path:
 
 ```sh
-curl -X PATCH 'http://localhost:3000/api/v1/tasks/{taskId}/restart'
+curl -X PATCH 'http://localhost:3000/api/v1/tasks/{uuid}/restart'
 ```
 
 FFmate responds with a JSON object containing the updated details of the task. The task's `status` will be reset to `QUEUED`, `progress` to `0`, `error` cleared, `startedAt`/`finishedAt` timestamps reset, and `retried` set back to `0`. The task will then be re-added to the processing queue according to its priority.
@@ -270,10 +305,10 @@ Once restarted, the task will move back into the **queued** state and follow the
 
 Once a task is completed, canceled, or no longer needed, you can **permanently remove** it from FFmate.
 
-To delete a task, send a `DELETE` request to the FFmate API by including the task's `ID` in the path:
+To delete a task, send a `DELETE` request to the FFmate API by including the task's `uuid` in the path:
 
 ```sh
-curl -X DELETE 'http://localhost:3000/api/v1/tasks/{taskId}'
+curl -X DELETE 'http://localhost:3000/api/v1/tasks/{uuid}'
 ```
 FFmate responds with a `204` No Content status. The task is removed from FFmate. A `task.deleted` event is also fired via [Global webhook](/docs/webhooks#task-events-1) and [Direct webhook](/docs/webhooks#task-events).
 
@@ -318,13 +353,13 @@ curl -X POST http://localhost:3000/api/v1/batches \
          {
            "name": "Convert Episode 1 to WebM",
            "inputFile": "/mnt/source_videos/seriesA/episode_01.mov",
-           "preset": "uuid-of-webm-720p-preset",
+           "preset": "5b9f3c1e-8a2d-4e7f-9c41-2d6a8b0e7f13",
            "priority": 20
          },
          {
            "name": "Convert Episode 2 to WebM",
            "inputFile": "/mnt/source_videos/seriesA/episode_02.mov",
-           "preset": "uuid-of-webm-720p-preset",
+           "preset": "5b9f3c1e-8a2d-4e7f-9c41-2d6a8b0e7f13",
            "priority": 20
          },
          {
@@ -338,7 +373,7 @@ curl -X POST http://localhost:3000/api/v1/batches \
      }'
 ```
 
-The server will respond with a **JSON object** containing the unique `uuid` of the batch and a `tasks` array with the full details of each newly created task.
+Replace the value of `preset` with the `uuid` of your preset. The server will respond with a **JSON object** containing the unique `uuid` of the batch and a `tasks` array with the full details of each newly created task.
 
   ```json{2}
 {
@@ -373,15 +408,15 @@ While FFmate treats each task in a batch individually for processing, the `batch
 You can retrieve all tasks that belong to a specific batch by sending a `GET` request with the batch's `uuid`.
 
 ```sh
-curl -X GET 'http://localhost:3000/api/v1/batches/{batch_uuid}?page=0&perPage=10'
+curl -X GET 'http://localhost:3000/api/v1/batches/{uuid}?page=0&perPage=10'
 ```
 
 FFmate returns a **JSON object** containing the batch `uuid` and a paginated `tasks` array. The `X-Total` response header provides the total number of tasks in the batch.
 
 **Query Parameters:**
 
-- **`page`** *[optional]* – Specifies which page of results to retrieve. Default: `0`.
-- **`perPage`** *[optional]* – Defines how many tasks should be included in each page. Default: `100`.
+- **`page`** *[optional, integer]* – Specifies which page of results to retrieve. Default: `0`.
+- **`perPage`** *[optional, integer]* – Defines how many tasks should be included in each page. Default: `100`.
 
 ::: tip 💡 Webhook Notifications for Batches
 
@@ -391,7 +426,7 @@ FFmate returns a **JSON object** containing the batch `uuid` and a paginated `ta
 
 - **`batch.finished`** – Triggered when all tasks in the batch have finished processing (either successfully, with errors, or canceled).  
 
-  The payload is the task that finished **last**, not a summary of the batch. To get the final status of every task, call [`GET /api/v1/batches/{batch_uuid}`](#managing-and-monitoring-batches) with the `batch` value from that task.
+  The payload is the task that finished **last**, not a summary of the batch. To get the final status of every task, call [`GET /api/v1/batches/{uuid}`](#managing-and-monitoring-batches) with the `batch` value from that task.
 
 :::
 
