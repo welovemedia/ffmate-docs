@@ -1,4 +1,5 @@
 {
+  "customRules": ["./.markdownlint/release-notes-heading.cjs"],
   "config": {
     "MD013": false,
     "MD012": {
