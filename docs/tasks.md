@@ -380,18 +380,16 @@ Replace the value of `preset` with the `uuid` of your preset. The server will re
   "uuid": "c4e8f12a-3b7d-4c9f-a1e8-5d0f2b3c4a9e",
   "tasks": [
     {
-      "uuid": "task-uuid-1",
+      "uuid": "7d2e9a41-5c3b-4f8e-9a10-2b6c8d4e1f37",
       "batch": "c4e8f12a-3b7d-4c9f-a1e8-5d0f2b3c4a9e",
       "name": "Convert Episode 1 to WebM",
-      "status": "QUEUED",
-      // ... other task details
+      "status": "QUEUED"
     },
     {
-      "uuid": "task-uuid-2",
+      "uuid": "e81f4c06-2a9d-4b5e-8c73-1d0a6f9b2e54",
       "batch": "c4e8f12a-3b7d-4c9f-a1e8-5d0f2b3c4a9e",
       "name": "Convert Episode 2 to WebM",
-      "status": "QUEUED",
-      // ... other task details
+      "status": "QUEUED"
     }
   ]
 }
