@@ -101,8 +101,7 @@ Running FFmate with Docker?
 FFmpeg is already included in the image, so there’s nothing else to install. Just run and go 🚀
 
 
-> 💡 If FFmpeg is installed in a non-standard location, you can tell FFmate where to find it using the `--ffmpeg` flag.
-> Learn more 👉 [Flags Reference](/docs/flags/#ffmpeg)
+> 💡 If FFmpeg is installed in a non-standard location, you can tell FFmate where to find it using the [`--ffmpeg`](/docs/flags.md#ffmpeg) flag.
 
 
 ## Downloading & Installing FFmate
@@ -167,7 +166,7 @@ ffmate server
 By default, FFmate runs on port `3000` and can be opened at **[http://localhost:3000](http://localhost:3000)**. Once it's ready, FFmate prints:
 
 ```
-info ffmate version 2.1.0
+info ffmate version 2.2.0
 info connecting to database
 info ffmpeg binary found at '/usr/local/bin/ffmpeg'
 info server started on port '3000' using driver 'sqlite3'
@@ -187,7 +186,7 @@ See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-au
 
 
 > [!NOTE]
-> FFmate requires `FFmpeg` to be installed on **Windows**, **macOS**, or **Linux**. Make sure `FFmpeg` is available in your system’s `PATH` before launching FFmate. If `FFmpeg` is installed in a custom location, use the `--ffmpeg` flag to specify its path. [Learn more](/docs/flags/#ffmpeg)
+> FFmate requires `FFmpeg` to be installed on **Windows**, **macOS**, or **Linux**. Make sure `FFmpeg` is available in your system’s `PATH` before launching FFmate. If `FFmpeg` is installed in a custom location, use the [`--ffmpeg`](/docs/flags.md#ffmpeg) flag to specify its path.
 
 ### Running FFmate with Docker
 
@@ -220,7 +219,7 @@ docker run -it --rm \
   -p 3000:3000 \
   -v $(pwd)/ffmate-data:/app/db \
   ghcr.io/welovemedia/ffmate:latest \
-  /app/ffmate server --database=/app/db/sqlite.db --basic-auth "admin:a-long-random-password"
+  /app/ffmate server --database=/app/db/sqlite.db --basic-auth "USERNAME:PASSWORD"
 ```
 
 **Run as a non-root user** with `--user 1000:1000` (or `user:` in Docker Compose). The image creates `/app/db` as `root`, so a non-root user can't write the database there. Mount a folder that user can write to:
@@ -252,7 +251,7 @@ The Docker image supports these environment variables:
 
 Other flags, such as `--host`, `--labels` or `--basic-auth`, have no environment variable. To use them, override the start command as shown in the basic auth example above.
 
-### Example:
+### Example
 
 Run FFmate with debug logging and up to 5 tasks at the same time:
 
@@ -298,6 +297,7 @@ To submit a new transcoding task, make a `POST` request to the API:
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
+       "name": "My First Task",
        "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "inputFile": "videos/input.mp4",
        "outputFile": "videos/output.mp4",
@@ -305,17 +305,44 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
+FFmate returns the new task with its `uuid`. Here are its main fields:
+
+```json
+{
+  "uuid": "108814c4-41de-4ea2-80ff-5a81ce818d47",
+  "name": "My First Task",
+  "status": "QUEUED",
+  "priority": 2,
+  "progress": 0
+}
+```
+
 ### Monitoring the Task
 
 Check the status of your task by making a `GET` request:
 
 ```sh
-curl -X GET http://localhost:3000/api/v1/tasks/{taskId}
+curl -X GET http://localhost:3000/api/v1/tasks/{uuid}
 ```
 
-Replace `{taskId}` with the actual ID returned when submitting the task.
+Replace `{uuid}` with the `uuid` from the response above. Once the task has finished, its `status` is `DONE_SUCCESSFUL` and `progress` is `100`:
 
-You can track the status and progress of your FFmate tasks directly in the Web UI. 👉 [Learn more](/docs/web-ui.md)
+```json
+{
+  "uuid": "108814c4-41de-4ea2-80ff-5a81ce818d47",
+  "name": "My First Task",
+  "status": "DONE_SUCCESSFUL",
+  "progress": 100,
+  "outputFile": {
+    "raw": "videos/output.mp4",
+    "resolved": "videos/output.mp4"
+  }
+}
+```
+
+If the task ends as `DONE_ERROR`, its `error` field holds FFmpeg's output, for example when `videos/input.mp4` doesn't exist.
+
+You can also follow the status and progress of tasks in the Web UI. See [Monitoring Tasks](/docs/web-ui.md#monitoring-tasks).
 
 ## Watchfolders
 
@@ -331,7 +358,7 @@ curl -X POST http://localhost:3000/api/v1/watchfolders \
        "description": "Automatically processes new media files",
        "interval": 5,
        "growthChecks": 3,
-       "preset": "preset-id",
+       "preset": "cabfad2c-70d1-4df6-9267-f549a376301f",
        "path": "/path/to/watchfolder",
        "filter": {
          "extensions": {
@@ -342,9 +369,11 @@ curl -X POST http://localhost:3000/api/v1/watchfolders \
      }'
 ```
 
+Replace the value of `preset` with the `uuid` of your preset and `path` with a folder on your machine.
+
 Once configured, any new file matching the criteria will be automatically processed when added to the watchfolder.
 
-Are you more in the mood to configure your watchfolder in a more visual way? No problem! Learn how to configure your first watchfolder using our Web UI 👉 [Check it out](/docs/web-ui.md)
+To configure a watchfolder in the Web UI instead, see [Creating a Watchfolder](/docs/web-ui.md#creating-a-watchfolder).
 
 ## Real-Time updates with Webhook notifications
 
@@ -363,7 +392,7 @@ curl -X POST http://localhost:3000/api/v1/webhooks \
 
 FFmate will send a `POST` request to the specified URL when the event occurs.
 
-FFmate supports webhook notifications for tasks, batches, presets, watchfolders. You can react to new events, keep external systems in sync, or trigger automations in real time. Learn how to make the most of FFmate’s webhooks 👉 [Learn more](/docs/webhooks.md)
+FFmate sends webhook notifications for tasks, batches, presets and watchfolders. Other applications can react to them right away, for example to keep their data in sync or start the next step of a workflow. See [Webhooks](/docs/webhooks.md).
 
 ## Updating FFmate
 
@@ -392,3 +421,11 @@ FFmate prints the version, for example:
 ```
 version: 2.2.0
 ```
+
+## Next Steps
+
+- [Tasks](/docs/tasks.md) – How tasks work, and how to cancel, restart and batch them.
+- [Presets](/docs/presets.md) – Save a command once and reuse it in every task.
+- [Watchfolders](/docs/watchfolder.md) – Create a task for every new file in a folder.
+- [Wildcards](/docs/wildcards.md) – Build output paths from the input file name, the date or metadata.
+- [Web UI](/docs/web-ui.md) – Follow and manage tasks, presets and watchfolders in the browser.
