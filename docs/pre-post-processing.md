@@ -106,7 +106,7 @@ When the property `importSidecar` is set to **true**, FFmate will **re-import th
 
 The flow is simple:
 
-1. When the task starts, FFmate writes the task’s [sidecar JSON](#example) to the path you configured in `preProcessing.sidecarPath`, then runs your pre-processing script.  
+1. When the task starts, FFmate writes the task’s [sidecar JSON](#configuration-parameters) to the path you configured in `preProcessing.sidecarPath`, then runs your pre-processing script.  
 2. Inside your script, you can **read and modify the sidecar JSON** programmatically.  
 3. When the script exits, FFmate re-imports the updated sidecar and continues processing the task with those updates.  
 
@@ -199,7 +199,6 @@ Once transcoding completes successfully, upload the output file to an S3 bucket 
       "scriptPath": "/opt/ffmate_scripts/upload_and_notify.sh ${OUTPUT_FILE_DIR}/${OUTPUT_FILE_BASENAME}.post_task_info.json",
       "sidecarPath": "${OUTPUT_FILE_DIR}/${OUTPUT_FILE_BASENAME}.post_task_info.json"
     }
-    // ... other preset/task details
   }
   ```
 
