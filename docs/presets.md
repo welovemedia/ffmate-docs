@@ -41,7 +41,21 @@ curl -X POST http://localhost:3000/api/v1/presets \
      }'
 ```
 
-FFmate returns a JSON object that contains the newly created preset, including its `uuid`. A `preset.created` event is also fired via [Global webhooks](/docs/webhooks#preset-events-1) and [Direct webhooks](/docs/webhooks#preset-events).
+FFmate returns the new preset with its `uuid`. Here are its main fields:
+
+```json
+{
+  "uuid": "d3cd85a6-5493-4c7f-a372-683dc5b76b3f",
+  "name": "Analyze and Transcode MP4",
+  "command": "-y -stats_period 5 -i ${INPUT_FILE} -c:v libx264 -preset medium -crf ${METADATA_crf_value} -c:a aac -b:a 128k ${OUTPUT_FILE}",
+  "outputFile": "${INPUT_FILE_BASENAME}_analyzed.mp4",
+  "priority": 5,
+  "retries": 0,
+  "createdAt": "2026-12-07T11:31:13.597111+01:00"
+}
+```
+
+A `preset.created` event is also fired via [Global webhooks](/docs/webhooks#preset-events-1) and [Direct webhooks](/docs/webhooks#preset-events).
 
 💡 Tip: Prefer a visual approach? You can create new presets directly in the [FFmate Web UI](/docs/web-ui.md) no API calls needed.
 
@@ -49,11 +63,11 @@ FFmate returns a JSON object that contains the newly created preset, including i
 
 When you create a preset, you define parameters that are automatically applied to every task that uses it.
 
--   **`name`** *[mandatory]* - A short, descriptive name to help you quickly identify the preset (e.g., "Convert to MP4 1080p", "Extract Audio as MP3").
+-   **`name`** *[mandatory, string]* – A short, descriptive name to help you quickly identify the preset (e.g., "Convert to MP4 1080p", "Extract Audio as MP3").
 
--   **`description`** *[optional]* – A short note about what the preset is for or how it should be used (e.g., "Converts ProRes to H.264 for review copies").
+-   **`description`** *[optional, string]* – A short note about what the preset is for or how it should be used (e.g., "Converts ProRes to H.264 for review copies").
   
-- **`command`** *[mandatory]* – The custom command FFmate will use to run `FFmpeg` for this preset. Use this to define exactly how the media should be processed—for example, which codec to use, what resolution to convert to, or which filters to apply. 
+- **`command`** *[mandatory, string]* – The custom command FFmate will use to run `FFmpeg` for this preset. Use this to define exactly how the media should be processed. For example, which codec to use, what resolution to convert to, or which filters to apply. 
 
 ⚠️ **Important details about how `command` works:** 
 
@@ -83,24 +97,24 @@ When you create a preset, you define parameters that are automatically applied t
 - <a href="https://chat.openai.com/?model=gpt-4&prompt=You%20are%20a%20senior%20media-encoding%20engineer%20and%20%60ffmpeg%60%20power-user.%0AFollow%20the%20outlined%20thinking%20steps%20**before**%20you%20answer.%0A%0A%5BTHINKING%20STEPS%5D%20%20%0A1.%20Draft%20the%20full%20%60ffmpeg%60%20command%3B%20include%3A%20%20%0A%C2%A0%C2%A0%E2%80%A2%20Explicit%20input%28s%29%20and%20output%28s%29%20%0A%C2%A0%C2%A0%E2%80%A2%20All%20necessary%20options%20in%20a%20logical%20order%20%0A%C2%A0%C2%A0%E2%80%A2%20Comments%20%28%23%29%20explaining%20non-obvious%20flags%0A2.%20Double-check%20every%20flag%20against%20typical%20pitfalls%20%28stream-copy%20vs.%20re-encode%2C%20color-matrix%2C%20time-bases%2C%20VFR%2C%20ProRes%20profile%2C%20CRF%20ranges%2C%20hardware%20encoders%29.%0A3.%20Provide%20a%20**single-line%20copy-pasteable%20command**%20plus%20a%20bullet%20list%20of%20key%20decisions.%0A%0A%5BOUTPUT%20FORMAT%5D%0A%60%60%60bash%0A%23%20Command%20%E2%94%80%20ready%20to%20copy%0Affmpeg%20-i%20INPUT%20%E2%80%A6%20-c%3Av%20%E2%80%A6%20-c%3Aa%20%E2%80%A6%20-vf%20%E2%80%A6%20-preset%20%E2%80%A6%20-crf%20%E2%80%A6%20OUTPUT%0A%0A%23%20Explanation%0A%E2%80%A2%20%E2%80%A6%0A%E2%80%A2%20%E2%80%A6%0A%60%60%60%0A%0A%5BUSER%20REQUEST%5D" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a>
 :::
 
-- **`outputFile`** *[optional]* – The path where the transcoded file should be saved. If the specified directory does not exist, FFmate will **create it automatically**. This can be a full path or a pattern that includes [Wildcards](/docs/wildcards.md) like `${INPUT_FILE_BASENAME}` to dynamically generate structured filenames (e.g., /exports/${INPUT_FILE_BASENAME}_1080p.mp4). If a task also includes its own `outputFile`, that will be used instead of this one. In other words, the task's setting always takes priority over the preset.
+- **`outputFile`** *[optional, string]* – The path where the transcoded file should be saved. If the specified directory does not exist, FFmate will **create it automatically**. This can be a full path or a pattern that includes [Wildcards](/docs/wildcards.md) like `${INPUT_FILE_BASENAME}` to dynamically generate structured filenames (e.g., /exports/${INPUT_FILE_BASENAME}_1080p.mp4). If a task also includes its own `outputFile`, that will be used instead of this one.
 
-- **`priority`** *[optional]* – Sets the task's priority in the processing queue. Higher numbers mean higher priority — for example, a task with priority `100` will be processed before one with `10`. If multiple tasks share the same priority, they run in the order they were created. If a task defines its own `priority`, that will override the preset’s value. If neither is set, `0` is used.
+- **`priority`** *[optional, integer]* – Sets the task's priority in the processing queue. Higher numbers mean higher priority. For example, a task with priority `100` will be processed before one with `10`. If multiple tasks share the same priority, they run in the order they were created. If a task defines its own `priority`, that will override the preset’s value. If neither is set, `0` is used.
 
-- **`labels`** *[optional]* – Up to 5 labels, each 1 to 32 characters long. They decide which FFmate instance processes tasks created from this preset. A task without its own labels inherits these. See [`--labels`](/docs/flags.md#labels).
+- **`labels`** *[optional, array of strings]* – Up to 5 labels, each 1 to 32 characters long. They decide which FFmate instance processes tasks created from this preset. A task without its own labels inherits these. See [`--labels`](/docs/flags.md#labels).
 
-- **`retries`** *[optional]* – How many times a failed task created from this preset is retried. A task without its own `retries` inherits this value. See [task properties](/docs/tasks.md#task-properties). Default: `0`.
+- **`retries`** *[optional, integer]* – How many times a failed task created from this preset is retried. A task without its own `retries` inherits this value. See [task properties](/docs/tasks.md#task-properties). Default: `0`.
 
-- **`preProcessing`** *[optional]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. Useful for preparing files, validating input, or setting up the environment. If the task includes its own `preProcessing` config, FFmate will use that instead of the preset’s.
-    *   **`scriptPath`**: The full path to the script or executable to run.
-    *   **`sidecarPath`**: The full path to the JSON file that contains all task data.
-    *   **`importSidecar`**: Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
+- **`preProcessing`** *[optional, object]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. For example, to prepare files, validate input or set up the environment. If the task includes its own `preProcessing` config, FFmate will use that instead of the preset’s.
+    *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
+    *   **`sidecarPath`** *[string]* – The full path to the JSON file that contains all task data.
+    *   **`importSidecar`** *[boolean]* – Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
      
-- **`postProcessing`** *[optional]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. Useful for cleanup, moving output files, or triggering follow-up actions.  If the task includes its own `postProcessing` config, FFmate will use that instead of the preset’s.
-    *   **`scriptPath`**: The full path to the script or executable to run.
-    *   **`sidecarPath`**: The full path to the JSON file that contains all task data. 
+- **`postProcessing`** *[optional, object]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. For example, to clean up, move output files or start follow-up actions.  If the task includes its own `postProcessing` config, FFmate will use that instead of the preset’s.
+    *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
+    *   **`sidecarPath`** *[string]* – The full path to the JSON file that contains all task data. 
 
-- **`webhooks`** *[optional]* – Direct webhook targets for this preset. Each entry needs an `event` and a `url`. `event` must be a `preset.*` or `task.*` event from [Direct Webhooks](/docs/webhooks.md#direct-webhooks). Any other event is rejected with `422`.
+- **`webhooks`** *[optional, array of objects]* – Direct webhook targets for this preset. Each entry needs an `event` and a `url`. `event` must be a `preset.*` or `task.*` event from [Direct Webhooks](/docs/webhooks.md#direct-webhooks). Any other event is rejected with `422`.
     *   Entries for `preset.created`, `preset.updated` or `preset.deleted` fire when this preset changes.
     *   Entries for `task.created`, `task.updated` or `task.deleted` are copied into every task created from this preset. For example, they can notify a project management tool whenever the task's status changes.
 
@@ -116,13 +130,15 @@ curl -X POST http://localhost:3000/api/v1/tasks \
   -d '{
     "name": "Archive Raw Footage",
     "inputFile": "/path/to/raw_footage_01.mxf",
-    "preset": "uuid-of-ProRes-HQ-for-Archive-preset",
+    "preset": "e2a7c9d4-6f1b-4a38-b5e0-9d3c7f2a1b86",
     "metadata": {
       "project-id": "project_alpha_123",
       "shot_number": "005"
     }
   }'
 ```
+
+Replace the value of `preset` with the `uuid` of your preset.
 
 ## Listing Presets
 
@@ -132,12 +148,12 @@ To get a list of all available presets, send a `GET` request to the FFmate API
 curl -X GET 'http://localhost:3000/api/v1/presets?page=0&perPage=10'
 ```
 
-FFmate returns a JSON array containing all configured presets. The `X-Total` response header provides the total number of presets available.
+FFmate returns a JSON array containing all configured presets, each with the same fields as the response above. The `X-Total` response header provides the total number of presets available.
 
 **Query Parameters:**
 
-- **`page`** *[optional]* – Specifies which page of results to retrieve. Default: `0`.
-- **`perPage`** *[optional]* – Defines how many presets should be included in each page. Default: `100`.
+- **`page`** *[optional, integer]* – Specifies which page of results to retrieve. Default: `0`.
+- **`perPage`** *[optional, integer]* – Defines how many presets should be included in each page. Default: `100`.
 
 💡 Tip: Want to browse existing presets? The [FFmate Web UI](/docs/web-ui.md#presets) lets you view and search through all available presets with ease.
 
@@ -162,7 +178,7 @@ The request body must contain **every** property the preset should keep, not onl
 :::
 
 ```sh
-curl -X PUT http://localhost:3000/api/v1/presets/{presetId} \
+curl -X PUT http://localhost:3000/api/v1/presets/{uuid} \
      -H "Content-Type: application/json" \
      -d '{
        "name": "MP4 High Quality (Updated)",
@@ -182,10 +198,10 @@ FFmate returns the complete JSON object of the updated preset. A `preset.updated
 
 ## Deleting a Preset
 
-To delete an existing preset, send a `DELETE` request to the FFmate API, replacing `{presetId}` with the `uuid` of the preset you want to remove.
+To delete an existing preset, send a `DELETE` request to the FFmate API, replacing `{uuid}` with the `uuid` of the preset you want to remove.
 
 ```sh
-curl -X DELETE 'http://localhost:3000/api/v1/presets/{presetId}'
+curl -X DELETE 'http://localhost:3000/api/v1/presets/{uuid}'
 ```
 
  FFmate responds with a `204` No Content status. The preset will be removed from the system. A `preset.deleted` event is also fired via [Global webhooks](/docs/webhooks#preset-events-1) and [Direct webhooks](/docs/webhooks#preset-events).
