@@ -27,8 +27,10 @@ To authenticate a request to the FFmate REST API with an API key, set the `X-API
 
 ```sh
 curl 'http://localhost:3000/api/v1/tasks' \
-     -H 'X-API-Key: ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A'
+     -H 'X-API-Key: YOUR_API_KEY'
 ```
+
+Replace `YOUR_API_KEY` with the key FFmate returned when the API key was created.
 
 API keys work on every protected endpoint, for example `/api/v1/tasks`, `/api/v1/presets` and `/metrics`. If a request has both an API key and basic auth credentials, FFmate only checks the API key.
 
@@ -62,13 +64,15 @@ To create an API key, send a `POST` request to `/api/v1/apikeys` using basic aut
 
 ```sh
 curl -X POST 'http://localhost:3000/api/v1/apikeys' \
-     -u 'admin:a-long-random-password' \
+     -u 'USERNAME:PASSWORD' \
      -H 'Content-Type: application/json' \
      -d '{
        "name": "Render farm scheduler",
        "access": "write"
      }'
 ```
+
+Replace `USERNAME:PASSWORD` with the credentials the FFmate instance was started with.
 
 FFmate returns the new API key. The full key is in `key`:
 
@@ -110,7 +114,7 @@ To list all API keys, send a `GET` request to `/api/v1/apikeys`:
 
 ```sh
 curl 'http://localhost:3000/api/v1/apikeys?page=0&perPage=100' \
-     -u 'admin:a-long-random-password'
+     -u 'USERNAME:PASSWORD'
 ```
 
 - **`page`** *[optional]* – The page to return, starting at `0`. Default: `0`.
@@ -139,7 +143,7 @@ To get one API key, send a `GET` request to `/api/v1/apikeys/{uuid}`:
 
 ```sh
 curl 'http://localhost:3000/api/v1/apikeys/f3388e7d-87ab-40b7-9fd6-4a1ab643ba61' \
-     -u 'admin:a-long-random-password'
+     -u 'USERNAME:PASSWORD'
 ```
 
 FFmate returns the API key without the full `key`:
@@ -163,7 +167,7 @@ Rotating generates a new key for an existing API key. Its `uuid`, `name` and `ac
 
 ```sh
 curl -X POST 'http://localhost:3000/api/v1/apikeys/f3388e7d-87ab-40b7-9fd6-4a1ab643ba61/rotate' \
-     -u 'admin:a-long-random-password'
+     -u 'USERNAME:PASSWORD'
 ```
 
 FFmate returns the API key with the new `key`:
@@ -194,7 +198,7 @@ To delete an API key, send a `DELETE` request to `/api/v1/apikeys/{uuid}`:
 
 ```sh
 curl -X DELETE 'http://localhost:3000/api/v1/apikeys/f3388e7d-87ab-40b7-9fd6-4a1ab643ba61' \
-     -u 'admin:a-long-random-password'
+     -u 'USERNAME:PASSWORD'
 ```
 
 FFmate responds with `204` No Content.
