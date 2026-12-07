@@ -5,7 +5,7 @@ description: "The FFmate MCP server lets AI assistants and agents create and fol
 
 # MCP Server
 
-The **MCP server** gives AI agents direct access to everything FFmate does. With 35 tools covering the full FFmate API, an agent can create, follow, cancel and restart tasks, submit batches, manage presets, watchfolders and webhooks, and see which FFmate instances are in a cluster.
+The **Model Context Protocol (MCP) server** gives AI agents direct access to everything FFmate does. With 35 tools covering the full FFmate API, an agent can create, follow, cancel and restart tasks, submit batches, manage presets, watchfolders and webhooks, and see which FFmate instances are in a cluster.
 
 AI agents and assistants connect in one of three ways:
 
@@ -63,7 +63,7 @@ AI agents like ChatGPT Desktop, Grok Build, Claude Code and Antigravity connect 
         "mcp",
         "stdio",
         "--server=http://localhost:3000",
-        "--basic-auth=ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A"
+        "--basic-auth=YOUR_API_KEY"
       ]
     }
   }
@@ -73,7 +73,7 @@ AI agents like ChatGPT Desktop, Grok Build, Claude Code and Antigravity connect 
 `command` is the path to the `ffmate` binary. `args` starts the MCP server with `mcp stdio` and two flags:
 
 - **`--server`** *[mandatory]* – The URL of the FFmate instance, for example `--server=http://localhost:3000`.
-- **`--basic-auth`** *[optional]* – Only for an FFmate instance that runs with `--basic-auth`. Either `username:password` or an API key.
+- **`--basic-auth`** *[optional]* – Only for an FFmate instance that runs with `--basic-auth`. Either `username:password` or an API key. Replace `YOUR_API_KEY` in the example with your own.
 
 ## Connecting over HTTP
 
@@ -93,7 +93,7 @@ The `ffmate mcp http` command has three flags:
 
 ### Sending Requests over HTTP
 
-The MCP server doesn't store any credentials. If the FFmate instance runs with `--basic-auth`, every request an AI agent sends to the MCP server must include credentials, and the FFmate instance checks them. The AI agent can either send basic auth in the `Authorization` header or an API key in the `X-API-Key` header. If the AI agent only supports bearer tokens, it can send the API key as `Authorization: Bearer ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A`, and the MCP server passes it on to the FFmate instance as an API key.
+The MCP server doesn't store any credentials. If the FFmate instance runs with `--basic-auth`, every request an AI agent sends to the MCP server must include credentials, and the FFmate instance checks them. The AI agent can either send basic auth in the `Authorization` header or an API key in the `X-API-Key` header. If the AI agent only supports bearer tokens, it can send the API key as `Authorization: Bearer YOUR_API_KEY`, and the MCP server passes it on to the FFmate instance as an API key.
 
 To call a tool, send a `POST` request to `/mcp`:
 
@@ -101,7 +101,7 @@ To call a tool, send a `POST` request to `/mcp`:
 curl -X POST 'http://127.0.0.1:3001/mcp' \
      -H 'Content-Type: application/json' \
      -H 'Accept: application/json, text/event-stream' \
-     -H 'X-API-Key: ffm_f2paiZBrDmnXE3TOTSNMatx1nvdxglc5DiNGGuWXf7A' \
+     -H 'X-API-Key: YOUR_API_KEY' \
      -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "getVersion", "arguments": {}}}'
 ```
 
