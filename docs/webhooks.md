@@ -66,8 +66,7 @@ After you create a webhook, FFmate responds with a JSON object containing the `u
 
 FFmate supports a range of webhook events, organized into categories based on what they track.
 
-### Task Events:
-
+### Task Events
 | Event | Description |
 | --- | --- |
 | `task.created` | Triggered when a new task is added |
@@ -76,8 +75,7 @@ FFmate supports a range of webhook events, organized into categories based on wh
 
 ---
 
-### Batch Events:
-
+### Batch Events
 | Event | Description |
 | --- | --- |
 | `batch.created` | Triggered when a new batch of tasks is created |
@@ -85,8 +83,7 @@ FFmate supports a range of webhook events, organized into categories based on wh
 
 ---
 
-### Preset Events:
-
+### Preset Events
 | Event | Description |
 | --- | --- |
 | `preset.created` | Triggered when a new preset is created |
@@ -95,7 +92,7 @@ FFmate supports a range of webhook events, organized into categories based on wh
 
 ---
 
-### Watchfolder Events:
+### Watchfolder Events
 | Event | Description |
 | --- | --- |
 | `watchfolder.created` | Triggered when a new watchfolder is created |
@@ -114,22 +111,24 @@ FFmate supports a range of webhook events, organized into categories based on wh
 
 
 
-### Webhook Payload:
-
+### Webhook Payload
 When the event is triggered, FFmate sends a `POST` request to your specified URL, containing all relevant data about the event in the request body.
 
 ```json
 {
   "event": "task.created",
-  "timestamp": "2025-02-13T14:05:32Z",
+  "timestamp": "2026-12-07T10:36:23Z",
   "data": {
-    "taskId": "550e8400-e29b-41d4-a716-446655440000",
-    "inputFile": "/source/video.mp4",
-    "outputFile": "/destination/video_converted.mp4",
-    "status": "queued"
+    "uuid": "48c13871-4995-4133-8fe3-829bbd91539e",
+    "name": "Hook Test",
+    "status": "QUEUED",
+    "inputFile": { "raw": "/source/video.mp4" },
+    "outputFile": { "raw": "/destination/video_converted.mp4" }
   }
 }
 ```
+
+In this example, `data` is the new task, exactly as `GET /api/v1/tasks/{uuid}` would return it. Only the main fields are shown.
 
 `timestamp` is the UTC time FFmate first sent the event. Retries of the same event carry the same value.
 
