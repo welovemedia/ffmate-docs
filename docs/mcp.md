@@ -9,8 +9,8 @@ The **Model Context Protocol (MCP) server** gives AI agents direct access to eve
 
 AI agents and assistants connect in one of three ways:
 
-- **MCP bundle** – The easiest way to set up the FFmate MCP server in Claude Desktop. Download the [MCP bundle](#installing-the-mcp-bundle), enter the address of the FFmate instance, and setup is done.
-- **stdio** – All the major AI agents, such as Claude Code, ChatGPT Desktop and Grok Build, work with stdio. They start the MCP server themselves and only need [a few lines of configuration](#connecting-with-stdio).
+- **MCP bundle** – The easiest way to set up the FFmate MCP server in [Claude Desktop](https://claude.com/download). Download the [MCP bundle](#installing-the-mcp-bundle), enter the address of the FFmate instance, and setup is done.
+- **stdio** – All the major AI agents, such as [Claude Code](https://claude.com/product/claude-code), [ChatGPT Desktop](https://chatgpt.com/features/desktop) and [Grok Build](https://docs.grok.com/build/overview), work with stdio. They start the MCP server themselves and only need [a few lines of configuration](#connecting-with-stdio).
 - **HTTP** – If an AI agent or assistant doesn't support stdio, it can connect to the MCP server [over HTTP](#connecting-over-http).
 
 The MCP server is built into FFmate and starts with the `ffmate mcp` command. It doesn't run tasks itself. It passes every request on to the REST API of a running FFmate instance.
@@ -32,7 +32,7 @@ An AI agent with `write` access can create tasks, presets and watchfolders, and 
 
 ## Installing the MCP Bundle
 
-Every FFmate release has an MCP bundle for each operating system. An MCP bundle is a `.mcpb` file that contains FFmate and the stdio configuration. AI agents that support MCP bundles, like Claude Desktop, are set up in one step, without a configuration file. Below are the links to the `.mcpb` files of the latest release:
+Every FFmate release has an MCP bundle for each operating system. An MCP bundle is a `.mcpb` file that contains FFmate and the stdio configuration. AI agents that support MCP bundles, like [Claude Desktop](https://claude.com/download), are set up in one step, without a configuration file. Below are the links to the `.mcpb` files of the latest release:
 
 - [macOS – Apple Silicon (arm64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_arm64.mcpb)
 - [macOS – Intel (x86_64)](https://github.com/welovemedia/ffmate/releases/latest/download/ffmate_Darwin_x86_64.mcpb)
@@ -52,7 +52,7 @@ The MCP bundle doesn't start FFmate. Start an FFmate instance first, and enter i
 
 ## Connecting with stdio
 
-AI agents like ChatGPT Desktop, Grok Build, Claude Code and Antigravity connect with a configuration like the one below. Where the configuration goes, and in which format, depends on the AI agent:
+AI agents like [ChatGPT Desktop](https://chatgpt.com/features/desktop), [Grok Build](https://docs.grok.com/build/overview), [Claude Code](https://claude.com/product/claude-code) and [Antigravity](https://antigravity.google/) connect with a configuration like the one below. Where the configuration goes, and in which format, depends on the AI agent:
 
 ```json
 {
