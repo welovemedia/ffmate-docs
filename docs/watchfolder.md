@@ -98,23 +98,44 @@ curl -X POST http://localhost:3000/api/v1/watchfolders \
      }'
 ```
 
-After you create a watchfolder, FFmate responds with a JSON object that includes the `uuid` of the newly created watchfolder. A `watchfolder.created` event is also fired via [webhooks](/docs/webhooks#watchfolder-events)
+Replace the value of `preset` with the `uuid` of your preset and `path` with a folder on your machine.
+
+FFmate returns the new watchfolder with its `uuid`:
+
+```json
+{
+  "uuid": "a6e22ce9-8744-4701-940a-11b98f034d0b",
+  "name": "Camera Card Watch",
+  "description": "Automatically processes camera footage",
+  "path": "/volumes/media/camera_cards",
+  "preset": "cabfad2c-70d1-4df6-9267-f549a376301f",
+  "interval": 10,
+  "growthChecks": 3,
+  "suspended": false,
+  "filter": { "extensions": { "exclude": ["tmp", "log"], "include": null } },
+  "lastCheck": 0,
+  "createdAt": 1796639473615,
+  "updatedAt": 1796639473615
+}
+```
+
+A `watchfolder.created` event is also fired via [webhooks](/docs/webhooks#watchfolder-events)
 
 💡 Tip: Creating a new watchfolder? You can define and save watchfolders directly in the [FFmate Web UI](/docs/web-ui.md) without writing any API requests
 
 ## Watchfolder Properties
 
-- **`name`** – A name for the watchfolder.  
-- **`description`** *[optional]* – A description of what this watchfolder does.  
-- **`interval`** – How many seconds FFmate waits between scans of the folder. Minimum: `1`.  
-- **`growthChecks`** – The number of consecutive scans a file must keep the same size before FFmate creates a task. In a [cluster](/docs/clustering.md#watchfolders-in-a-cluster), each FFmate instance counts its own scans. Minimum: `0`.  
-- **`preset`** – The `uuid` of the [preset](/docs/presets.md) FFmate uses for every task this watchfolder creates.  
-- **`path`** – The **absolute path** of the directory to monitor.  
-- **`suspended`** *[optional]* – A boolean flag that pauses watchfolder scanning. When set to `true`, FFmate temporarily stops detecting and processing files in the folder.
-- **`labels`** *[optional]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label scans the watchfolder. A watchfolder without labels is scanned by any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. The tasks it creates don't inherit these labels; they get the labels of the preset. See [`--labels`](/docs/flags.md#labels).
-- **`filter`** *[optional]* – Rules for file selection, set inside `filter.extensions`. Write extensions without the dot.  
-  - **`include`** – Only process files with these extensions (e.g., `mp4`, `mov`).  
-  - **`exclude`** – Ignore files with these extensions (e.g., `tmp`, `log`).  
+- **`name`** *[mandatory, string]* – A name for the watchfolder.  
+- **`description`** *[optional, string]* – A description of what this watchfolder does.  
+- **`interval`** *[mandatory, integer]* – How many seconds FFmate waits between scans of the folder. Minimum: `1`.  
+- **`growthChecks`** *[mandatory, integer]* – The number of consecutive scans a file must keep the same size before FFmate creates a task. In a [cluster](/docs/clustering.md#watchfolders-in-a-cluster), each FFmate instance counts its own scans. Minimum: `0`.  
+- **`preset`** *[mandatory, string]* – The `uuid` of the [preset](/docs/presets.md) FFmate uses for every task this watchfolder creates.  
+- **`path`** *[mandatory, string]* – The **absolute path** of the directory to monitor.  
+- **`suspended`** *[optional, boolean]* – Pauses watchfolder scanning. When set to `true`, FFmate temporarily stops detecting and processing files in the folder. Default: `false`.
+- **`labels`** *[optional, array of strings]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label scans the watchfolder. A watchfolder without labels is scanned by any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. The tasks it creates don't inherit these labels; they get the labels of the preset. See [`--labels`](/docs/flags.md#labels).
+- **`filter`** *[optional, object]* – Rules for file selection, set inside `filter.extensions`. Write extensions without the dot.  
+  - **`include`** *[array of strings]* – Only process files with these extensions (e.g., `mp4`, `mov`).  
+  - **`exclude`** *[array of strings]* – Ignore files with these extensions (e.g., `tmp`, `log`).  
 
 ::: tip How filters work  
 FFmate always checks the `exclude` list **first**.  
@@ -138,21 +159,21 @@ Send a `GET` request to the FFmate API to list all configured watchfolders.
 curl -X GET 'http://localhost:3000/api/v1/watchfolders?page=0&perPage=10'
 ```
 
-FFmate returns a JSON array containing all configured watchfolders. The `X-Total` response header provides the total number of watchfolders.
+FFmate returns a JSON array containing all configured watchfolders, each with the same fields as the response above. The `X-Total` response header provides the total number of watchfolders.
 
 **Query Parameters:**
 
-- **`page`** *[optional]* – Specifies which page of results to retrieve. Default: `0`.
-- **`perPage`** *[optional]* – Defines how many watchfolders should be included in each page. Default: `100`. Maximum: `100`.
+- **`page`** *[optional, integer]* – Specifies which page of results to retrieve. Default: `0`.
+- **`perPage`** *[optional, integer]* – Defines how many watchfolders should be included in each page. Default: `100`. Maximum: `100`.
 
 💡 Tip: Need an overview of all watchfolders? You can browse and manage them easily in the [FFmate Web UI](/docs/web-ui.md).
 
 ## Getting a Single Watchfolder
 
-To retrieve the details of a specific watchfolder, send a `GET` request to the FFmate API, including the watchfolder's `ID` in the path.
+To retrieve the details of a specific watchfolder, send a `GET` request to the FFmate API, including the watchfolder's `uuid` in the path.
 
 ```sh
-curl -X GET http://localhost:3000/api/v1/watchfolders/{watchfolderId}
+curl -X GET http://localhost:3000/api/v1/watchfolders/{uuid}
 ```
 
 FFmate responds with a JSON object containing the full details of the specified watchfolder.
@@ -161,17 +182,17 @@ FFmate responds with a JSON object containing the full details of the specified 
 
 ## Updating a Watchfolder
 
-You can update an existing watchfolder's configuration by sending a `PUT` request to the FFmate API, including the watchfolder's `ID` in the path. The request body should contain the complete, updated definition of the watchfolder. You can find a list of all available properties in the [Watchfolder Properties](#watchfolder-properties) section above.
+You can update an existing watchfolder's configuration by sending a `PUT` request to the FFmate API, including the watchfolder's `uuid` in the path. The request body should contain the complete, updated definition of the watchfolder. You can find a list of all available properties in the [Watchfolder Properties](#watchfolder-properties) section above.
 
 ```sh
-curl -X PUT http://localhost:3000/api/v1/watchfolders/{watchfolderId} \
+curl -X PUT http://localhost:3000/api/v1/watchfolders/{uuid} \
      -H "Content-Type: application/json" \
      -d '{
        "name": "Camera Card Watch",
        "description": "Processes high-res camera footage",
        "interval": 15,
        "growthChecks": 5,
-       "preset": "uuid-of-updated-preset",
+       "preset": "cabfad2c-70d1-4df6-9267-f549a376301f",
        "path": "/volumes/media/camera_cards_archive",
        "suspended": false,
        "filter": {
@@ -190,18 +211,18 @@ FFmate responds with the full JSON object representing the updated watchfolder. 
 
 The `suspended` flag lets you temporarily stop FFmate from detecting and processing files in a watchfolder. This is especially useful in production environments when you need to pause file processing during ingest operations, workflow changes, system maintenance. It also enables external applications or schedulers to programmatically start or stop a watchfolder as needed.
 
-To suspend a watchfolder, send a `PUT` request to the FFmate API with the watchfolder’s `ID` in the path and the `suspended` flag set to `true`.  
+To suspend a watchfolder, send a `PUT` request to the FFmate API with the watchfolder’s `uuid` in the path and the `suspended` flag set to `true`.  
 For example:
 
 ```sh
-curl -X PUT http://localhost:3000/api/v1/watchfolders/{watchfolderId} \
+curl -X PUT http://localhost:3000/api/v1/watchfolders/{uuid} \
      -H "Content-Type: application/json" \
      -d '{
        "name": "Camera Card Watch",
        "description": "Processes high-res camera footage",
        "interval": 15,
        "growthChecks": 5,
-       "preset": "uuid-of-updated-preset",
+       "preset": "cabfad2c-70d1-4df6-9267-f549a376301f",
        "path": "/volumes/media/camera_cards_archive",
        "suspended": true,
        "filter": {
@@ -220,10 +241,10 @@ To resume scanning, send another `PUT` request with `suspended` set to `false`. 
 
 ## Deleting a Watchfolder 
 
-Send a `DELETE` request to the FFmate API to remove a watchfolder by including the watchfolder's `ID` in the path.
+Send a `DELETE` request to the FFmate API to remove a watchfolder by including the watchfolder's `uuid` in the path.
 
 ```sh
-curl -X DELETE http://localhost:3000/api/v1/watchfolders/{watchfolderId}
+curl -X DELETE http://localhost:3000/api/v1/watchfolders/{uuid}
 ```
 
 FFmate responds with a `204` No Content status. The watchfolder will be **removed** from the system, and any monitoring for that folder will **stop**. The files in the folder and their `.lock` files stay where they are. A `watchfolder.deleted` event is also fired via [webhooks](/docs/webhooks#watchfolder-events)
