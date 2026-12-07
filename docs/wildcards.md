@@ -15,16 +15,14 @@ Wildcards work in:
 
 ## Input and Output File Information
 
-### Full File Path:
-
+### Full File Path
 These wildcards return the **complete file path**, including the directory, filename, and extension.
 
 | Wildcard | Description | Example Output |
 | --- | --- | --- |
 | `${INPUT_FILE}` | Full path of the input file | `/source/input.mp4` |
 | `${OUTPUT_FILE}` | Full path of the output file | `/destination/output.mp4` |
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -35,8 +33,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-### Filename Information:
-
+### Filename Information
 These wildcards return the **filename** from the full path, either with or without the extension.
 
 | Wildcard | Description | Example Output |
@@ -47,8 +44,7 @@ These wildcards return the **filename** from the full path, either with or witho
 | `${OUTPUT_FILE_BASENAME}` | Filename without extension | `output` |
 
 
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -59,16 +55,14 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/converted/original_movie.mkv
 ```
 
 ---
 
-### File Extensions and Directory Path:
-
+### File Extensions and Directory Path
 These wildcards return **the file extension** and the **directory path**.
 
 | Wildcard | Description | Example Output |
@@ -77,8 +71,7 @@ These wildcards return **the file extension** and the **directory path**.
 | `${OUTPUT_FILE_EXTENSION}` | File extension of the output file | `.mp4` |
 | `${INPUT_FILE_DIR}` | Directory path of the input file | `/source` |
 | `${OUTPUT_FILE_DIR}` | Directory path of the output file | `/destination` |
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -89,8 +82,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/destination/video_converted.mp4
 ```
@@ -110,8 +102,7 @@ These wildcards return the **current date and time** values when the task runs.
 | `${TIME_MINUTE}` | Minute (00-59) | `05` |
 | `${TIME_SECOND}` | Second (00-59) | `32` |
 
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -123,8 +114,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/destination/2024/02/15/video_14-30-45.mp4
 ```
@@ -141,8 +131,7 @@ These wildcards return **Unix timestamps** based on the current system time.
 | `${TIMESTAMP_NANOSECONDS}` | Unix timestamp with nanoseconds precision | `1705318712123456789` |
 
 
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -153,8 +142,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/destination/video_1705318712.mp4
 ```
@@ -208,8 +196,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 '
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/processed/parent/subfolder1/18moo.mp4
 ```
@@ -289,8 +276,7 @@ This wildcard generates **random unique identifiers**.
 | `${UUID}` | Randomly generated UUID (v4) | `550e8400-e29b-41d4-a716-446655440000` |
 
 
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -301,8 +287,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/processed/550e8400-e29b-41d4-a716-446655440000_video.mp4
 ```
@@ -318,8 +303,7 @@ These wildcards return the **operating system name** and **CPU architecture**.
 | `${OS_NAME}` | Operating system name | `linux` |
 | `${OS_ARCH}` | CPU architecture | `amd64` |
 
-#### Example:
-
+#### Example
 ```sh
 curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
@@ -330,8 +314,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      }'
 ```
 
-#### Output Path:
-
+#### Output Path
 ```sh
 /volumes/ffmate/processed/linux/amd64/video.mp4
 ```
