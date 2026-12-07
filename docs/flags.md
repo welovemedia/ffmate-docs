@@ -9,7 +9,7 @@ description: "Every FFmate command and flag: server options such as port, databa
 FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides five distinct commands:
 
 * `server:` This is the main command that runs FFmate.
-* `mcp:` Starts the [MCP server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
+* `mcp:` Starts the [Model Context Protocol (MCP) server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
 * `backup:` Saves tasks, presets, watchfolders, webhooks and API keys to a JSON file and restores them with `ffmate backup export` and `ffmate backup restore`.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
@@ -55,9 +55,9 @@ With the default `0.0.0.0` and no `--basic-auth`, FFmate accepts API requests fr
 *   **Purpose:** Protects the API, Web UI, WebSocket and `/metrics` with HTTP basic authentication.
 *   **Value:** `username:password`. Everything after the first `:` is the password. FFmate exits on startup if the value has no `:`.
 *   **Default:** Disabled (no authentication).
-*   **Example:** `ffmate server --basic-auth="admin:a-long-random-password"`
+*   **Example:** `ffmate server --basic-auth="USERNAME:PASSWORD"`
 *   **What's protected:** the API, Web UI, WebSocket (`/api/v1/ws`) and `/metrics`. Requests without valid credentials get `401 Unauthorized`. `/health`, `/api/v1/version` and the Swagger UI stay open without credentials.
-*   **Calling the API:** send the credentials with every request, e.g. `curl -u admin:a-long-random-password http://ffmate-host:3000/api/v1/tasks`.
+*   **Calling the API:** send the credentials with every request, e.g. `curl -u USERNAME:PASSWORD http://ffmate-host:3000/api/v1/tasks`.
 *   **API keys:** scripts and applications can send an [API key](/docs/api-keys.md) in the `X-API-Key` header instead of using basic auth. API keys only work with `--basic-auth`.
 *   **Health checks and monitoring:** Docker or Kubernetes health checks and load balancers can call `/health` without credentials. The Prometheus scrape config needs them for `/metrics` (`basic_auth`).
 *   **Clusters:** set `--basic-auth` on **every** FFmate instance. All FFmate instances share one database, so a task created through one unprotected FFmate instance can be picked up by any other.
@@ -225,7 +225,7 @@ The `mcp` command starts the [MCP server](/docs/mcp.md). It has two subcommands:
 *   **Purpose:** Sets the credentials `ffmate mcp stdio` uses for an FFmate instance that runs with [`--basic-auth`](#basic-auth).
 *   **Value:** Either `username:password` or an [API key](/docs/api-keys.md).
 *   **Default:** No credentials.
-*   **Example:** `ffmate mcp stdio --server="http://localhost:3000" --basic-auth="admin:a-long-random-password"`
+*   **Example:** `ffmate mcp stdio --server="http://localhost:3000" --basic-auth="USERNAME:PASSWORD"`
 
 `ffmate mcp http` doesn't have this flag. It takes the credentials from each request. See [Connecting over HTTP](/docs/mcp.md#connecting-over-http).
 
