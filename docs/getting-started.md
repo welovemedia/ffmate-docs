@@ -172,7 +172,7 @@ info ffmpeg binary found at '/usr/local/bin/ffmpeg'
 info server started on port '3000' using driver 'sqlite3'
 ```
 
-If port `3000` is already in use, FFmate stops with `failed to start ffmate server: … address already in use`. Start it on a different port with [`--port`](/docs/flags/#port), for example `ffmate server --port 8080`.
+If port `3000` is already in use, FFmate stops with `failed to start ffmate server: … address already in use`. Start it on a different port with [`--port`](/docs/flags.md#port), for example `ffmate server --port 8080`.
 
 ::: danger FFmate is reachable from your network by default
 FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, and does **not** require a password. Anyone who can reach port `3000` on your machine can run commands on it through [pre/post-processing scripts](/docs/pre-post-processing.md).
