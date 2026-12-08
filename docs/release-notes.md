@@ -7,7 +7,7 @@ description: "Changes in every FFmate release: breaking changes, new features, c
 
 An overview of new features, enhancements, and bug fixes for each version.
 
-## Version 2.3.0
+## Version 2.3.0 (2026-12-09)
 
 ### Breaking Changes
 
