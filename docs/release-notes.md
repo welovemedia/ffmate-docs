@@ -29,6 +29,12 @@ An overview of new features, enhancements, and bug fixes for each version.
   On `amd64`, the Docker image now includes `intel-media-driver`, so FFmpeg can encode HEVC on Intel graphics hardware. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
   <!-- commits: 12d6e84e8 -->
 
+### Bug Fixes
+
+- **Task Progress**
+  A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`.
+  <!-- commits: 60fb62c0d -->
+
 ## Version 2.2.0 (2026-12-04)
 
 ### New Features
