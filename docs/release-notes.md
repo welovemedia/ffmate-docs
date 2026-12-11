@@ -11,8 +11,8 @@ An overview of new features, enhancements, and bug fixes for each version.
 
 ### Bug Fixes
 
-- **Output File Wildcards**
-  FFmate no longer copies the wildcards of an `inputFile` as plain text into `outputFile`. For an `inputFile` in `/media/${DATE_YEAR}`, `${INPUT_FILE_DIR}` in `outputFile` now becomes `/media/2026`. For details, see [File Extensions and Directory Path](/docs/wildcards.md#file-extensions-and-directory-path).
+- **Output Paths Based on the Input File**
+  When `inputFile` contains a wildcard such as `${DATE_YEAR}`, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder, e.g. `/media/2026`, and no longer `/media/${DATE_YEAR}`. For details, see [File Extensions and Directory Path](/docs/wildcards.md#file-extensions-and-directory-path).
   <!-- commits: be73a1b01 -->
 
 - **Watchfolders with Include and Exclude**
