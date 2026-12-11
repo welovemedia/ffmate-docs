@@ -330,5 +330,5 @@ Prints the currently installed FFmate version and exits.
 ```bash
 ffmate version
 Output:
-version: 2.2.0
+version: 2.3.0
 ```
