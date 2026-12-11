@@ -101,7 +101,14 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 }
 ```
 
-In 2026, FFmate reads `/volumes/ffmate/source/2026/video.mp4` and saves the result as `/volumes/ffmate/source/2026/video_converted.mp4`.
+FFmate fills in both paths when the task starts. For a task that starts in 2026, `${DATE_YEAR}` becomes `2026` and the paths are:
+
+```json
+{
+  "inputFile": "/volumes/ffmate/source/2026/video.mp4",
+  "outputFile": "/volumes/ffmate/source/2026/video_converted.mp4"
+}
+```
 
 ## Date & Time
 
