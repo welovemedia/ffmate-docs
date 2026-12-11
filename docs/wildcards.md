@@ -90,6 +90,8 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 /volumes/ffmate/destination/video_converted.mp4
 ```
 
+In `outputFile`, the input file wildcards use the input file path with its own wildcards already filled in. For example, with `"inputFile": "/volumes/ffmate/source/${DATE_YEAR}/video.mp4"` in 2026, `${INPUT_FILE_DIR}` in `outputFile` becomes `/volumes/ffmate/source/2026`.
+
 ## Date & Time
 
 These wildcards return the **current date and time** values when the task runs.
