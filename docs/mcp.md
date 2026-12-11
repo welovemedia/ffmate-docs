@@ -109,7 +109,7 @@ The MCP server returns the result of the tool as an event:
 
 ```plain
 event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"version\":\"2.2.0\"}"}]}}
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"version\":\"2.3.0\"}"}]}}
 ```
 
 ::: danger Anyone who can reach the MCP server can use the FFmate instance

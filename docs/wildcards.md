@@ -90,6 +90,26 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 /volumes/ffmate/destination/video_converted.mp4
 ```
 
+#### Wildcards in the Input File
+
+`inputFile` can contain wildcards as well, for example `${DATE_YEAR}` for a folder per year. FFmate resolves all wildcards when the task starts. Take this `inputFile` and `outputFile`:
+
+```json
+{
+  "inputFile": "/volumes/ffmate/source/${DATE_YEAR}/video.mp4",
+  "outputFile": "${INPUT_FILE_DIR}/${INPUT_FILE_BASENAME}_converted.mp4"
+}
+```
+
+For a task with `${DATE_YEAR}` in `inputFile`, FFmate resolves the wildcard to the current year, for example `2026`, in both `inputFile` and `outputFile`:
+
+```json
+{
+  "inputFile": "/volumes/ffmate/source/2026/video.mp4",
+  "outputFile": "/volumes/ffmate/source/2026/video_converted.mp4"
+}
+```
+
 ## Date & Time
 
 These wildcards return the **current date and time** values when the task runs.
