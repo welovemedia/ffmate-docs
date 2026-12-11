@@ -101,7 +101,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 }
 ```
 
-For a task that starts in 2026, FFmate resolves the wildcards in `inputFile` and `outputFile` to:
+For a task with `${DATE_YEAR}` in `inputFile`, FFmate resolves the wildcard to the current year, for example `2026`, in both `inputFile` and `outputFile`:
 
 ```json
 {
