@@ -133,15 +133,9 @@ A `watchfolder.created` event is also fired via [webhooks](/docs/webhooks#watchf
 - **`path`** *[mandatory, string]* – The **absolute path** of the directory to monitor.  
 - **`suspended`** *[optional, boolean]* – Pauses watchfolder scanning. When set to `true`, FFmate temporarily stops detecting and processing files in the folder. Default: `false`.
 - **`labels`** *[optional, array of strings]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label scans the watchfolder. A watchfolder without labels is scanned by any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. The tasks it creates don't inherit these labels; they get the labels of the preset. See [`--labels`](/docs/flags.md#labels).
-- **`filter`** *[optional, object]* – Rules for file selection. The two lists below go inside `filter.extensions`, for example `"filter": { "extensions": { "include": ["mov"] } }`. Extensions can be written with or without the dot, for example `mp4` or `.mp4`.  
-  - **`extensions.include`** *[array of strings]* – Only process files with these extensions, for example `mp4` and `mov`. `mov` matches `clip.mov`, not a file named `clipmov`.  
-  - **`extensions.exclude`** *[array of strings]* – Ignore files with these extensions, for example `tmp` and `log`.  
-
-::: tip How filters work
-FFmate checks the `exclude` list first. A file whose extension is in `exclude` is skipped, even if `include` lists it too.
-
-With both lists set, FFmate processes a file only if its extension is in `include` and not in `exclude`.
-:::
+- **`filter`** *[optional, object]* – Selects files by extension. The `include` and `exclude` lists go inside `filter.extensions`, for example `"filter": { "extensions": { "include": ["mov"] } }`. An extension can be written with or without the dot, for example `mp4` or `.mp4`. It only matches after a dot, so `mov` doesn't match a file named `clipmov`. Default: no filter, so no file is skipped because of its extension.
+  - **`extensions.include`** *[optional, array of strings]* – FFmate creates tasks only for files with these extensions, for example `mov` and `mp4`.
+  - **`extensions.exclude`** *[optional, array of strings]* – FFmate skips files with these extensions, for example `tmp` and `log`, even if `include` lists them too.
 
 FFmate adds these properties to every watchfolder it returns:
 
