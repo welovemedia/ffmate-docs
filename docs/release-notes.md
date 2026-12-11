@@ -12,7 +12,7 @@ An overview of new features, enhancements, and bug fixes for each version.
 ### Bug Fixes
 
 - **Output Paths Based on the Input File**
-  When `inputFile` contains a wildcard such as `${DATE_YEAR}`, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder, e.g. `/media/2026`, and no longer `/media/${DATE_YEAR}`. For details, see [File Extensions and Directory Path](/docs/wildcards.md#file-extensions-and-directory-path).
+  When `inputFile` contains a wildcard, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder. For example, `/media/${DATE_YEAR}` becomes `/media/2026`. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file).
   <!-- commits: be73a1b01 -->
 
 - **Watchfolders with Include and Exclude**
