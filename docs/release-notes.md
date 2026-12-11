@@ -7,6 +7,22 @@ description: "Changes in every FFmate release: breaking changes, new features, c
 
 An overview of new features, enhancements, and bug fixes for each version.
 
+## Version 2.3.1
+
+### Bug Fixes
+
+- **Output File Wildcards**
+  FFmate no longer copies the wildcards of an `inputFile` as plain text into `outputFile`. For an `inputFile` in `/media/${DATE_YEAR}`, `${INPUT_FILE_DIR}` in `outputFile` now becomes `/media/2026`. For details, see [File Extensions and Directory Path](/docs/wildcards.md#file-extensions-and-directory-path).
+  <!-- commits: be73a1b01 -->
+
+- **Watchfolders with Include and Exclude**
+  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. FFmate now also skips files whose extension isn't in `include`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
+  <!-- commits: bbca27df9 -->
+
+- **Watchfolder Extension Matching**
+  A watchfolder's `filter` now matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`.
+  <!-- commits: bbca27df9 -->
+
 ## Version 2.3.0 (2026-12-09)
 
 ### Breaking Changes
@@ -34,6 +50,10 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **Task Progress**
   A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`.
   <!-- commits: 60fb62c0d -->
+
+- **Update Check**
+  `ffmate update` now reports `no newer version found` when the newest version is already installed, instead of installing it again.
+  <!-- commits: a4577f9ae -->
 
 ## Version 2.2.0 (2026-12-04)
 
