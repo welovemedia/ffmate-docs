@@ -15,12 +15,8 @@ An overview of new features, enhancements, and bug fixes for each version.
   When `inputFile` contains a wildcard, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder. For example, `/media/${DATE_YEAR}` becomes `/media/2026`. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file).
   <!-- commits: be73a1b01 -->
 
-- **Watchfolders with Include and Exclude**
-  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. FFmate now also skips files whose extension isn't in `include`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
-  <!-- commits: bbca27df9 -->
-
-- **Watchfolder Extension Matching**
-  A watchfolder's `filter` now matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`.
+- **Watchfolder Filters**
+  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
   <!-- commits: bbca27df9 -->
 
 ## Version 2.3.0 (2026-12-09)
