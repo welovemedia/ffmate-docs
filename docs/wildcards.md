@@ -90,7 +90,16 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 /volumes/ffmate/destination/video_converted.mp4
 ```
 
-In `outputFile`, the input file wildcards use the input file path with its own wildcards already filled in. For example, with `"inputFile": "/volumes/ffmate/source/${DATE_YEAR}/video.mp4"` in 2026, `${INPUT_FILE_DIR}` in `outputFile` becomes `/volumes/ffmate/source/2026`.
+`inputFile` can contain wildcards too, for example `${DATE_YEAR}` for a folder per year. FFmate fills them in first, so `${INPUT_FILE_DIR}` and `${INPUT_FILE_BASENAME}` in `outputFile` return the real folder and file name:
+
+```json
+{
+  "inputFile": "/volumes/ffmate/source/${DATE_YEAR}/video.mp4",
+  "outputFile": "${INPUT_FILE_DIR}/${INPUT_FILE_BASENAME}_converted.mp4"
+}
+```
+
+In 2026, FFmate reads `/volumes/ffmate/source/2026/video.mp4` and saves the result as `/volumes/ffmate/source/2026/video_converted.mp4`.
 
 ## Date & Time
 
