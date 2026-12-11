@@ -133,15 +133,14 @@ A `watchfolder.created` event is also fired via [webhooks](/docs/webhooks#watchf
 - **`path`** *[mandatory, string]* – The **absolute path** of the directory to monitor.  
 - **`suspended`** *[optional, boolean]* – Pauses watchfolder scanning. When set to `true`, FFmate temporarily stops detecting and processing files in the folder. Default: `false`.
 - **`labels`** *[optional, array of strings]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label scans the watchfolder. A watchfolder without labels is scanned by any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. The tasks it creates don't inherit these labels; they get the labels of the preset. See [`--labels`](/docs/flags.md#labels).
-- **`filter`** *[optional, object]* – Rules for file selection, set inside `filter.extensions`. Write extensions without the dot.  
-  - **`include`** *[array of strings]* – Only process files with these extensions (e.g., `mp4`, `mov`).  
-  - **`exclude`** *[array of strings]* – Ignore files with these extensions (e.g., `tmp`, `log`).  
+- **`filter`** *[optional, object]* – Rules for file selection. The two lists below go inside `filter.extensions`, for example `"filter": { "extensions": { "include": ["mov"] } }`. Extensions can be written with or without the dot, for example `mp4` or `.mp4`.  
+  - **`extensions.include`** *[array of strings]* – Only process files with these extensions, for example `mp4` and `mov`. `mov` matches `clip.mov`, not a file named `clipmov`.  
+  - **`extensions.exclude`** *[array of strings]* – Ignore files with these extensions, for example `tmp` and `log`.  
 
-::: tip How filters work  
-FFmate always checks the `exclude` list **first**.  
-If a file’s extension matches anything in `exclude`, the file will be skipped—**even if it also matches an extension in `include`**.
+::: tip How filters work
+FFmate checks the `exclude` list first. A file whose extension is in `exclude` is skipped, even if `include` lists it too.
 
-To keep things simple and predictable, it's best to use **either** `include` or `exclude`, not both at the same time.
+With both lists set, FFmate processes a file only if its extension is in `include` and not in `exclude`.
 :::
 
 FFmate adds these properties to every watchfolder it returns:
