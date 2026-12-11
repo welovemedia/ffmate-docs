@@ -92,7 +92,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 
 #### Wildcards in the Input File
 
-`inputFile` can itself contain wildcards, for example `${DATE_YEAR}` for a folder per year. FFmate fills those in first, so `${INPUT_FILE_DIR}` and `${INPUT_FILE_BASENAME}` in `outputFile` return the real folder and file name:
+`inputFile` can contain wildcards as well, for example `${DATE_YEAR}` for a folder per year. FFmate resolves all wildcards when the task starts. Take this `inputFile` and `outputFile`:
 
 ```json
 {
@@ -101,7 +101,7 @@ curl -X POST http://localhost:3000/api/v1/tasks \
 }
 ```
 
-FFmate fills in both paths when the task starts. For a task that starts in 2026, `${DATE_YEAR}` becomes `2026` and the paths are:
+For a task that starts in 2026, FFmate resolves the wildcards in `inputFile` and `outputFile` to:
 
 ```json
 {
