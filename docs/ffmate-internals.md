@@ -189,7 +189,7 @@ FFmate comes with a built-in **health endpoint** that shows if an FFmate instanc
 
 #### When to Check It
 
-This endpoint is meant for **automated health checks**. Tools like **Kubernetes**, **Docker Swarm**, or any **load balancer** can ping it to decide if an FFmate instance is ready to take traffic or still alive. The health check needs no username or password, also when FFmate runs with [`--basic-auth`](/docs/flags.md#basic-auth).
+This endpoint is meant for **automated health checks**. Tools like **Kubernetes**, **Docker Swarm**, or any **load balancer** can ping it to decide if an FFmate instance is ready to take traffic or still alive. The health check needs no username or password, also when FFmate runs with [`--basic-auth`](/docs/flags.md#basic-auth). The [Helm chart](/docs/kubernetes.md) uses it for its Kubernetes health checks.
 
 ::: info
 This is a check of one FFmate instance. FFmate only starts if it can connect to the database, but the health check doesn't test the connection again on each request. It also doesn’t confirm the state of other FFmate instances in a [cluster](/docs/clustering.md).

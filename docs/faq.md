@@ -1,6 +1,6 @@
 ---
 title: "FFmate FAQ"
-description: "Answers to common FFmate questions about installing, Docker, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
+description: "Answers to common FFmate questions about installing, Docker, Kubernetes, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
 ---
 
 # FFmate FAQ
@@ -18,7 +18,7 @@ Learn more → [What is FFmate?](/docs/what-is-ffmate)
 <details>
 <summary>What platforms does FFmate support?</summary>
 
-FFmate runs on Windows, macOS, Linux, and Docker.
+FFmate runs on Windows, macOS, Linux, Docker and Kubernetes.
 
 Learn more → [Downloading & Installing FFmate](/docs/getting-started#downloading-installing-ffmate)
 </details>
@@ -76,6 +76,7 @@ In a SQLite database. By default it's created at:
 * Windows: `%APPDATA%\ffmate\db.sql`
 * macOS/Linux: `~/.ffmate/db.sqlite`
 * Docker: `/app/db/sqlite.db`
+* Kubernetes with the Helm chart: `/app/db/sqlite.db` on a persistent volume
 
 Use `--database` to choose another file, or a `postgresql://` URI to run several FFmate instances as a [cluster](/docs/clustering).
 
@@ -126,6 +127,39 @@ Learn more → [Optional Environment Variables](/docs/getting-started#optional-e
 Besides FFmpeg and `ffprobe`, the image includes `bash`, `jq` and `curl`. A [pre- or post-processing script](/docs/pre-post-processing) can use them, for example to read a JSON sidecar or to call an API when a task is done.
 
 Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate-with-docker)
+</details>
+
+## Kubernetes
+
+<details>
+<summary>How do I run FFmate on Kubernetes?</summary>
+
+Install the official Helm chart:
+
+```bash
+helm repo add ffmate https://welovemedia.github.io/ffmate-helm
+helm install ffmate ffmate/ffmate -n ffmate --create-namespace
+```
+
+It starts one FFmate instance with its SQLite database on a persistent volume.
+
+Learn more → [Kubernetes](/docs/kubernetes)
+</details>
+
+<details>
+<summary>How do I set <code>--labels</code>, <code>--basic-auth</code> or other flags with the Helm chart?</summary>
+
+Every server flag is a setting under `ffmate:` in the chart's values, for example `ffmate.labels: [gpu]`. Basic auth reads the username and password from a Kubernetes secret set in `ffmate.basicAuth.existingSecret`.
+
+Learn more → [Settings Reference](/docs/kubernetes#settings-reference)
+</details>
+
+<details>
+<summary>Can I run several FFmate instances on Kubernetes?</summary>
+
+Yes, with PostgreSQL. Put the database address in a Kubernetes secret, set `externalDatabase.existingSecret`, and raise `replicaCount` or turn on `autoscaling`. With SQLite, the chart runs one FFmate instance.
+
+Learn more → [Running a Cluster](/docs/kubernetes#running-a-cluster)
 </details>
 
 ## Security
@@ -543,7 +577,7 @@ Learn more → [Debugging](/docs/debugging)
 <details>
 <summary>How do I check that FFmate is running, e.g. from Kubernetes or a load balancer?</summary>
 
-Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password.
+Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password. The [Helm chart](/docs/kubernetes) uses it for its Kubernetes health checks.
 
 Learn more → [Health Endpoint](/docs/ffmate-internals#health-endpoint)
 </details>
@@ -599,7 +633,7 @@ Learn more → [Swagger](/docs/swagger)
 <details>
 <summary>How do I update FFmate to the latest version?</summary>
 
-Run `ffmate update` for native installs. Homebrew users can run `brew upgrade ffmate`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`.
+Run `ffmate update` for native installs. Homebrew users can run `brew upgrade ffmate`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update` and `helm upgrade` for your release.
 
 Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 </details>

@@ -1,6 +1,6 @@
 ---
 title: "Getting Started: Install and Run FFmate"
-description: "Install FFmate on Windows, macOS, Linux or Docker, start the server, open the Web UI and send a first FFmpeg task to the REST API."
+description: "Install FFmate on Windows, macOS, Linux, Docker or Kubernetes, start the server, open the Web UI and send a first FFmpeg task to the REST API."
 ---
 
 # 🚀 Getting Started
@@ -97,7 +97,7 @@ sudo apt install ffmpeg
 
 ### 🐳 Docker
 
-Running FFmate with Docker?
+Running FFmate with Docker or on Kubernetes?
 FFmpeg is already included in the image, so there’s nothing else to install. Just run and go 🚀
 
 
@@ -106,7 +106,7 @@ FFmpeg is already included in the image, so there’s nothing else to install. J
 
 ## Downloading & Installing FFmate
 
-FFmate is available for Windows, macOS, and Linux, with multiple installation options:
+FFmate is available for Windows, macOS, Linux, Docker and Kubernetes:
 
 ###  macOS via Homebrew
 Install FFmate easily using Homebrew:
@@ -143,9 +143,12 @@ The download is a `.tar.gz` file. Unpack it first, and `ffmate` is inside.
 ### 🐳 Docker
 - [Run FFmate via Docker](https://github.com/welovemedia/ffmate/pkgs/container/ffmate)
 
+### ☸️ Kubernetes
+- [Install FFmate with the Helm chart](/docs/kubernetes.md)
+
 ## Running FFmate
 
-You can run FFmate in one of two ways: natively on Windows, macOS, or Linux, or via a Docker container. Whichever best fits your environment
+You can run FFmate natively on Windows, macOS or Linux, in a Docker container, or on Kubernetes with the Helm chart. Pick whichever fits your environment.
 
 ### Windows
 
@@ -264,8 +267,6 @@ docker run -it --rm \
   ghcr.io/welovemedia/ffmate:latest
 ```
 
-Running Kubernetes? The official Helm chart installs FFmate with one command. See [Kubernetes](/docs/kubernetes.md).
-
 ### Docker Compose
 
 Prefer using Docker Compose? Here's a ready-to-use docker-compose.yml to get FFmate up and running quickly:
@@ -291,6 +292,18 @@ Start FFmate using your `docker-compose.yml` file:
 ```sh
 docker compose up -d
 ```
+
+### Running FFmate on Kubernetes
+
+The official Helm chart installs FFmate on any Kubernetes cluster:
+
+```bash
+helm repo add ffmate https://welovemedia.github.io/ffmate-helm
+helm install ffmate ffmate/ffmate -n ffmate --create-namespace
+kubectl port-forward -n ffmate svc/ffmate 3000:3000
+```
+
+The Web UI is then at `http://127.0.0.1:3000/ui`. For basic auth, media volumes, PostgreSQL clusters and Ingress, see [Kubernetes](/docs/kubernetes.md).
 
 ## Submitting your first task
 
@@ -423,6 +436,15 @@ docker pull ghcr.io/welovemedia/ffmate:latest
 ```
 
 With Docker Compose, run `docker compose pull && docker compose up -d`.
+
+### Update FFmate on Kubernetes
+
+If you installed FFmate with the Helm chart, update the chart repository and upgrade the release:
+
+```bash
+helm repo update
+helm upgrade ffmate ffmate/ffmate -n ffmate -f my-values.yaml
+```
 
 ### Verify the Installed Version
 
