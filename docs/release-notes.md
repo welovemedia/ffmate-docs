@@ -9,6 +9,12 @@ An overview of new features, enhancements, and bug fixes for each version.
 
 ## Version 2.3.1
 
+### Changes
+
+- **Docker Image on Docker Hub**
+  The Docker image is now also on Docker Hub as `welovemedia/ffmate`, with the same tags as `ghcr.io/welovemedia/ffmate`. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
+  <!-- commits: d5ce5b9a6 -->
+
 ### Bug Fixes
 
 - **Output Paths Based on the Input File**
