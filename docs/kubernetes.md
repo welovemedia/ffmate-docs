@@ -175,13 +175,13 @@ Tasks labelled `gpu` then only run on the pods of `ffmate-gpu`.
 
 ### Autoscaling
 
-Instead of a fixed `replicaCount`, Kubernetes can add and remove FFmate instances based on CPU use:
+Instead of a fixed `replicaCount`, Kubernetes can add and remove FFmate instances based on CPU use. When many tasks are queued, the FFmate instances that are running get busy, Kubernetes adds pods, and each new pod starts on queued tasks a few seconds after it's ready. In a test with 16 queued encodes, 4 pods finished in about 9 minutes what one pod would have needed about 30 minutes for.
 
 ```yaml
 autoscaling:
   enabled: true
-  minReplicas: 2
-  maxReplicas: 10
+  minReplicas: 1
+  maxReplicas: 4
   targetCPUUtilizationPercentage: 80
 
 resources:
@@ -189,11 +189,33 @@ resources:
     cpu: "2"
 ```
 
-The autoscaler needs `resources.requests.cpu` and the [Kubernetes metrics server](https://github.com/kubernetes-sigs/metrics-server).
+The autoscaler needs `resources.requests.cpu` and the [Kubernetes metrics server](https://github.com/kubernetes-sigs/metrics-server). [Labels](#labels) work too: each release has its own autoscaler, so a busy `ffmate-gpu` release adds pods while `ffmate` stays as it is.
 
-::: warning Scaling down stops running tasks
-When the autoscaler removes a pod, its FFmate instance stops at once. About 60 seconds later, its running tasks end as `DONE_ERROR` with the error `client disconnected during execution`. Tasks with `retries` left go back into the queue. See [When an FFmate Instance Fails](/docs/clustering.md#when-an-ffmate-instance-fails).
+#### How Fast It Scales
+
+Kubernetes compares the CPU the pods use with `resources.requests.cpu`. So the request decides how quickly pods are added:
+
+* **Request and limit set to the same value**, for example `cpu: "2"` for both: a pod can't use more than its request, so Kubernetes adds about one pod every 30 seconds. In the test, it went from 1 to 4 pods in about 2 minutes.
+* **A small request and no limit**, for example `cpu: 250m`: FFmpeg uses many times the request, so Kubernetes goes straight to `maxReplicas`. In the test, it went from 1 to 4 pods in about 30 seconds.
+
+The first new pod arrives 30 to 60 seconds after the load starts. When the work is done, Kubernetes waits about 5 minutes before it removes pods.
+
+#### What the Autoscaler Doesn't See
+
+Kubernetes only sees CPU use, not the FFmate queue:
+
+* **Queued tasks don't add pods on their own.** Kubernetes adds pods only when the running FFmate instances are busy. Tasks that need little CPU, such as copying streams with `-c copy`, can wait in the queue while no pod is added.
+* **Scaling down can stop running tasks.** Kubernetes doesn't know which pods are running tasks when it removes pods. In a test with light tasks on 4 pods, it removed the 3 pods that were running tasks and kept the idle one.
+
+When a pod is removed, its FFmate instance stops at once. About 60 seconds later, its running tasks end as `DONE_ERROR` with the error `client disconnected during execution`. Tasks with [`retries`](/docs/tasks.md#task-properties) left go back into the queue and start from the beginning on another pod. See [When an FFmate Instance Fails](/docs/clustering.md#when-an-ffmate-instance-fails).
+
+::: tip
+With autoscaling, give your tasks and presets `retries`, for example `"retries": 2`, so tasks stopped by a scale-down run again. If your tasks run for hours, a fixed `replicaCount` is the safer choice.
 :::
+
+[Watchfolders](/docs/watchfolder.md) keep working while pods come and go. In a test, 24 files dropped into a watchfolder during scaling gave exactly 24 tasks, spread across all pods.
+
+Removed pods stay on the Web UI's [Clients](/docs/web-ui.md#clients) page, shown as offline.
 
 ## Ingress
 
