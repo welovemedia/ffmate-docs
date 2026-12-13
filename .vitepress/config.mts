@@ -159,7 +159,11 @@ export default withMermaid({
 
   vite: {
     plugins: [
-      llmstxt({ domain: siteUrl, ignoreFiles: ["README.md"] }),
+      llmstxt({
+        domain: siteUrl,
+        ignoreFiles: ["README.md"],
+        description: "The FFmpeg Server Your AI Agent Understands",
+      }),
       imageSizes(),
     ],
     build: {
