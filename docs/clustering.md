@@ -21,7 +21,7 @@ At its core, clustering ensures that all FFmate instances:
 
 
 ::: info
-FFmate clusters aren’t limited to one platform. Windows, macOS, Linux, and Docker instances can all run side by side in the same cluster, as long as they connect to the same PostgreSQL database
+FFmate clusters aren’t limited to one platform. Windows, macOS, Linux, Docker and Kubernetes instances can all run side by side in the same cluster, as long as they connect to the same PostgreSQL database
 :::
 
 ## Requirements  

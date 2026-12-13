@@ -16,6 +16,8 @@ To turn on debug logging, start FFmate with the `--debug` flag. It works with ev
 
 In Docker, set the `DEBUGO` environment variable instead, for example `-e DEBUGO="*"`. The Docker image passes it to `--debug`. See [Optional Environment Variables](/docs/getting-started.md#optional-environment-variables).
 
+On Kubernetes with the [Helm chart](/docs/kubernetes.md), set `ffmate.debug` in your values, for example `ffmate.debug: "*"`. Read the output with `kubectl logs -n ffmate deployment/ffmate`.
+
 ## Understanding Namespaces
 
 Every log message in FFmate belongs to a **namespace**. You can think of these namespaces as structured labels that describe two things:  
