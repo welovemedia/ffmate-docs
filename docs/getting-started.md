@@ -264,6 +264,8 @@ docker run -it --rm \
   ghcr.io/welovemedia/ffmate:latest
 ```
 
+Running Kubernetes? The official Helm chart installs FFmate with one command. See [Kubernetes](/docs/kubernetes.md).
+
 ### Docker Compose
 
 Prefer using Docker Compose? Here's a ready-to-use docker-compose.yml to get FFmate up and running quickly:
