@@ -7,9 +7,9 @@ description: "Changes in every FFmate release: breaking changes, new features, c
 
 An overview of new features, enhancements, and bug fixes for each version.
 
-## Version 2.3.1
+## Version 2.4.0
 
-### Changes
+### New Features
 
 - **Docker Image on Docker Hub**
   The Docker image is now also on Docker Hub as `welovemedia/ffmate`, with the same tags as `ghcr.io/welovemedia/ffmate`. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
