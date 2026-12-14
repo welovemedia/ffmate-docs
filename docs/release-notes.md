@@ -25,6 +25,10 @@ An overview of new features, enhancements, and bug fixes for each version.
   A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
   <!-- commits: bbca27df9 -->
 
+- **Watchfolder Webhooks**
+  When a watchfolder can't be saved, FFmate no longer fires a `watchfolder.created` webhook for it. For details, see [Watchfolder Events](/docs/webhooks.md#watchfolder-events).
+  <!-- commits: d98acc629 -->
+
 ## Version 2.3.0 (2026-12-09)
 
 ### Breaking Changes
