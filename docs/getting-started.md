@@ -67,7 +67,9 @@ This installs **FFmpeg** and automatically adds it to your system PATH, so FFmat
 
 Want full control? Here’s how to install FFmpeg manually with a static build
 
-1. Go to [https://www.gyan.dev/ffmpeg/builds/](https://www.gyan.dev/ffmpeg/builds/) and download a static build (e.g., `ffmpeg-release-essentials.zip`).
+1. Download a build from one of these providers:
+   - [Gyan.dev](https://www.gyan.dev/ffmpeg/builds/) offers static builds, for example `ffmpeg-release-essentials.zip`.
+   - [Deckard FFmpeg](https://deckardplayer.com/ffmpeg/) is a Windows x64 build of FFmpeg 9.1 that opens, seeks and decodes MP4, MOV and MKV files much faster, especially ProRes, DNxHR, HEVC, H.264, AV1 and VP9. The biggest gains come when the GPU decodes the video, for example with `-hwaccel d3d11va` in the FFmate task command. Download the `win64-lgpl-shared.zip` file from its [GitHub releases](https://github.com/timsoret/deckard-ffmpeg/releases/latest). For more info, see the [deckard-ffmpeg repository on GitHub](https://github.com/timsoret/deckard-ffmpeg).
 
 2. Extract the archive to a folder — for example: `C:\ffmpeg`.
 
