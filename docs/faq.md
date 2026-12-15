@@ -577,7 +577,7 @@ Learn more → [Debugging](/docs/debugging)
 <details>
 <summary>How do I check that FFmate is running, e.g. from Kubernetes or a load balancer?</summary>
 
-Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password. The [Helm chart](/docs/kubernetes) uses it for its Kubernetes health checks.
+Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready and can reach its database, and `500` if the database can't be reached or while FFmate shuts down. It needs no username or password. The [Helm chart](/docs/kubernetes) uses it for its Kubernetes health checks.
 
 Learn more → [Health Endpoint](/docs/ffmate-internals#health-endpoint)
 </details>

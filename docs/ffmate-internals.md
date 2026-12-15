@@ -171,18 +171,18 @@ This is the core process where your transcoding jobs are managed and processed f
 
 ### Health Endpoint
 
-FFmate comes with a built-in **health endpoint** that shows if an FFmate instance is up, initialized, and ready for requests.  
+FFmate comes with a built-in **health endpoint** that shows if an FFmate instance is up, initialized, connected to its database, and ready for requests.  
 
 * **Endpoint:** `GET /health`
 
 #### Responses
 
-* **200 OK** — The FFmate instance has finished starting and is ready for requests.  
+* **200 OK** — The FFmate instance has finished starting, can reach its database, and is ready for requests.  
   ```json
   {"status":"ok"}
   ```
 
-* **500 Internal Server Error**: The FFmate instance is shutting down. While it starts, `/health` doesn't accept connections until it can answer with `200`.
+* **500 Internal Server Error**: The FFmate instance can't reach its database or is shutting down. While it starts, `/health` doesn't accept connections until it can answer with `200`.
   ```json
   {"status":"error"}
   ```
@@ -192,7 +192,7 @@ FFmate comes with a built-in **health endpoint** that shows if an FFmate instanc
 This endpoint is meant for **automated health checks**. Tools like **Kubernetes**, **Docker Swarm**, or any **load balancer** can ping it to decide if an FFmate instance is ready to take traffic or still alive. The health check needs no username or password, also when FFmate runs with [`--basic-auth`](/docs/flags.md#basic-auth). The [Helm chart](/docs/kubernetes.md) uses it for its Kubernetes health checks.
 
 ::: info
-This is a check of one FFmate instance. FFmate only starts if it can connect to the database, but the health check doesn't test the connection again on each request. It also doesn’t confirm the state of other FFmate instances in a [cluster](/docs/clustering.md).
+This is a check of one FFmate instance and its connection to the database. It doesn’t confirm the state of other FFmate instances in a [cluster](/docs/clustering.md).
 :::
 
 Example
