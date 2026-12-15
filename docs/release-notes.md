@@ -15,6 +15,16 @@ An overview of new features, enhancements, and bug fixes for each version.
   The Docker image is now also on Docker Hub as `welovemedia/ffmate`, with the same tags as `ghcr.io/welovemedia/ffmate`. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
   <!-- commits: d5ce5b9a6 -->
 
+- **Linux Packages**
+  FFmate is now also available as a `.deb` package for Debian and Ubuntu and as an `.rpm` package for Fedora, RHEL and Rocky Linux. For details, see [Linux via .deb or .rpm Package](/docs/getting-started.md#linux-packages).
+  <!-- commits: 45bfb9e7f -->
+
+### Changes
+
+- **Update Command**
+  `ffmate update` no longer replaces FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package, or any `ffmate` in `/usr/bin`. It prints the newer version and asks to update with the package manager instead. For details, see [Update Command](/docs/flags.md#update-command).
+  <!-- commits: 45bfb9e7f -->
+
 ### Bug Fixes
 
 - **Output Paths Based on the Input File**
@@ -25,9 +35,9 @@ An overview of new features, enhancements, and bug fixes for each version.
   A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
   <!-- commits: bbca27df9 -->
 
-- **Watchfolder Webhooks**
-  When a watchfolder can't be saved, FFmate no longer fires a `watchfolder.created` webhook for it. For details, see [Watchfolder Events](/docs/webhooks.md#watchfolder-events).
-  <!-- commits: d98acc629 -->
+- **Watchfolder and Webhook Events**
+  When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events).
+  <!-- commits: d98acc629, dd904aab3 -->
 
 ## Version 2.3.0 (2026-12-09)
 
