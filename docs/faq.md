@@ -599,7 +599,7 @@ Learn more → [Swagger](/docs/swagger)
 <details>
 <summary>How do I update FFmate to the latest version?</summary>
 
-Run `ffmate update` for native installs. Homebrew users can run `brew upgrade ffmate`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`.
+Run `ffmate update` for a manual download. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with the same `apt install` or `dnf install` command. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`.
 
 Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 </details>
