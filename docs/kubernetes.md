@@ -20,7 +20,7 @@ The chart takes care of the Kubernetes side: health checks, safe upgrades, basic
 Add the chart repository and install FFmate into its own namespace:
 
 ```bash
-helm repo add ffmate https://welovemedia.github.io/ffmate-helm
+helm repo add ffmate https://charts.welovemedia.io
 helm repo update
 helm install ffmate ffmate/ffmate -n ffmate --create-namespace
 ```
