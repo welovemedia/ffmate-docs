@@ -298,7 +298,7 @@ docker compose up -d
 The official Helm chart installs FFmate on any Kubernetes cluster:
 
 ```bash
-helm repo add ffmate https://welovemedia.github.io/ffmate-helm
+helm repo add ffmate https://charts.welovemedia.io
 helm install ffmate ffmate/ffmate -n ffmate --create-namespace
 kubectl port-forward -n ffmate svc/ffmate 3000:3000
 ```

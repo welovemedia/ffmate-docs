@@ -137,7 +137,7 @@ Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate
 Install the official Helm chart:
 
 ```bash
-helm repo add ffmate https://welovemedia.github.io/ffmate-helm
+helm repo add ffmate https://charts.welovemedia.io
 helm install ffmate ffmate/ffmate -n ffmate --create-namespace
 ```
 
