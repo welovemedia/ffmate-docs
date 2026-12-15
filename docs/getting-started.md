@@ -185,7 +185,7 @@ See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-au
 :::
 
 ::: info Telemetry is on by default
-FFmate sends anonymous usage data, such as its version, operating system and task counts. It never sends file names, paths or commands. Turn it off with `ffmate server --send-telemetry=false`. To turn it off in Docker, see the [FAQ](/docs/faq.md#telemetry).
+FFmate sends anonymous usage data, such as its version, operating system and task counts. It never sends file names, paths or commands. Turn it off with [`--send-telemetry=false`](/docs/flags.md#send-telemetry).
 :::
 
 
@@ -254,16 +254,6 @@ The Docker image supports these environment variables:
 | `DEBUGO` | Which log messages FFmate prints, e.g. `debug:?` for debug output or `*` for everything. See [Debugging](/docs/debugging.md). | `info:?,warn:?,error:?` |
 
 Other flags, such as `--host`, `--labels` or `--basic-auth`, have no environment variable. To use them, override the start command as shown in the basic auth example above.
-
-For example, to turn off [telemetry](/docs/faq.md#telemetry), which is on by default:
-
-```sh
-docker run -it --rm \
-  -p 127.0.0.1:3000:3000 \
-  -v $(pwd)/ffmate-data:/app/db \
-  ghcr.io/welovemedia/ffmate:latest \
-  /app/ffmate server --database=/app/db/sqlite.db --send-telemetry=false
-```
 
 ### Example
 
