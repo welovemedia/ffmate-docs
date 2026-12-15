@@ -141,7 +141,7 @@ helm repo add ffmate https://welovemedia.github.io/ffmate-helm
 helm install ffmate ffmate/ffmate -n ffmate --create-namespace
 ```
 
-It starts one FFmate instance with its SQLite database on a persistent volume.
+It starts one FFmate instance. Your tasks, presets, watchfolders and webhooks are saved on a persistent volume in your cluster, so they're still there after a restart.
 
 Learn more → [Kubernetes](/docs/kubernetes)
 </details>
@@ -149,7 +149,7 @@ Learn more → [Kubernetes](/docs/kubernetes)
 <details>
 <summary>How do I set <code>--labels</code>, <code>--basic-auth</code> or other flags with the Helm chart?</summary>
 
-Every server flag is a setting under `ffmate:` in the chart's values, for example `ffmate.labels: [gpu]`. Basic auth reads the username and password from a Kubernetes secret set in `ffmate.basicAuth.existingSecret`.
+Server flags are set in the chart's values, under `ffmate`. For example, `ffmate.labels: [gpu]` sets `--labels`. For basic auth, store the username and password in a Kubernetes secret and add the secret's name to `ffmate.basicAuth.existingSecret`.
 
 Learn more → [Settings Reference](/docs/kubernetes#settings-reference)
 </details>
@@ -157,7 +157,7 @@ Learn more → [Settings Reference](/docs/kubernetes#settings-reference)
 <details>
 <summary>Can I run several FFmate instances on Kubernetes?</summary>
 
-Yes, with PostgreSQL. Put the database address in a Kubernetes secret, set `externalDatabase.existingSecret`, and raise `replicaCount` or turn on `autoscaling`. With SQLite, the chart runs one FFmate instance.
+Yes. All FFmate instances share one PostgreSQL database. Store the PostgreSQL URL in a Kubernetes secret, add the secret's name to `externalDatabase.existingSecret`, and set `replicaCount` above `1` or turn on autoscaling.
 
 Learn more → [Running a Cluster](/docs/kubernetes#running-a-cluster)
 </details>
@@ -633,7 +633,7 @@ Learn more → [Swagger](/docs/swagger)
 <details>
 <summary>How do I update FFmate to the latest version?</summary>
 
-Run `ffmate update` for native installs. Homebrew users can run `brew upgrade ffmate`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update` and `helm upgrade` for your release.
+Run `ffmate update` for native installs. Homebrew users can run `brew upgrade ffmate`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update`, then `helm upgrade` with the new chart version.
 
 Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 </details>
