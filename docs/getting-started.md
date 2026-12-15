@@ -140,6 +140,26 @@ The download is a `.tar.gz` file. Unpack it first, and `ffmate` is inside.
 
 The download is a `.tar.gz` file. Unpack it first, and `ffmate` is inside.
 
+### 🐧 Linux via .deb or .rpm Package {#linux-packages}
+
+FFmate is also available as a `.deb` package for Debian and Ubuntu and as an `.rpm` package for Fedora, RHEL and Rocky Linux. Download the package for your system from [GitHub Releases](https://github.com/welovemedia/ffmate/releases) and install it. Replace `<version>` with the version you downloaded:
+
+```sh
+# Debian and Ubuntu
+sudo apt install ./ffmate_<version>_amd64.deb
+```
+
+```sh
+# Fedora, RHEL and Rocky Linux
+sudo dnf install ./ffmate-<version>-1.x86_64.rpm
+```
+
+On ARM64, the files are `ffmate_<version>_arm64.deb` and `ffmate-<version>-1.aarch64.rpm`.
+
+The package installs `ffmate` to `/usr/bin`, so `ffmate server` starts from any folder. On Debian and Ubuntu, `apt` also installs FFmpeg. Fedora, RHEL and Rocky Linux get FFmpeg from [RPM Fusion](https://rpmfusion.org/): with RPM Fusion enabled, `dnf` installs FFmpeg too. Without it, install FFmpeg yourself.
+
+To update FFmate, download the newer package and install it with the same `apt install` or `dnf install` command.
+
 ### 🐳 Docker
 - [Run FFmate via Docker](https://github.com/welovemedia/ffmate/pkgs/container/ffmate)
 
@@ -407,6 +427,8 @@ ffmate update
 ```
 
 This command will check for the latest release and install the update automatically.
+
+If FFmate was installed with Homebrew or a `.deb` or `.rpm` package, `ffmate update` only prints the newer version. Update it with Homebrew or by installing the newer package instead.
 
 ### Verify the Installed Version
 
