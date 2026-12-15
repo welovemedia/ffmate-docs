@@ -184,10 +184,6 @@ FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, 
 See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-auth) for details.
 :::
 
-::: info Telemetry is on by default
-FFmate sends anonymous usage data, such as its version, operating system and task counts. It never sends file names, paths or commands. Turn it off with [`--send-telemetry=false`](/docs/flags.md#send-telemetry).
-:::
-
 
 > [!NOTE]
 > FFmate requires `FFmpeg` to be installed on **Windows**, **macOS**, or **Linux**. Make sure `FFmpeg` is available in your system’s `PATH` before launching FFmate. If `FFmpeg` is installed in a custom location, use the [`--ffmpeg`](/docs/flags.md#ffmpeg) flag to specify its path.
