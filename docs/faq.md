@@ -112,7 +112,7 @@ Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate
 These flags have no environment variable. Add them by replacing the container's start command. The replaced command doesn't read the image's environment variables, so pass `--database` as well, otherwise FFmate doesn't use the database in `/app/db`:
 
 ```sh
-docker run -it --rm -p 3000:3000 -v $(pwd)/ffmate-data:/app/db \
+docker run -it --rm -p 127.0.0.1:3000:3000 -v $(pwd)/ffmate-data:/app/db \
   ghcr.io/welovemedia/ffmate:latest \
   /app/ffmate server --database=/app/db/sqlite.db --labels=gpu
 ```
@@ -580,10 +580,24 @@ Counters, gauges and histograms for tasks, FFmpeg speed, scripts, watchfolders, 
 Learn more → [Metrics](/docs/ffmate-internals#metrics)
 </details>
 
-<details>
+<details id="telemetry">
 <summary>Does FFmate send telemetry?</summary>
 
-Yes, by default FFmate sends anonymous usage data, such as its version, operating system, settings and task counts. Turn it off with `--send-telemetry=false`.
+Yes. By default, FFmate sends anonymous usage data to `https://telemetry.ffmate.io` when it starts, every 3 hours while it runs, and when it stops. It contains FFmate's version, operating system, a few settings and usage counts, such as how many tasks it has run. It never sends file names, paths, commands or anything from your media.
+
+Turn it off by starting FFmate with `--send-telemetry=false`:
+
+```sh
+ffmate server --send-telemetry=false
+```
+
+In Docker, there's no environment variable for it. Override the start command instead:
+
+```sh
+docker run -it --rm -p 127.0.0.1:3000:3000 -v $(pwd)/ffmate-data:/app/db \
+  ghcr.io/welovemedia/ffmate:latest \
+  /app/ffmate server --database=/app/db/sqlite.db --send-telemetry=false
+```
 
 Learn more → [`--send-telemetry`](/docs/flags#send-telemetry)
 </details>

@@ -184,6 +184,10 @@ FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, 
 See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-auth) for details.
 :::
 
+::: info Telemetry is on by default
+FFmate sends anonymous usage data, such as its version, operating system and task counts. It never sends file names, paths or commands. Turn it off with `ffmate server --send-telemetry=false`. To turn it off in Docker, see the [FAQ](/docs/faq.md#telemetry).
+:::
+
 
 > [!NOTE]
 > FFmate requires `FFmpeg` to be installed on **Windows**, **macOS**, or **Linux**. Make sure `FFmpeg` is available in your system’s `PATH` before launching FFmate. If `FFmpeg` is installed in a custom location, use the [`--ffmpeg`](/docs/flags.md#ffmpeg) flag to specify its path.
@@ -197,22 +201,22 @@ You can pull and run FFmate using Docker with a single command:
 
 ```sh
 docker run -it --rm \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
+  -v $(pwd)/media:/media \
   ghcr.io/welovemedia/ffmate:latest
 ```
 
-This will start FFmate and expose the web interface at http://localhost:3000
+This starts FFmate with the Web UI at http://localhost:3000.
+
+* `-p 127.0.0.1:3000:3000` makes FFmate reachable only from the computer Docker runs on.
+* `-v $(pwd)/media:/media` gives FFmate a folder on your computer to read and write files in. FFmate runs inside a container, so it can't see your files by default. This connects a `media` folder, in the folder you run the command from, to `/media` inside the container. Docker creates the folder if it doesn't exist.
+
+In tasks, presets and watchfolders, write paths the way FFmate sees them inside the container. Run the command from `~/projects`, and a task that writes `/media/output.mp4` saves the file as `~/projects/media/output.mp4` on your computer. To use another folder, change the part before the colon, for example `-v /Users/me/Videos:/media`.
 
 ::: warning Anyone who can reach the port can run commands in the container
-`-p 3000:3000` publishes FFmate on every network interface of your Docker host, without a password. Since tasks can run [pre/post-processing scripts](/docs/pre-post-processing.md), anyone who can reach the port can run commands inside the container, which runs as `root` by default.
+Without `127.0.0.1`, as in `-p 3000:3000`, Docker publishes FFmate on every network interface of your Docker host, without a password. Since tasks can run [pre/post-processing scripts](/docs/pre-post-processing.md), anyone who can reach the port can run commands inside the container, which runs as `root` by default.
 
-**Keep it local.** Publish the port on the Docker host's `localhost` only:
-
-```sh
-docker run -it --rm -p 127.0.0.1:3000:3000 ghcr.io/welovemedia/ffmate:latest
-```
-
-**Or enable basic auth.** The image has no environment variable for it, so override the start command:
+**Other machines need access?** Enable basic auth. The image has no environment variable for it, so override the start command:
 
 ```sh
 docker run -it --rm \
@@ -251,13 +255,23 @@ The Docker image supports these environment variables:
 
 Other flags, such as `--host`, `--labels` or `--basic-auth`, have no environment variable. To use them, override the start command as shown in the basic auth example above.
 
+For example, to turn off [telemetry](/docs/faq.md#telemetry), which is on by default:
+
+```sh
+docker run -it --rm \
+  -p 127.0.0.1:3000:3000 \
+  -v $(pwd)/ffmate-data:/app/db \
+  ghcr.io/welovemedia/ffmate:latest \
+  /app/ffmate server --database=/app/db/sqlite.db --send-telemetry=false
+```
+
 ### Example
 
 Run FFmate with debug logging and up to 5 tasks at the same time:
 
 ```sh
 docker run -it --rm \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
   -v $(pwd)/ffmate-data:/app/db \
   -e DEBUGO="debug:?" \
   -e MAX_CONCURRENT_TASKS=5 \
@@ -276,6 +290,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./ffmate-data:/app/db
+      - ./media:/media
     environment:
       - PORT=3000
       - DATABASE=/app/db/sqlite.db
@@ -298,12 +313,15 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
        "name": "My First Task",
-       "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
-       "inputFile": "videos/input.mp4",
+       "command": "-y -f lavfi -i testsrc=duration=10:size=1280x720:rate=30 -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "outputFile": "videos/output.mp4",
        "priority": 2
      }'
 ```
+
+This task needs no video of your own: `testsrc` tells FFmpeg to create a 10-second test pattern. FFmate saves the result as `output.mp4` in a `videos` folder, inside the folder you started FFmate from. Running FFmate in Docker? Set `outputFile` to `/media/output.mp4`, and the file appears in the `media` folder on your computer.
+
+To convert your own video, add `"inputFile": "/path/to/your/video.mov"` and replace `-f lavfi -i testsrc=duration=10:size=1280x720:rate=30` with `-i ${INPUT_FILE}`.
 
 FFmate returns the new task with its `uuid`. Here are its main fields:
 
@@ -340,7 +358,7 @@ Replace `{uuid}` with the `uuid` from the response above. Once the task has fini
 }
 ```
 
-If the task ends as `DONE_ERROR`, its `error` field holds FFmpeg's output, for example when `videos/input.mp4` doesn't exist.
+If the task ends as `DONE_ERROR`, its `error` field holds FFmpeg's output, for example `Error opening input file` when the `inputFile` doesn't exist.
 
 You can also follow the status and progress of tasks in the Web UI. See [Monitoring Tasks](/docs/web-ui.md#monitoring-tasks).
 
@@ -369,7 +387,7 @@ curl -X POST http://localhost:3000/api/v1/watchfolders \
      }'
 ```
 
-Replace the value of `preset` with the `uuid` of your preset and `path` with a folder on your machine.
+Replace the value of `preset` with the `uuid` of one of your [presets](/docs/presets.md) and `path` with a folder on your machine. In Docker, use a folder inside the container, for example `/media/watch`.
 
 Once configured, any new file matching the criteria will be automatically processed when added to the watchfolder.
 
@@ -407,6 +425,16 @@ ffmate update
 ```
 
 This command will check for the latest release and install the update automatically.
+
+### Update FFmate in Docker
+
+Pull the newest image and start the container again:
+
+```sh
+docker pull ghcr.io/welovemedia/ffmate:latest
+```
+
+With Docker Compose, run `docker compose pull && docker compose up -d`.
 
 ### Verify the Installed Version
 
