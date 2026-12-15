@@ -443,7 +443,7 @@ If you installed FFmate with the Helm chart, update the chart repository and upg
 
 ```bash
 helm repo update
-helm upgrade ffmate ffmate/ffmate -n ffmate -f my-values.yaml
+helm upgrade ffmate ffmate/ffmate -n ffmate -f ffmate-values.yaml
 ```
 
 ### Verify the Installed Version

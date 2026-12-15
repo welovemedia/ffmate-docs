@@ -5,9 +5,9 @@ description: "Install FFmate on Kubernetes with the official Helm chart: one FFm
 
 # Kubernetes
 
-The **official FFmate Helm chart** runs FFmate on any Kubernetes cluster with one command. Start with a single FFmate instance that keeps its database on a persistent volume, then point the chart at PostgreSQL and scale to as many FFmate instances as your encodes need, by hand or with the autoscaler.
+The **official FFmate Helm chart** runs FFmate on any Kubernetes cluster with one command. Out of the box you get one FFmate instance with its database on a persistent volume, so tasks, presets and watchfolders survive pod restarts. Connect the chart to PostgreSQL to run several FFmate instances that share one task queue, and let the autoscaler start more of them when the encodes push up CPU.
 
-The chart takes care of the Kubernetes side: health checks, safe upgrades, basic auth from a Kubernetes secret, media volumes and an Ingress for the Web UI. Every [server flag](/docs/flags.md#server-command-flags) is a setting in the chart's values. Setup takes a few minutes: add the chart repository, install, and open the Web UI.
+The chart takes care of the Kubernetes side: health checks, safe upgrades, basic auth from a Kubernetes secret, media volumes and an Ingress for the Web UI. Every [server flag](/docs/flags.md#server-command-flags) is a setting in the chart's values. Setup takes a few minutes, and the default settings are enough to run your first task.
 
 ## Requirements
 
@@ -25,29 +25,42 @@ helm repo update
 helm install ffmate ffmate/ffmate -n ffmate --create-namespace
 ```
 
-This starts one FFmate instance with the [Docker image](/docs/getting-started.md#running-ffmate-with-docker) that matches the chart. Its SQLite database lives on a 1 GiB persistent volume, so tasks, presets, watchfolders and webhooks survive restarts.
+In the install command, `ffmate` names three different things:
 
-FFmate is only reachable inside the Kubernetes cluster. To open the Web UI from your computer, forward the port:
+- `ffmate`: the name of this install, called a release. Every later `helm` command uses it.
+- `ffmate/ffmate`: the chart `ffmate` from the repository `ffmate` you added in the first line.
+- `-n ffmate`: the Kubernetes namespace FFmate runs in.
+
+The install starts one FFmate instance from the official [Docker image](/docs/getting-started.md#running-ffmate-with-docker). Your tasks, presets, watchfolders and webhooks are saved on a persistent volume in your cluster, so they're still there after a restart.
+
+By default, FFmate can only be reached from inside your cluster. To open the Web UI on your computer, forward its port:
 
 ```bash
 kubectl port-forward -n ffmate svc/ffmate 3000:3000
 ```
 
-Then open `http://127.0.0.1:3000/ui`. The REST API is at `http://127.0.0.1:3000/api/v1`. To reach FFmate without port forwarding, see [Ingress](#ingress).
+Then open `http://127.0.0.1:3000/ui`. The REST API is at `http://127.0.0.1:3000/api/v1`. To reach FFmate without port forwarding, see [Reaching FFmate from Outside the Cluster](#ingress).
 
-Check that FFmate answers inside the cluster:
+To check that FFmate is running, run the chart's test. It starts a short-lived pod that calls FFmate's [health check](/docs/ffmate-internals.md#health-endpoint) and passes when FFmate answers:
 
 ```bash
 helm test ffmate -n ffmate
 ```
 
+If FFmate is running correctly, the output includes these lines:
+
+```text
+TEST SUITE:     ffmate-test-connection
+Phase:          Succeeded
+```
+
 ::: info Note
-After the install, Helm prints a warning while basic auth is off. Set up [basic auth](#basic-auth) before anyone else can reach FFmate.
+Basic auth is off by default, and Helm reminds you of that after every install. Without it, anyone who can reach FFmate can create tasks and run their pre- and post-processing scripts in your pods. Turn on [basic auth](#basic-auth) before FFmate can be reached from outside your cluster, for example through an [Ingress](#ingress), a load balancer or a node port.
 :::
 
-## Changing Settings
+## Configuring FFmate
 
-Put your settings in a values file, for example `my-values.yaml`, and pass it with `-f`:
+FFmate's [server flags](/docs/flags.md#server-command-flags) are set in the chart's values, under `ffmate`. Put the ones you want to change in a values file such as `ffmate-values.yaml`. For example, to set [`--max-concurrent-tasks`](/docs/flags.md#max-concurrent-tasks) to 5 and turn on [`--debug`](/docs/flags.md#debug) messages for tasks, add these values to the file:
 
 ```yaml
 ffmate:
@@ -55,13 +68,15 @@ ffmate:
   debug: "info:?,warn:?,error:?,*:task"
 ```
 
+Then pass the file to Helm with `-f`:
+
 ```bash
-helm upgrade ffmate ffmate/ffmate -n ffmate -f my-values.yaml
+helm upgrade ffmate ffmate/ffmate -n ffmate -f ffmate-values.yaml
 ```
 
-Pin the chart version with `--version`, for example `--version 0.1.0`, so an install never changes without you noticing. To update FFmate, run `helm repo update` and the same `helm upgrade` command.
+To keep FFmate on one version, add `--version` to `helm install` and `helm upgrade`, for example `--version 0.1.0`. To update FFmate later, run `helm repo update`, then `helm upgrade` with the new version.
 
-With SQLite, the old pod stops before the new one starts, because only one pod can use the database volume. So FFmate is unavailable for a few seconds during every upgrade.
+When you run `helm upgrade` on an FFmate instance that uses SQLite, FFmate is unavailable for a few seconds during the upgrade. Kubernetes stops the old pod before it starts the new one, because only one pod can use the SQLite database at a time.
 
 ::: warning Uninstalling deletes the database
 `helm uninstall` also deletes the persistent volume claim the chart created, and with it the SQLite database. To keep the data, create the volume claim yourself and set `persistence.existingClaim` to its name, or use [PostgreSQL](#running-a-cluster).
@@ -69,7 +84,9 @@ With SQLite, the old pod stops before the new one starts, because only one pod c
 
 ## Basic Auth
 
-Without basic auth, anyone who can reach FFmate can create tasks with [pre- and post-processing scripts](/docs/pre-post-processing.md), and those scripts can run any command inside the pod. Turn on [`--basic-auth`](/docs/flags.md#basic-auth) with a Kubernetes secret:
+FFmate supports [basic auth](/docs/flags.md#basic-auth), and we recommend turning it on. To do that, store the username and password in a Kubernetes secret and give the chart the secret's name. The chart hands both to FFmate when the pod starts, so the password never ends up in your values file.
+
+Create the secret in the namespace FFmate runs in. If FFmate isn't installed yet, create the namespace first with `kubectl create namespace ffmate`. This example sets the username `admin` and the password `change-me`:
 
 ```bash
 kubectl create secret generic ffmate-basic-auth -n ffmate \
@@ -78,204 +95,267 @@ kubectl create secret generic ffmate-basic-auth -n ffmate \
   --from-literal=password='change-me'
 ```
 
+Then add the secret's name to your values file:
+
 ```yaml
 ffmate:
   basicAuth:
     existingSecret: ffmate-basic-auth
 ```
 
-The Web UI and API now ask for the username and password. `/health` stays open, so the Kubernetes health checks and `helm test` keep working. If your secret uses other key names, set `ffmate.basicAuth.userKey` and `ffmate.basicAuth.passwordKey`.
+Pass the values file to `helm install` when you install FFmate, or to `helm upgrade` if FFmate is already running. With basic auth on, the Web UI and the REST API ask for this username and password. The [health endpoint](/docs/ffmate-internals.md#health-endpoint) `/health` stays open, so the Kubernetes health checks and `helm test` keep working.
+
+In case you already keep a username and password in a secret of your own, for example one created by a secrets manager, you can use it instead of creating a new one. Add the secret's name to the values file, along with the keys that hold the username and password:
+
+```yaml
+ffmate:
+  basicAuth:
+    existingSecret: my-existing-secret  # the name of your secret
+    userKey: user                       # the key that holds the username
+    passwordKey: pass                   # the key that holds the password
+```
 
 ## Media Files
 
-FFmate needs access to the files it transcodes and the folders it writes to. Mount your storage with `extraVolumes` and `extraVolumeMounts`. For example, an NFS share mounted at `/media`:
+Out of the box, FFmate can't see your media files. A task can only read and write files inside the pod, and those are gone when the pod restarts. To give FFmate access to your files, connect your storage with two settings in your values file.
+
+First, describe your storage with `extraVolumes`. Give it a name of your choice, and say where the files are and how to reach them. This example connects the folder `/volume1/videos`, which the NAS at `192.168.1.20` shares over NFS, and names it `videos`:
 
 ```yaml
 extraVolumes:
-  - name: media
-    nfs:
-      server: nas.local
-      path: /export/media
-
-extraVolumeMounts:
-  - name: media
-    mountPath: /media
+  - name: videos              # a name of your choice
+    nfs:                      # the protocol the NAS uses to share it
+      server: 192.168.1.20    # the address of the NAS
+      path: /volume1/videos   # the shared folder on the NAS
 ```
 
-Tasks and [watchfolders](/docs/watchfolder.md) then use paths below `/media`, for example `"inputFile": "/media/incoming/clip.mov"`.
+Then choose the folder FFmate sees the files in with `extraVolumeMounts`, using the same name:
+
+```yaml
+extraVolumeMounts:
+  - name: videos              # the same name as in extraVolumes
+    mountPath: /media         # the folder FFmate sees the files in
+```
+
+FFmate now sees the files from `/volume1/videos` on the NAS in `/media`. Tasks and [watchfolders](/docs/watchfolder.md) use these paths. For example, the file `/volume1/videos/incoming/clip.mov` on the NAS is `"inputFile": "/media/incoming/clip.mov"` in a task.
+
+The chart accepts any kind of Kubernetes volume, not only NFS, for example a persistent volume claim or a folder on the node. To FFmate, each one is just a folder.
 
 ## Running a Cluster
 
-With PostgreSQL, the chart runs several FFmate instances that share one task queue. Each pod is one FFmate instance and picks up queued tasks on its own. See [Clustering](/docs/clustering.md) for how FFmate instances share tasks and watchfolders.
+One FFmate instance runs a limited number of tasks at once. To run more, start several FFmate instances that share one task queue. On Kubernetes, each pod is one FFmate instance, and each one picks up queued tasks on its own. [Clustering](/docs/clustering.md) explains how FFmate instances share tasks and watchfolders.
 
-The chart doesn't install PostgreSQL. Create a database for FFmate first, as described in [Setting up PostgreSQL](/docs/clustering.md#setting-up-postgresql). FFmate creates its tables on the first start.
+All FFmate instances in a cluster share one PostgreSQL database. The chart doesn't install PostgreSQL for you, so create a database for FFmate first, as described in [Setting up PostgreSQL](/docs/clustering.md#setting-up-postgresql).
 
-1. Store the database address in a secret under the key `uri`. Special characters in the password must be URL-encoded, for example `@` as `%40`:
+FFmate connects to the database with a [PostgreSQL URL](/docs/flags.md#database) that includes the password. Like the basic auth password, the chart reads it from a Kubernetes secret. Create the secret with the URL under the key `uri`. If the password contains special characters, write them URL-encoded, for example `@` as `%40`:
 
-    ```bash
-    kubectl create secret generic ffmate-postgres -n ffmate \
-      --from-literal=uri='postgresql://ffmate:secret@postgres:5432/ffmate?sslmode=disable'
-    ```
+```bash
+kubectl create secret generic ffmate-postgres -n ffmate \
+  --from-literal=uri='postgresql://ffmate:secret@postgres:5432/ffmate?sslmode=disable'
+```
 
-2. Point the chart at the secret and choose how many FFmate instances to run:
+Then add the secret's name and the number of FFmate instances to your values file, and pass it to `helm install` or `helm upgrade`:
 
-    ```yaml
-    externalDatabase:
-      existingSecret: ffmate-postgres
+```yaml
+externalDatabase:
+  existingSecret: ffmate-postgres   # the secret with the PostgreSQL URL
 
-    replicaCount: 3
-    ```
+replicaCount: 3                     # how many FFmate instances to run
+```
 
-3. Install or upgrade with these values.
+`externalDatabase.existingSecret` must be set whenever `replicaCount` is above `1` or autoscaling is on. Otherwise, `helm install` stops with this error:
 
-The chart refuses `replicaCount` above `1` and autoscaling without `externalDatabase.existingSecret`, because SQLite only works with one FFmate instance.
+```text
+Error: INSTALLATION FAILED: execution error at (ffmate/templates/deployment.yaml:1:4): replicaCount > 1 and autoscaling require externalDatabase.existingSecret (SQLite supports a single instance)
+```
 
-With PostgreSQL, upgrades replace the pods one at a time, so FFmate stays available. If PostgreSQL isn't reachable yet, FFmate stops and Kubernetes starts it again until the database answers. FFmate reads the secret when the pod starts, so restart the pods after you change it:
+With PostgreSQL, `helm upgrade` doesn't stop all pods at once. Kubernetes starts a new pod, waits until it's ready, and only then stops an old one, until every pod runs the new version. The Web UI and the REST API stay available the whole time. A task that is running on a pod when it's replaced ends with an error. If the task has [retries](/docs/tasks.md#task-properties) left, it goes back to the queue and another FFmate instance runs it.
+
+If PostgreSQL isn't reachable yet when a pod starts, FFmate stops and Kubernetes keeps restarting it until the database is up.
+
+FFmate reads the PostgreSQL URL only when its pod starts. If you change the URL in the secret later, restart the pods to pick it up:
 
 ```bash
 kubectl rollout restart -n ffmate deployment/ffmate
 ```
 
-Each pod's name is its FFmate instance's [identifier](/docs/flags.md#identifier), for example `ffmate-6d9c7b5f4-x2k8p`, so every FFmate instance in the cluster has its own name. Leave `ffmate.identifier` empty when you run more than one pod.
+In a cluster, every FFmate instance needs a unique [identifier](/docs/flags.md#identifier). The chart takes care of this and uses each pod's name, for example `ffmate-6d9c7b5f4-x2k8p`.
 
-Every pod needs the same files at the same paths, so a task can run on any of them. Use storage that several pods can mount at once, such as an NFS share, for your [media files](#media-files).
+Any FFmate instance in the cluster can pick up any task, so all pods need the same [media files](#media-files) in the same folder, for example `/media`. An NFS share works well for this, because every pod can use it at the same time.
 
 ::: info Note
-The Web UI connects to one pod through the Kubernetes service. It shows every task in the cluster, but the live log stream only shows the logs of that pod.
+The Web UI connects to one of the pods through the Kubernetes service. It shows every task in the cluster, but its live logs only come from that one pod.
 :::
 
 ### Labels
 
-[`--labels`](/docs/flags.md#labels) controls which tasks and watchfolders an FFmate instance processes. In the chart, `ffmate.labels` gives the same labels to every pod of the release:
+With [labels](/docs/flags.md#labels), you decide which FFmate instances run which tasks. For example, tasks that encode with a graphics card should only run on pods whose machine has one. The chart sets the labels with `ffmate.labels`, and every pod of an install gets the same ones.
+
+To run FFmate instances with different labels, install the chart a second time under another release name. Both installs use the same PostgreSQL database, so they share one task queue. This example adds an install called `ffmate-gpu` next to the existing `ffmate`. Its pods get the label `gpu` and only run on the Kubernetes nodes with a graphics card:
 
 ```yaml
-ffmate:
-  labels: [gpu]
-```
+# gpu-values.yaml
+externalDatabase:
+  existingSecret: ffmate-postgres   # the same secret as the first install
 
-To run FFmate instances with different labels, install the chart a second time under another release name, with the same database and different labels. For example, `ffmate` for general tasks and `ffmate-gpu` on the nodes with graphics cards:
+ffmate:
+  labels: [gpu]                     # the FFmate label of these pods
+
+nodeSelector:
+  gpu: "true"                       # only nodes you labelled gpu=true in Kubernetes
+```
 
 ```bash
 helm install ffmate-gpu ffmate/ffmate -n ffmate -f gpu-values.yaml
 ```
 
-```yaml
-# gpu-values.yaml
-externalDatabase:
-  existingSecret: ffmate-postgres
-
-ffmate:
-  labels: [gpu]
-
-nodeSelector:
-  gpu: "true"
-```
-
-Tasks labelled `gpu` then only run on the pods of `ffmate-gpu`.
+A task labelled `gpu` now only runs on the pods of `ffmate-gpu`. Tasks without labels run on any pod of either install.
 
 ### Autoscaling
 
-Instead of a fixed `replicaCount`, Kubernetes can add and remove FFmate instances based on CPU use. When many tasks are queued, the FFmate instances that are running get busy, Kubernetes adds pods, and each new pod starts on queued tasks a few seconds after it's ready. In a test with 16 queued encodes, 4 pods finished in about 9 minutes what one pod would have needed about 30 minutes for.
+With autoscaling, Kubernetes adds FFmate instances when there's a lot to encode and removes them again when it's quiet. It decides by CPU use: when the running pods are busy, it adds pods, and each new pod starts on queued tasks a few seconds after it's ready. For example, 16 queued encodes that would take about 30 minutes on one pod finished in about 9 minutes after Kubernetes had added 3 more pods.
+
+Autoscaling needs the [Kubernetes metrics server](https://github.com/kubernetes-sigs/metrics-server), which reports how much CPU each pod uses. If `kubectl top pods -n ffmate` shows CPU values, your cluster already has it.
+
+To turn on autoscaling, add these values instead of `replicaCount`:
 
 ```yaml
 autoscaling:
   enabled: true
-  minReplicas: 1
-  maxReplicas: 4
-  targetCPUUtilizationPercentage: 80
+  minReplicas: 1                       # the fewest FFmate instances
+  maxReplicas: 4                       # the most FFmate instances
+  targetCPUUtilizationPercentage: 80   # add pods above 80% of the CPU request
 
 resources:
   requests:
-    cpu: "2"
+    cpu: "2"                           # the CPU each pod asks for: 2 cores
 ```
 
-The autoscaler needs `resources.requests.cpu` and the [Kubernetes metrics server](https://github.com/kubernetes-sigs/metrics-server). [Labels](#labels) work too: each release has its own autoscaler, so a busy `ffmate-gpu` release adds pods while `ffmate` stays as it is.
+Kubernetes measures CPU use against `resources.requests.cpu`, the CPU each pod asks for, so autoscaling needs this value.
+
+[Labels](#labels) work with autoscaling too. Each install has its own autoscaler, so `ffmate-gpu` adds pods when its tasks keep it busy, while `ffmate` stays as it is.
 
 #### How Fast It Scales
 
-Kubernetes compares the CPU the pods use with `resources.requests.cpu`. So the request decides how quickly pods are added:
+How quickly Kubernetes adds pods depends on the CPU request, and on whether the pods have a CPU limit, the most CPU a pod may use:
 
-* **Request and limit set to the same value**, for example `cpu: "2"` for both: a pod can't use more than its request, so Kubernetes adds about one pod every 30 seconds. In the test, it went from 1 to 4 pods in about 2 minutes.
-* **A small request and no limit**, for example `cpu: 250m`: FFmpeg uses many times the request, so Kubernetes goes straight to `maxReplicas`. In the test, it went from 1 to 4 pods in about 30 seconds.
+* **Request and limit set to the same value**, for example 2 cores for both: a pod can never use more than its request, so Kubernetes adds about one pod every 30 seconds.
+* **A small request and no limit**, for example `cpu: 250m`, a quarter of a core: FFmpeg uses many times the request, so Kubernetes goes straight to `maxReplicas`.
 
-The first new pod arrives 30 to 60 seconds after the load starts. When the work is done, Kubernetes waits about 5 minutes before it removes pods.
+The first new pod arrives 30 to 60 seconds after the encodes start. Once they're done, Kubernetes waits about 5 minutes before it removes pods.
 
 #### What the Autoscaler Doesn't See
 
-Kubernetes only sees CPU use, not the FFmate queue:
+Kubernetes only looks at CPU use. It doesn't see FFmate's task queue, and that has two effects:
 
-* **Queued tasks don't add pods on their own.** Kubernetes adds pods only when the running FFmate instances are busy. Tasks that need little CPU, such as copying streams with `-c copy`, can wait in the queue while no pod is added.
-* **Scaling down can stop running tasks.** Kubernetes doesn't know which pods are running tasks when it removes pods. In a test with light tasks on 4 pods, it removed the 3 pods that were running tasks and kept the idle one.
+* **A full queue alone doesn't add pods.** Kubernetes adds pods only when the running pods are busy. Tasks that need little CPU, such as copying streams with `-c copy`, can wait in the queue without any pod being added.
+* **Removing pods can stop running tasks.** Kubernetes doesn't know which pods are running tasks.
 
-When a pod is removed, its FFmate instance stops at once. About 60 seconds later, its running tasks end as `DONE_ERROR` with the error `client disconnected during execution`. Tasks with [`retries`](/docs/tasks.md#task-properties) left go back into the queue and start from the beginning on another pod. See [When an FFmate Instance Fails](/docs/clustering.md#when-an-ffmate-instance-fails).
+When Kubernetes removes a pod, its FFmate instance stops at once. About 60 seconds later, the tasks it was running end as `DONE_ERROR` with the error `client disconnected during execution`. Tasks with [`retries`](/docs/tasks.md#task-properties) left go back to the queue and start again from the beginning on another pod. [When an FFmate Instance Fails](/docs/clustering.md#when-an-ffmate-instance-fails) explains this in more detail.
 
 ::: tip
-With autoscaling, give your tasks and presets `retries`, for example `"retries": 2`, so tasks stopped by a scale-down run again. If your tasks run for hours, a fixed `replicaCount` is the safer choice.
+With autoscaling, set `retries` on your tasks or presets, for example `"retries": 2`, so tasks stopped by a removed pod run again. If your tasks run for hours, use a fixed `replicaCount` instead.
 :::
 
-[Watchfolders](/docs/watchfolder.md) keep working while pods come and go. In a test, 24 files dropped into a watchfolder during scaling gave exactly 24 tasks, spread across all pods.
+[Watchfolders](/docs/watchfolder.md) keep working while Kubernetes adds and removes pods.
 
-Removed pods stay on the Web UI's [Clients](/docs/web-ui.md#clients) page, shown as offline.
+## Reaching FFmate from Outside the Cluster {#ingress}
 
-## Ingress
+By default, FFmate is only reachable inside your cluster. To open the Web UI and the REST API from outside, turn on the chart's Ingress. An Ingress passes web traffic from outside the cluster on to FFmate, either under a host name such as `ffmate.example.com` or under an IP address. It needs an Ingress controller in your cluster, for example [Traefik](https://doc.traefik.io/traefik/).
 
-To reach the Web UI and API at a host name, turn on the Ingress. For example, with the NGINX Ingress Controller and a TLS certificate from cert-manager:
+With an Ingress, anyone who knows the address can open FFmate. Turn on [basic auth](#basic-auth) before you turn on the Ingress, so the Web UI and the REST API ask for a username and password.
+
+The example below makes FFmate available at `https://ffmate.example.com`. It uses Traefik as the Ingress controller and [cert-manager](https://cert-manager.io/) for the HTTPS certificate. cert-manager is a separate tool that requests the certificate, for example from [Let's Encrypt](https://letsencrypt.org/), and renews it before it expires. The example expects cert-manager to be installed in your cluster with an issuer named `letsencrypt`:
 
 ```yaml
 ingress:
   enabled: true
-  className: nginx
+  className: traefik                              # the Ingress controller to use
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt
+    cert-manager.io/cluster-issuer: letsencrypt   # the cert-manager issuer for the certificate
   hosts:
-    - host: ffmate.example.com
+    - host: ffmate.example.com                    # the host name for FFmate
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: ffmate-tls
+    - secretName: ffmate-tls                      # the secret the certificate is stored in
       hosts:
         - ffmate.example.com
 ```
 
-The Web UI is then at `https://ffmate.example.com/ui`. It gets live updates over a WebSocket connection at `/api/v1/ws`, which the NGINX Ingress Controller allows without extra settings.
+Pass the values file to `helm install` or `helm upgrade`, and the Web UI opens at `https://ffmate.example.com/ui`. Some Ingress controllers need extra settings for the Web UI's live updates, but Traefik works without them.
 
-To use a load balancer or node port instead, set `service.type` to `LoadBalancer` or `NodePort`. After `helm install`, Helm prints the address of the Web UI.
+To reach FFmate by IP address instead, leave the host empty. With a host name set, Traefik only passes on requests for that host name, and a request to the IP address doesn't reach FFmate:
+
+```yaml
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: ""                                    # no host name, so the IP address works
+      paths:
+        - path: /
+          pathType: Prefix
+```
+
+Pass the values file to `helm install` or `helm upgrade`. Traefik now passes on every request it receives to FFmate, so the Web UI opens at Traefik's IP address, for example `http://203.0.113.10/ui`. To find that address, run `kubectl get service -A` and look for the Traefik service. Its address is in the `EXTERNAL-IP` column. This setup has no certificate, so it uses plain HTTP.
+
+If your cluster has no Ingress controller, you can make FFmate reachable by IP address through its Kubernetes service instead. Set `service.type` in your values file:
+
+```yaml
+service:
+  type: LoadBalancer    # or NodePort
+```
+
+* `LoadBalancer` gives FFmate its own IP address, and the Web UI opens at that address on port `3000`, for example `http://203.0.113.20:3000/ui`. The address comes from the load balancer of your cluster. Without a load balancer, the address stays `<pending>`.
+* `NodePort` opens a port between `30000` and `32767` on every node of your cluster, and the Web UI opens at the IP address of any node on that port.
+
+After `helm install` or `helm upgrade`, Helm prints the commands that show the address of the Web UI.
 
 ## Settings Reference
 
-The FFmate settings below set the [server flags](/docs/flags.md#server-command-flags) of every pod. The chart always starts FFmate with `--host=0.0.0.0`, so the Kubernetes service and health checks can reach it, and with `--no-ui`, which only stops FFmate from opening a browser. The Web UI is still served.
+The chart has two kinds of settings: FFmate settings, which the chart turns into FFmate's [server flags](/docs/flags.md#server-command-flags), and Kubernetes settings, which describe how the pods run. Put the ones you want to change in your values file, as described in [Configuring FFmate](#configuring-ffmate).
+
+### FFmate Settings
+
+Every pod of an install starts with the same FFmate settings.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `ffmate.port` | `3000` | Port FFmate listens on inside the pod. Sets [`--port`](/docs/flags.md#port). |
-| `ffmate.maxConcurrentTasks` | `3` | Tasks each pod runs at the same time. Sets [`--max-concurrent-tasks`](/docs/flags.md#max-concurrent-tasks). |
-| `ffmate.debug` | `info:?,warn:?,error:?` | Log output. Sets [`--debug`](/docs/flags.md#debug). |
-| `ffmate.sendTelemetry` | `true` | Sets [`--send-telemetry`](/docs/flags.md#send-telemetry). |
-| `ffmate.identifier` | the pod name | Sets [`--identifier`](/docs/flags.md#identifier). |
-| `ffmate.labels` | none | List of labels, for example `[gpu, eu]`. Sets [`--labels`](/docs/flags.md#labels). |
-| `ffmate.ffmpeg` | `/usr/local/bin/ffmpeg` | FFmpeg in the image. Sets [`--ffmpeg`](/docs/flags.md#ffmpeg). |
-| `ffmate.basicAuth.existingSecret` | none | Secret with the username and password. See [Basic Auth](#basic-auth). |
-| `ffmate.extraArgs` | none | Any other server flag, for example `["--some-flag=value"]`. |
-| `externalDatabase.existingSecret` | none | Secret with the PostgreSQL address. Without it, FFmate uses SQLite. See [Running a Cluster](#running-a-cluster). |
-| `externalDatabase.uriKey` | `uri` | Key in that secret. |
+| `ffmate.port` | `3000` | The port FFmate listens on inside the pod. Sets [`--port`](/docs/flags.md#port). |
+| `ffmate.maxConcurrentTasks` | `3` | How many tasks each pod runs at the same time. Sets [`--max-concurrent-tasks`](/docs/flags.md#max-concurrent-tasks). |
+| `ffmate.debug` | `info:?,warn:?,error:?` | Which messages FFmate writes to the pod's log. Sets [`--debug`](/docs/flags.md#debug). |
+| `ffmate.sendTelemetry` | `true` | Whether FFmate sends anonymous usage data. Sets [`--send-telemetry`](/docs/flags.md#send-telemetry). |
+| `ffmate.identifier` | the pod name | The unique name of each FFmate instance. Sets [`--identifier`](/docs/flags.md#identifier). |
+| `ffmate.labels` | none | Labels that route tasks to the pods of this install, for example `[gpu, eu]`. See [Labels](#labels). Sets [`--labels`](/docs/flags.md#labels). |
+| `ffmate.ffmpeg` | `/usr/local/bin/ffmpeg` | Where FFmpeg is in the FFmate image. Sets [`--ffmpeg`](/docs/flags.md#ffmpeg). |
+| `ffmate.basicAuth.existingSecret` | none | The secret with the username and password. See [Basic Auth](#basic-auth). |
+| `ffmate.basicAuth.userKey`, `ffmate.basicAuth.passwordKey` | `username`, `password` | The keys in that secret that hold the username and password. |
+| `ffmate.extraArgs` | none | Server flags that have no setting in the chart. |
+| `externalDatabase.existingSecret` | none | The secret with the PostgreSQL URL. Without it, FFmate uses SQLite. See [Running a Cluster](#running-a-cluster). |
+| `externalDatabase.uriKey` | `uri` | The key in that secret that holds the PostgreSQL URL. |
 
-The Kubernetes settings:
+The chart sets two more server flags itself, so they have no setting. `--host=0.0.0.0` lets the Kubernetes service and the health checks reach FFmate. `--no-ui` only stops FFmate from trying to open a browser inside the pod, and the Web UI works as usual.
+
+### Kubernetes Settings
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `image.repository` | `ghcr.io/welovemedia/ffmate` | FFmate image. |
-| `image.tag` | the FFmate version of the chart | Image tag. |
-| `replicaCount` | `1` | Number of FFmate instances. Above `1` needs PostgreSQL. |
+| `image.repository` | `ghcr.io/welovemedia/ffmate` | The FFmate image. |
+| `image.tag` | the FFmate version that comes with the chart | The version of the FFmate image. |
+| `replicaCount` | `1` | How many FFmate instances to run. Above `1` needs PostgreSQL. |
 | `autoscaling.enabled` | `false` | Turns on the autoscaler. See [Autoscaling](#autoscaling). |
-| `persistence.enabled` | `true` | Keeps the SQLite database on a persistent volume. With `false`, it's lost when the pod restarts. |
-| `persistence.size` | `1Gi` | Size of the SQLite volume. |
-| `persistence.storageClass` | the cluster default | Storage class of the SQLite volume. |
-| `persistence.existingClaim` | none | Use your own volume claim for SQLite. |
-| `extraVolumes`, `extraVolumeMounts` | none | Media storage. See [Media Files](#media-files). |
-| `extraEnv` | none | Extra environment variables. |
-| `service.type`, `service.port` | `ClusterIP`, `3000` | How FFmate is reachable in the cluster. |
-| `ingress.*` | off | See [Ingress](#ingress). |
+| `autoscaling.minReplicas`, `autoscaling.maxReplicas` | `1`, `5` | The minimum and maximum number of FFmate instances the autoscaler runs. |
+| `autoscaling.targetCPUUtilizationPercentage` | `80` | The CPU use, as a percentage of the pods' CPU request, that the autoscaler aims for. |
+| `persistence.enabled` | `true` | Keeps the SQLite database on a persistent volume. With `false`, the database is lost when the pod restarts. |
+| `persistence.size` | `1Gi` | The size of the SQLite volume. |
+| `persistence.storageClass` | the cluster default | The storage class of the SQLite volume. |
+| `persistence.existingClaim` | none | A persistent volume claim of your own for the SQLite database. |
+| `extraVolumes`, `extraVolumeMounts` | none | Extra storage for the pods, for example the folder with your media files. See [Media Files](#media-files). |
+| `extraEnv` | none | Extra environment variables for the pods. |
+| `service.type`, `service.port` | `ClusterIP`, `3000` | How FFmate is reachable. See [Reaching FFmate from Outside the Cluster](#ingress). |
+| `ingress.*` | off | The Ingress. See [Reaching FFmate from Outside the Cluster](#ingress). |
 | `resources`, `nodeSelector`, `tolerations`, `affinity` | none | Standard Kubernetes pod settings. |
 | `podSecurityContext`, `securityContext` | none | Standard Kubernetes security settings. |
 
