@@ -314,8 +314,8 @@ ffmate update --dry
 ffmate update
 ```
 
-::: info  
-If you installed FFmate with **Homebrew**, use `brew upgrade ffmate` to update instead of the built-in `update` command.
+::: info Package manager installs aren't replaced
+`ffmate update` doesn't replace FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package. It prints the newer version and `please use your package manager to update ffmate`, so update with the package manager, for example `brew upgrade ffmate`. The same happens for any `ffmate` in `/usr/bin`, so put a manual download in another folder, for example `/usr/local/bin`.
 :::
 
 ## Version Command
