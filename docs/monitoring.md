@@ -1,6 +1,7 @@
 ---
 title: "Monitor FFmate with Prometheus and Grafana"
 description: "Set up Prometheus and Grafana for FFmate on your computer or on a free Grafana Cloud account, import the FFmate dashboards and add starter alert rules."
+outline: [2, 3]
 ---
 
 # Monitoring with Grafana
@@ -10,8 +11,6 @@ description: "Set up Prometheus and Grafana for FFmate on your computer or on a 
 The dashboards and alert rules on this page are a starter pack. They're sample configurations to get you started: change the panels, thresholds and alerts, and add your own to fit how you use FFmate.
 
 All you need is Prometheus, which collects the metrics FFmate publishes at [`/metrics`](/docs/ffmate-internals.md#metrics), and Grafana, which shows them. Run both on your own computer or server, or send the metrics to a free Grafana Cloud account.
-
-<ZoomImg src="/img/ffmate-grafana-overview.webp" alt="FFmate Overview dashboard in Grafana with tasks completed, attempt success rate, media processed and speed vs. realtime."/>
 
 ## The Dashboards
 
@@ -23,7 +22,15 @@ Three dashboards are available on grafana.com. Each one works for one FFmate ins
 | **FFmate · Cluster** | How busy is each FFmate instance, how are the tasks spread, and is the shared queue moving? | `<ID>` |
 | **FFmate · Integrations & Health** | Are webhooks, watchfolders, pre- and post-processing scripts and the API working? | `<ID>` |
 
+### FFmate · Overview
+
+<ZoomImg src="/img/ffmate-grafana-overview.webp" alt="FFmate Overview dashboard in Grafana with tasks completed, attempt success rate, media processed and speed vs. realtime."/>
+
+### FFmate · Cluster
+
 <ZoomImg src="/img/ffmate-grafana-cluster.webp" alt="FFmate Cluster dashboard in Grafana with three FFmate instances, their slots, running tasks and share of media processed."/>
+
+### FFmate · Integrations & Health
 
 <ZoomImg src="/img/ffmate-grafana-health.webp" alt="FFmate Integrations & Health dashboard in Grafana with webhook deliveries, watchfolder scans and script runs."/>
 
