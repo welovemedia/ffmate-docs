@@ -111,19 +111,19 @@ export default withMermaid({
         ],
       },
       {
-        text: "Guides",
-        items: [
-          { text: "Kubernetes", link: "/docs/kubernetes" },
-          { text: "Monitoring with Grafana", link: "/docs/monitoring" },
-        ],
-      },
-      {
         text: "Advanced Features",
         items: [          
           { text: "FFmate Internals", link: "/docs/ffmate-internals" },
           { text: "Debugging", link: "/docs/debugging" },
           { text: "Swagger", link: "/docs/swagger" },
           { text: "Flags", link: "/docs/flags" },
+        ],
+      },
+      {
+        text: "Guides",
+        items: [
+          { text: "Kubernetes", link: "/docs/kubernetes" },
+          { text: "Monitoring with Grafana", link: "/docs/monitoring" },
         ],
       },
       {
