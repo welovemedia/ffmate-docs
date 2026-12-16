@@ -5,7 +5,7 @@ description: "Set up Prometheus and Grafana for FFmate on your computer or on a 
 
 # Monitoring with Grafana
 
-**FFmate's Grafana dashboards** show what your FFmate instances got done and whether anything needs attention: tasks completed, hours of media processed, encoding speed compared to realtime, the queue, and where tasks fail. One FFmate instance or a whole [cluster](/docs/clustering.md) fits on one screen, and every panel explains its number when you hover over it.
+**FFmate's Grafana dashboards** show what your FFmate instances got done and whether anything needs attention: tasks completed, hours of media processed, encoding speed compared to realtime, the queue, and where tasks fail. One FFmate instance or a whole [cluster](/docs/clustering.md) fits on one screen.
 
 The dashboards and alert rules on this page are a starter pack. They're sample configurations to get you started: change the panels, thresholds and alerts, and add your own to fit how you use FFmate.
 
