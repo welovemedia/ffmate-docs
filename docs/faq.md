@@ -1,6 +1,6 @@
 ---
 title: "FFmate FAQ"
-description: "Answers to common FFmate questions about installing, Docker, Kubernetes, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
+description: "Answers to common FFmate questions about installing, Docker, tasks, presets, watchfolders, webhooks, API keys, MCP, backups, clustering, Grafana and security."
 ---
 
 # FFmate FAQ
@@ -612,6 +612,22 @@ Learn more → [`ffmate backup restore`](/docs/flags#backup-restore)
 Counters, gauges and histograms for tasks, FFmpeg speed, scripts, watchfolders, webhooks, requests and the cluster, for example `ffmate_tasks_finished_total` and `ffmate_cluster_tasks{status="QUEUED"}`. In a cluster, scrape every FFmate instance.
 
 Learn more → [Metrics](/docs/ffmate-internals#metrics)
+</details>
+
+<details>
+<summary>Is there a Grafana dashboard for FFmate?</summary>
+
+Yes, three: Overview, Cluster, and Integrations & Health, ready to import from grafana.com. They show tasks completed, hours of media processed, encoding speed, the queue and failures, for one FFmate instance or a cluster. Starter alert rules come with them.
+
+Learn more → [Monitoring with Grafana](/docs/monitoring)
+</details>
+
+<details>
+<summary>Can I monitor FFmate with Grafana Cloud for free?</summary>
+
+Yes. Grafana Cloud's free plan has room for the metrics of more than 20 FFmate instances. Grafana Alloy runs next to FFmate and sends the metrics to your Grafana Cloud account, where you import the FFmate dashboards.
+
+Learn more → [Using Grafana Cloud for Free](/docs/monitoring#using-grafana-cloud-for-free)
 </details>
 
 <details>

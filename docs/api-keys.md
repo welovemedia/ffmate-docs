@@ -9,7 +9,7 @@ description: "Create, rotate and delete FFmate API keys. With --basic-auth on, a
 
 API keys only work on an FFmate instance started with the [`--basic-auth`](/docs/flags.md#basic-auth) flag.
 
-Each API key has the access level `read` or `write`. For example, a monitoring dashboard gets an API key with `read` access, so it can list tasks but not create or delete them. A render farm scheduler that creates tasks gets `write` access. See [Access Levels](#access-levels).
+Each API key has the access level `read` or `write`. For example, a [monitoring dashboard](/docs/monitoring.md#when-ffmate-uses-basic-auth) gets an API key with `read` access, so it can list tasks but not create or delete them. A render farm scheduler that creates tasks gets `write` access. See [Access Levels](#access-levels).
 
 If an API key is leaked, [rotate it](#rotating-an-api-key) to get a new key. The previous key stops working at once, and the API key keeps its name and access level.
 

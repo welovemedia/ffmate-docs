@@ -59,7 +59,7 @@ With the default `0.0.0.0` and no `--basic-auth`, FFmate accepts API requests fr
 *   **What's protected:** the API, Web UI, WebSocket (`/api/v1/ws`) and `/metrics`. Requests without valid credentials get `401 Unauthorized`. `/health`, `/api/v1/version` and the Swagger UI stay open without credentials.
 *   **Calling the API:** send the credentials with every request, e.g. `curl -u USERNAME:PASSWORD http://ffmate-host:3000/api/v1/tasks`.
 *   **API keys:** scripts and applications can send an [API key](/docs/api-keys.md) in the `X-API-Key` header instead of using basic auth. API keys only work with `--basic-auth`.
-*   **Health checks and monitoring:** Docker or Kubernetes health checks and load balancers can call `/health` without credentials. The Prometheus scrape config needs them for `/metrics` (`basic_auth`).
+*   **Health checks and monitoring:** Docker or Kubernetes health checks and load balancers can call `/health` without credentials. The Prometheus scrape config needs them for `/metrics`, as shown in [Monitoring with Grafana](/docs/monitoring.md#when-ffmate-uses-basic-auth).
 *   **Clusters:** set `--basic-auth` on **every** FFmate instance. All FFmate instances share one database, so a task created through one unprotected FFmate instance can be picked up by any other.
 
 ::: warning Basic auth doesn't encrypt anything

@@ -93,6 +93,7 @@ export default withMermaid({
           { text: "What Is FFmate", link: "/docs/what-is-ffmate" },
           { text: "Getting Started", link: "/docs/getting-started" },
           { text: "Kubernetes", link: "/docs/kubernetes" },
+          { text: "Monitoring with Grafana", link: "/docs/monitoring" },
           { text: "FAQ", link: "/docs/faq" },
         ],
       },

@@ -28,7 +28,7 @@ Whether you’re a developer building a media pipeline, a workflow engineer need
 - **Pre & Post Processing Actions** – Execute custom commands or scripts before and after transcoding.
 - **Preconfigured Presets** – FFmate comes with 20 ready-to-use presets for the most common workflows.
 - **Web UI** – Follow tasks live, manage presets, watchfolders and webhooks, see every FFmate instance and read the logs, all in the browser. See [Web UI](/docs/web-ui.md#dashboard).
-- **Monitoring** – Check whether each FFmate instance is up and ready with the health endpoint, and track core metrics with Prometheus. See [FFmate Internals](/docs/ffmate-internals.md).
+- **Monitoring** – See tasks completed, hours of media processed, encoding speed and the queue on ready-made Grafana dashboards, and get alerts when an FFmate instance stops answering. See [Monitoring with Grafana](/docs/monitoring.md).
 - **API Keys** – Give each app, script or AI agent that needs to interact with FFmate its own `read` or `write` access API key.
 - **Runs Everywhere** – Windows, macOS, Linux, Docker and Kubernetes. See [Getting Started](/docs/getting-started.md).
 

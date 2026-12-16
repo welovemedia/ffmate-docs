@@ -114,6 +114,10 @@ If an FFmate instance goes down mid-transcode, the others notice that its heartb
 
 A task with `retries` left goes back into the queue. To run any other such task again, **restart** it in the Web UI or via the API. That moves it back to `QUEUED` for another FFmate instance to pick up.
 
+## Monitoring a Cluster
+
+The FFmate Cluster dashboard for Grafana shows every FFmate instance of the cluster on one screen: whether it's up, its running tasks and free slots, its encoding speed, and the shared queue. See [Monitoring with Grafana](/docs/monitoring.md).
+
 ## Cluster Debugging
 
 FFmate comes with advanced debug options that are especially useful when **troubleshooting** cluster setups. If FFmate instances aren’t joining the cluster or events aren’t flowing, enable these namespaces:
