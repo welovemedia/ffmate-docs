@@ -92,8 +92,6 @@ export default withMermaid({
         items: [
           { text: "What Is FFmate", link: "/docs/what-is-ffmate" },
           { text: "Getting Started", link: "/docs/getting-started" },
-          { text: "Kubernetes", link: "/docs/kubernetes" },
-          { text: "Monitoring with Grafana", link: "/docs/monitoring" },
           { text: "FAQ", link: "/docs/faq" },
         ],
       },
@@ -110,6 +108,13 @@ export default withMermaid({
           { text: "API Keys", link: "/docs/api-keys" },
           { text: "MCP Server", link: "/docs/mcp" },
           { text: "Web UI", link: "/docs/web-ui" },
+        ],
+      },
+      {
+        text: "Guides",
+        items: [
+          { text: "Kubernetes", link: "/docs/kubernetes" },
+          { text: "Monitoring with Grafana", link: "/docs/monitoring" },
         ],
       },
       {
