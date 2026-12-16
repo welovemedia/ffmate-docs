@@ -21,7 +21,7 @@ At its core, clustering ensures that all FFmate instances:
 
 
 ::: info
-FFmate clusters aren’t limited to one platform. Windows, macOS, Linux, and Docker instances can all run side by side in the same cluster, as long as they connect to the same PostgreSQL database
+FFmate clusters aren’t limited to one platform. Windows, macOS, Linux, Docker and Kubernetes instances can all run side by side in the same cluster, as long as they connect to the same PostgreSQL database
 :::
 
 ## Requirements  
@@ -51,6 +51,8 @@ ffmate server \
   --database="postgresql://user:pass@db_host:db_port/ffmate_db" \
   --identifier="ffmate-b"
 ```
+
+On Kubernetes, the Helm chart does step 3 for you and runs as many FFmate instances as you like. See [Running a Cluster](/docs/kubernetes.md#running-a-cluster).
 
 ::: info
 If you don’t set `--identifier`, FFmate defaults to the machine hostname. That works fine across machines, but it’s best practice to set an explicit identifier — especially if you run multiple FFmate instances on the same host.

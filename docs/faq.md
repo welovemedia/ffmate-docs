@@ -1,6 +1,6 @@
 ---
 title: "FFmate FAQ"
-description: "Answers to common FFmate questions about installing, Docker, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
+description: "Answers to common FFmate questions about installing, Docker, Kubernetes, tasks, presets, watchfolders, webhooks, API keys, the MCP server, backups, clustering and security."
 ---
 
 # FFmate FAQ
@@ -18,7 +18,7 @@ Learn more → [What is FFmate?](/docs/what-is-ffmate)
 <details>
 <summary>What platforms does FFmate support?</summary>
 
-FFmate runs on Windows, macOS, Linux, and Docker.
+FFmate runs on Windows, macOS, Linux, Docker and Kubernetes.
 
 Learn more → [Downloading & Installing FFmate](/docs/getting-started#downloading-installing-ffmate)
 </details>
@@ -76,6 +76,7 @@ In a SQLite database. By default it's created at:
 * Windows: `%APPDATA%\ffmate\db.sql`
 * macOS/Linux: `~/.ffmate/db.sqlite`
 * Docker: `/app/db/sqlite.db`
+* Kubernetes with the Helm chart: `/app/db/sqlite.db` on a persistent volume
 
 Use `--database` to choose another file, or a `postgresql://` URI to run several FFmate instances as a [cluster](/docs/clustering).
 
@@ -112,7 +113,7 @@ Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate
 These flags have no environment variable. Add them by replacing the container's start command. The replaced command doesn't read the image's environment variables, so pass `--database` as well, otherwise FFmate doesn't use the database in `/app/db`:
 
 ```sh
-docker run -it --rm -p 3000:3000 -v $(pwd)/ffmate-data:/app/db \
+docker run -it --rm -p 127.0.0.1:3000:3000 -v $(pwd)/ffmate-data:/app/db \
   ghcr.io/welovemedia/ffmate:latest \
   /app/ffmate server --database=/app/db/sqlite.db --labels=gpu
 ```
@@ -126,6 +127,39 @@ Learn more → [Optional Environment Variables](/docs/getting-started#optional-e
 Besides FFmpeg and `ffprobe`, the image includes `bash`, `jq` and `curl`. A [pre- or post-processing script](/docs/pre-post-processing) can use them, for example to read a JSON sidecar or to call an API when a task is done.
 
 Learn more → [Running FFmate with Docker](/docs/getting-started#running-ffmate-with-docker)
+</details>
+
+## Kubernetes
+
+<details>
+<summary>How do I run FFmate on Kubernetes?</summary>
+
+Install the official Helm chart:
+
+```bash
+helm repo add ffmate https://charts.welovemedia.io
+helm install ffmate ffmate/ffmate -n ffmate --create-namespace
+```
+
+It starts one FFmate instance. Your tasks, presets, watchfolders and webhooks are saved on a persistent volume in your cluster, so they're still there after a restart.
+
+Learn more → [Kubernetes](/docs/kubernetes)
+</details>
+
+<details>
+<summary>How do I set <code>--labels</code>, <code>--basic-auth</code> or other flags with the Helm chart?</summary>
+
+Server flags are set in the chart's values, under `ffmate`. For example, `ffmate.labels: [gpu]` sets `--labels`. For basic auth, store the username and password in a Kubernetes secret and add the secret's name to `ffmate.basicAuth.existingSecret`.
+
+Learn more → [Settings Reference](/docs/kubernetes#settings-reference)
+</details>
+
+<details>
+<summary>Can I run several FFmate instances on Kubernetes?</summary>
+
+Yes. All FFmate instances share one PostgreSQL database. Store the PostgreSQL URL in a Kubernetes secret, add the secret's name to `externalDatabase.existingSecret`, and set `replicaCount` above `1` or turn on autoscaling.
+
+Learn more → [Running a Cluster](/docs/kubernetes#running-a-cluster)
 </details>
 
 ## Security
@@ -543,7 +577,7 @@ Learn more → [Debugging](/docs/debugging)
 <details>
 <summary>How do I check that FFmate is running, e.g. from Kubernetes or a load balancer?</summary>
 
-Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready, and `500` while FFmate shuts down. It doesn't test the database connection, so it stays `200` if the database goes down later. It needs no username or password.
+Use `GET /health`. It returns `200` with `{"status":"ok"}` once FFmate is ready and can reach its database, and `500` if the database can't be reached or while FFmate shuts down. It needs no username or password. The [Helm chart](/docs/kubernetes) uses it for its Kubernetes health checks.
 
 Learn more → [Health Endpoint](/docs/ffmate-internals#health-endpoint)
 </details>
@@ -599,7 +633,7 @@ Learn more → [Swagger](/docs/swagger)
 <details>
 <summary>How do I update FFmate to the latest version?</summary>
 
-Run `ffmate update` for a manual download. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with the same `apt install` or `dnf install` command. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`.
+Run `ffmate update` for a manual download. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with the same `apt install` or `dnf install` command. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update`, then `helm upgrade` with the new chart version.
 
 Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 </details>

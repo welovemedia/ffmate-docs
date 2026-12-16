@@ -1,6 +1,6 @@
 ---
 title: "Getting Started: Install and Run FFmate"
-description: "Install FFmate on Windows, macOS, Linux or Docker, start the server, open the Web UI and send a first FFmpeg task to the REST API."
+description: "Install FFmate on Windows, macOS, Linux, Docker or Kubernetes, start the server, open the Web UI and send a first FFmpeg task to the REST API."
 ---
 
 # 🚀 Getting Started
@@ -67,7 +67,9 @@ This installs **FFmpeg** and automatically adds it to your system PATH, so FFmat
 
 Want full control? Here’s how to install FFmpeg manually with a static build
 
-1. Go to [https://www.gyan.dev/ffmpeg/builds/](https://www.gyan.dev/ffmpeg/builds/) and download a static build (e.g., `ffmpeg-release-essentials.zip`).
+1. Download a build from one of these providers:
+   - [Gyan.dev](https://www.gyan.dev/ffmpeg/builds/) offers static builds, for example `ffmpeg-release-essentials.zip`.
+   - [Deckard FFmpeg](https://deckardplayer.com/ffmpeg/) is a Windows x64 build of FFmpeg 9.1 that opens, seeks and decodes MP4, MOV and MKV files much faster, especially ProRes, DNxHR, HEVC, H.264, AV1 and VP9. The biggest gains come when the GPU decodes the video, for example with `-hwaccel d3d11va` in the FFmate task command. Download the `win64-lgpl-shared.zip` file from its [GitHub releases](https://github.com/timsoret/deckard-ffmpeg/releases/latest). For more info, see the [deckard-ffmpeg repository on GitHub](https://github.com/timsoret/deckard-ffmpeg).
 
 2. Extract the archive to a folder — for example: `C:\ffmpeg`.
 
@@ -97,7 +99,7 @@ sudo apt install ffmpeg
 
 ### 🐳 Docker
 
-Running FFmate with Docker?
+Running FFmate with Docker or on Kubernetes?
 FFmpeg is already included in the image, so there’s nothing else to install. Just run and go 🚀
 
 
@@ -106,7 +108,7 @@ FFmpeg is already included in the image, so there’s nothing else to install. J
 
 ## Downloading & Installing FFmate
 
-FFmate is available for Windows, macOS, and Linux, with multiple installation options:
+FFmate is available for Windows, macOS, Linux, Docker and Kubernetes:
 
 ###  macOS via Homebrew
 Install FFmate easily using Homebrew:
@@ -163,9 +165,12 @@ To update FFmate, download the newer package and install it with the same `apt i
 ### 🐳 Docker
 - [Run FFmate via Docker](https://github.com/welovemedia/ffmate/pkgs/container/ffmate)
 
+### ☸️ Kubernetes
+- [Install FFmate with the Helm chart](/docs/kubernetes.md)
+
 ## Running FFmate
 
-You can run FFmate in one of two ways: natively on Windows, macOS, or Linux, or via a Docker container. Whichever best fits your environment
+You can run FFmate natively on Windows, macOS or Linux, in a Docker container, or on Kubernetes with the Helm chart. Pick whichever fits your environment.
 
 ### Windows
 
@@ -217,22 +222,22 @@ You can pull and run FFmate using Docker with a single command:
 
 ```sh
 docker run -it --rm \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
+  -v $(pwd)/media:/media \
   ghcr.io/welovemedia/ffmate:latest
 ```
 
-This will start FFmate and expose the web interface at http://localhost:3000
+This starts FFmate with the Web UI at http://localhost:3000.
+
+* `-p 127.0.0.1:3000:3000` makes FFmate reachable only from the computer Docker runs on.
+* `-v $(pwd)/media:/media` gives FFmate a folder on your computer to read and write files in. FFmate runs inside a container, so it can't see your files by default. This connects a `media` folder, in the folder you run the command from, to `/media` inside the container. Docker creates the folder if it doesn't exist.
+
+In tasks, presets and watchfolders, write paths the way FFmate sees them inside the container. Run the command from `~/projects`, and a task that writes `/media/output.mp4` saves the file as `~/projects/media/output.mp4` on your computer. To use another folder, change the part before the colon, for example `-v /Users/me/Videos:/media`.
 
 ::: warning Anyone who can reach the port can run commands in the container
-`-p 3000:3000` publishes FFmate on every network interface of your Docker host, without a password. Since tasks can run [pre/post-processing scripts](/docs/pre-post-processing.md), anyone who can reach the port can run commands inside the container, which runs as `root` by default.
+Without `127.0.0.1`, as in `-p 3000:3000`, Docker publishes FFmate on every network interface of your Docker host, without a password. Since tasks can run [pre/post-processing scripts](/docs/pre-post-processing.md), anyone who can reach the port can run commands inside the container, which runs as `root` by default.
 
-**Keep it local.** Publish the port on the Docker host's `localhost` only:
-
-```sh
-docker run -it --rm -p 127.0.0.1:3000:3000 ghcr.io/welovemedia/ffmate:latest
-```
-
-**Or enable basic auth.** The image has no environment variable for it, so override the start command:
+**Other machines need access?** Enable basic auth. The image has no environment variable for it, so override the start command:
 
 ```sh
 docker run -it --rm \
@@ -277,7 +282,7 @@ Run FFmate with debug logging and up to 5 tasks at the same time:
 
 ```sh
 docker run -it --rm \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
   -v $(pwd)/ffmate-data:/app/db \
   -e DEBUGO="debug:?" \
   -e MAX_CONCURRENT_TASKS=5 \
@@ -296,6 +301,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./ffmate-data:/app/db
+      - ./media:/media
     environment:
       - PORT=3000
       - DATABASE=/app/db/sqlite.db
@@ -309,6 +315,18 @@ Start FFmate using your `docker-compose.yml` file:
 docker compose up -d
 ```
 
+### Running FFmate on Kubernetes
+
+The official Helm chart installs FFmate on any Kubernetes cluster:
+
+```bash
+helm repo add ffmate https://charts.welovemedia.io
+helm install ffmate ffmate/ffmate -n ffmate --create-namespace
+kubectl port-forward -n ffmate svc/ffmate 3000:3000
+```
+
+The Web UI is then at `http://127.0.0.1:3000/ui`. For basic auth, media volumes, PostgreSQL clusters and Ingress, see [Kubernetes](/docs/kubernetes.md).
+
 ## Submitting your first task
 
 To submit a new transcoding task, make a `POST` request to the API:
@@ -318,12 +336,15 @@ curl -X POST http://localhost:3000/api/v1/tasks \
      -H "Content-Type: application/json" \
      -d '{
        "name": "My First Task",
-       "command": "-y -i ${INPUT_FILE} -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
-       "inputFile": "videos/input.mp4",
+       "command": "-y -f lavfi -i testsrc=duration=10:size=1280x720:rate=30 -c:v libx264 -preset fast -crf 23 ${OUTPUT_FILE}",
        "outputFile": "videos/output.mp4",
        "priority": 2
      }'
 ```
+
+This task needs no video of your own: `testsrc` tells FFmpeg to create a 10-second test pattern. FFmate saves the result as `output.mp4` in a `videos` folder, inside the folder you started FFmate from. Running FFmate in Docker? Set `outputFile` to `/media/output.mp4`, and the file appears in the `media` folder on your computer.
+
+To convert your own video, add `"inputFile": "/path/to/your/video.mov"` and replace `-f lavfi -i testsrc=duration=10:size=1280x720:rate=30` with `-i ${INPUT_FILE}`.
 
 FFmate returns the new task with its `uuid`. Here are its main fields:
 
@@ -360,7 +381,7 @@ Replace `{uuid}` with the `uuid` from the response above. Once the task has fini
 }
 ```
 
-If the task ends as `DONE_ERROR`, its `error` field holds FFmpeg's output, for example when `videos/input.mp4` doesn't exist.
+If the task ends as `DONE_ERROR`, its `error` field holds FFmpeg's output, for example `Error opening input file` when the `inputFile` doesn't exist.
 
 You can also follow the status and progress of tasks in the Web UI. See [Monitoring Tasks](/docs/web-ui.md#monitoring-tasks).
 
@@ -389,7 +410,7 @@ curl -X POST http://localhost:3000/api/v1/watchfolders \
      }'
 ```
 
-Replace the value of `preset` with the `uuid` of your preset and `path` with a folder on your machine.
+Replace the value of `preset` with the `uuid` of one of your [presets](/docs/presets.md) and `path` with a folder on your machine. In Docker, use a folder inside the container, for example `/media/watch`.
 
 Once configured, any new file matching the criteria will be automatically processed when added to the watchfolder.
 
@@ -429,6 +450,25 @@ ffmate update
 This command will check for the latest release and install the update automatically.
 
 If FFmate was installed with Homebrew or a `.deb` or `.rpm` package, `ffmate update` only prints the newer version. Update it with Homebrew or by installing the newer package instead.
+
+### Update FFmate in Docker
+
+Pull the newest image and start the container again:
+
+```sh
+docker pull ghcr.io/welovemedia/ffmate:latest
+```
+
+With Docker Compose, run `docker compose pull && docker compose up -d`.
+
+### Update FFmate on Kubernetes
+
+If you installed FFmate with the Helm chart, update the chart repository and upgrade the release:
+
+```bash
+helm repo update
+helm upgrade ffmate ffmate/ffmate -n ffmate -f ffmate-values.yaml
+```
 
 ### Verify the Installed Version
 
