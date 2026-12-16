@@ -81,7 +81,7 @@ Prometheus runs as long as the window stays open.
 
 ### Linux
 
-Install Grafana from Grafana's package repository. On Debian and Ubuntu:
+On Debian and Ubuntu, install Grafana from Grafana's package repository:
 
 ```sh
 sudo apt-get install -y apt-transport-https wget gnupg
@@ -93,7 +93,7 @@ sudo apt-get update
 sudo apt-get install grafana
 ```
 
-On Fedora, RHEL and Rocky Linux, import Grafana's key:
+On Fedora, RHEL and Rocky Linux, install Grafana from Grafana's package repository. First, import Grafana's key:
 
 ```sh
 wget -q -O gpg.key https://rpm.grafana.com/gpg.key
