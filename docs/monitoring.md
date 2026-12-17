@@ -323,6 +323,7 @@ Save the rules as `ffmate-alerts.yml` next to `prometheus.yml`:
 
 ```yaml
 # Thresholds are starting points: adjust `for:` and the numbers to your FFmate setup.
+# `dashboard` links each alert to an FFmate dashboard: change localhost:3001 to your Grafana address.
 groups:
   - name: ffmate
     rules:
@@ -333,6 +334,7 @@ groups:
         annotations:
           summary: "FFmate instance {{ $labels.instance }} is not reachable"
           description: "Prometheus could not scrape {{ $labels.instance }} for 2 minutes."
+          dashboard: "http://localhost:3001/d/ffmate-health"
 
       - alert: FFmateFFmpegMissing
         expr: ffmate_ffmpeg_available == 0
@@ -341,6 +343,7 @@ groups:
         annotations:
           summary: "FFmpeg not found on {{ $labels.instance }}"
           description: "The FFmate instance takes no tasks until FFmpeg is installed or --ffmpeg points to it."
+          dashboard: "http://localhost:3001/d/ffmate-health"
 
       - alert: FFmateHighFailureRate
         expr: |
@@ -352,6 +355,7 @@ groups:
         annotations:
           summary: "More than 10% of FFmate task attempts fail ({{ $labels.job }})"
           description: "{{ $value | humanizePercentage }} of task attempts failed in the last 15 minutes. A task with retries counts once per attempt."
+          dashboard: "http://localhost:3001/d/ffmate-overview"
 
       - alert: FFmateQueueStuck
         expr: max by (job) (ffmate_cluster_oldest_queued_task_age_seconds) > 1800
@@ -360,6 +364,7 @@ groups:
         annotations:
           summary: "A task has been queued for more than 30 minutes ({{ $labels.job }})"
           description: "Check capacity, labels and whether FFmpeg is available on the FFmate instances."
+          dashboard: "http://localhost:3001/d/ffmate-overview"
 
       - alert: FFmateQueuedWithFreeSlots
         expr: |
@@ -371,6 +376,7 @@ groups:
         annotations:
           summary: "Tasks wait although slots are free ({{ $labels.job }})"
           description: "Usually the tasks' labels don't match any free FFmate instance."
+          dashboard: "http://localhost:3001/d/ffmate-cluster"
 
       - alert: FFmateWebhookDeliveriesFailing
         expr: |
@@ -380,6 +386,7 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "More than 5% of webhook deliveries fail after all retries ({{ $labels.job }})"
+          dashboard: "http://localhost:3001/d/ffmate-health"
 
       - alert: FFmateClusterMessagingErrors
         expr: |
@@ -390,6 +397,7 @@ groups:
         annotations:
           summary: "FFmate cluster updates are failing or being dropped ({{ $labels.job }})"
           description: "The Web UI may show outdated task states. Check the database connection and load."
+          dashboard: "http://localhost:3001/d/ffmate-cluster"
 
       - alert: FFmateWatchfolderScanErrors
         expr: sum by (job, instance) (increase(ffmate_watchfolder_scans_total{result="error"}[15m])) > 0
@@ -398,6 +406,7 @@ groups:
         annotations:
           summary: "A watchfolder on {{ $labels.instance }} can't be scanned"
           description: "A watched folder is missing or unreadable. The watchfolder shows the error in the Web UI."
+          dashboard: "http://localhost:3001/d/ffmate-health"
 ```
 
 Then load the file in `prometheus.yml`, below `global`:
