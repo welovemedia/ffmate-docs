@@ -300,6 +300,8 @@ In a [cluster](/docs/clustering.md), every FFmate instance sends the updates of 
 
 FFmate exposes metrics for a **Prometheus server** at **`GET /metrics`**, for example `http://localhost:3000/metrics`. If FFmate runs with [`--basic-auth`](/docs/flags.md#basic-auth), `/metrics` is protected too: Prometheus has to send either the username and password or an [API key](/docs/api-keys.md) in the `X-API-Key` header.
 
+To set up Prometheus and see these metrics on ready-made Grafana dashboards, see [Monitoring with Grafana](/docs/monitoring.md).
+
 Counters end in `_total`. They count only the events of the FFmate instance that answers and start from `0` every time it starts. In a [cluster](/docs/clustering.md), scrape every FFmate instance. The `ffmate_cluster_` metrics are the exception: FFmate reads them from the database, so every FFmate instance that shares a database reports the same values. Combine them with `max`, not `sum`, for example `max without(instance) (ffmate_cluster_tasks)`.
 
 Besides the metrics below, `/metrics` also has the standard `go_` and `process_` metrics of the Go runtime.
