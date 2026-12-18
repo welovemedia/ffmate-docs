@@ -18,9 +18,9 @@ Three dashboards are available on grafana.com. Each one works for one FFmate ins
 
 | Dashboard | What it answers | grafana.com ID |
 | --- | --- | --- |
-| **FFmate · Overview** | What did FFmate get done, how fast, and is anything waiting or failing? | `<ID>` |
-| **FFmate · Cluster** | How busy is each FFmate instance, how are the tasks spread, and is the shared queue moving? | `<ID>` |
-| **FFmate · Integrations & Health** | Are webhooks, watchfolders, pre- and post-processing scripts and the API working? | `<ID>` |
+| **FFmate · Overview** | What did FFmate get done, how fast, and is anything waiting or failing? | [`26266`](https://grafana.com/grafana/dashboards/26266-ffmate-overview/) |
+| **FFmate · Cluster** | How busy is each FFmate instance, how are the tasks spread, and is the shared queue moving? | [`26267`](https://grafana.com/grafana/dashboards/26267-ffmate-cluster/) |
+| **FFmate · Integrations & Health** | Are webhooks, watchfolders, pre- and post-processing scripts and the API working? | [`26268`](https://grafana.com/grafana/dashboards/26268-ffmate-integrations-health/) |
 
 ### FFmate · Overview
 
