@@ -108,7 +108,7 @@ When you create a preset, you define parameters that are automatically applied t
 - **`preProcessing`** *[optional, object]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. For example, to prepare files, validate input or set up the environment. If the task includes its own `preProcessing` config, FFmate will use that instead of the preset’s.
     *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
     *   **`sidecarPath`** *[string]* – The full path to the JSON file that contains all task data.
-    *   **`importSidecar`** *[boolean]* – Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
+    *   **`importSidecar`** *[boolean]* – Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script completes successfully.
      
 - **`postProcessing`** *[optional, object]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. For example, to clean up, move output files or start follow-up actions.  If the task includes its own `postProcessing` config, FFmate will use that instead of the preset’s.
     *   **`scriptPath`** *[string]* – The full path to the script or executable to run.

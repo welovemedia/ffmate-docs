@@ -7,6 +7,42 @@ description: "Changes in every FFmate release: breaking changes, new features, c
 
 An overview of new features, enhancements, and bug fixes for each version.
 
+## Version 2.4.0
+
+### New Features
+
+- **Docker Image on Docker Hub**
+  The Docker image is now also on Docker Hub as `welovemedia/ffmate`, with the same tags as `ghcr.io/welovemedia/ffmate`. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
+  <!-- commits: d5ce5b9a6 -->
+
+- **Linux Packages**
+  FFmate is now also available as a `.deb` package for Debian and Ubuntu and as an `.rpm` package for Fedora, RHEL and Rocky Linux. For details, see [Linux via .deb or .rpm Package](/docs/getting-started.md#linux-packages).
+  <!-- commits: 45bfb9e7f -->
+
+### Changes
+
+- **Update Command**
+  `ffmate update` no longer replaces FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package, or any `ffmate` in `/usr/bin`. It prints the newer version and asks to update with the package manager instead. For details, see [Update Command](/docs/flags.md#update-command).
+  <!-- commits: 45bfb9e7f -->
+
+### Bug Fixes
+
+- **Output Paths Based on the Input File**
+  When `inputFile` contains a wildcard, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder. For example, `/media/${DATE_YEAR}` becomes `/media/2026`. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file).
+  <!-- commits: be73a1b01 -->
+
+- **Watchfolder Filters**
+  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
+  <!-- commits: bbca27df9 -->
+
+- **Watchfolder and Webhook Events**
+  When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events).
+  <!-- commits: d98acc629, dd904aab3 -->
+
+- **Failed Pre-Processing Scripts**
+  When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
+  <!-- commits: d26bc7a92 -->
+
 ## Version 2.3.0 (2026-12-09)
 
 ### Breaking Changes
@@ -34,6 +70,10 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **Task Progress**
   A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`.
   <!-- commits: 60fb62c0d -->
+
+- **Update Check**
+  `ffmate update` now reports `no newer version found` when the newest version is already installed, instead of installing it again.
+  <!-- commits: a4577f9ae -->
 
 ## Version 2.2.0 (2026-12-04)
 

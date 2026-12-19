@@ -164,7 +164,7 @@ These are the properties that can be set when creating a task in FFmate:
 - **`preProcessing`** *[optional, object]* – Defines a [Pre-Processing Script](/docs/pre-post-processing.md) to run before the task starts. For example, to prepare files, validate input or set up the environment.
     *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
     *   **`sidecarPath`** *[string]* – The full path to the JSON file that contains all task data.
-    *   **`importSidecar`** *[boolean]* – Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script finishes.
+    *   **`importSidecar`** *[boolean]* – Defines if the task will [re-import the sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar) JSON after the pre-processing script completes successfully.
 
 - **`postProcessing`** *[optional, object]* – Defines a [Post-Processing Script](/docs/pre-post-processing.md) to run after the task completes. For example, to clean up, move output files or start follow-up actions.
     *   **`scriptPath`** *[string]* – The full path to the script or executable to run.
