@@ -27,6 +27,10 @@ An overview of new features, enhancements, and bug fixes for each version.
 
 ### Bug Fixes
 
+- **Presets in a Batch**
+  When the tasks in a batch use different presets, FFmate now runs each task with its own preset instead of using the first preset for all of them. For details, see [Submitting Multiple Tasks as a Batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch).
+  <!-- commits: 5255ba28b -->
+
 - **Output Paths Based on the Input File**
   When `inputFile` contains a wildcard, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder. For example, `/media/${DATE_YEAR}` becomes `/media/2026`. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file).
   <!-- commits: be73a1b01 -->
@@ -42,6 +46,10 @@ An overview of new features, enhancements, and bug fixes for each version.
 - **Failed Pre-Processing Scripts**
   When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
   <!-- commits: d26bc7a92 -->
+
+- **Empty Values in Commands on Windows**
+  On Windows, a task no longer fails because its command contains an empty value in quotes, e.g. `-x264-params ""`.
+  <!-- commits: 4ab483bb0 -->
 
 ## Version 2.3.0 (2026-12-09)
 
