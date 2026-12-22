@@ -320,11 +320,9 @@ FFmate responds with a `204` No Content status. The task is removed from FFmate.
 
 A task with the status `PRE_PROCESSING`, `RUNNING` or `POST_PROCESSING` can't be deleted. FFmate responds with `412` and the message `task is currently being processed, cancel it before deleting`, and the task keeps running. [Cancel the task](#canceling-a-task) first, then delete it.
 
-::: warning Files stay on disk
-Deleting a task removes it from FFmate but **does not** delete the input or output files.
-:::
-
 ::: info
+Deleting a task **does not** delete its input or output files.
+
 By default, tasks deleted in the Web UI or through the API remain in the FFmate database. To permanently delete them from the database, run [`ffmate prune tasks`](/docs/flags.md#prune-command).
 :::
 
