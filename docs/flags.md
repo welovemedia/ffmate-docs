@@ -315,7 +315,13 @@ To remove specific entities, use `tasks`, `presets`, `watchfolders` or `webhooks
 ffmate prune tasks presets
 ```
 
-To also remove finished tasks and [webhook logs](/docs/webhooks.md#webhook-logs), use `tasks` and `webhook-logs` with the `--all` flag. For example, this command removes the ones that finished or were sent more than 30 days ago:
+To also remove finished tasks and [webhook logs](/docs/webhooks.md#webhook-logs), add the `--all` flag:
+
+```bash
+ffmate prune tasks webhook-logs --all
+```
+
+To keep recent records, use the `--older-than` flag. For example, this command keeps everything from the last 30 days:
 
 ```bash
 ffmate prune tasks webhook-logs --all --older-than 30d
