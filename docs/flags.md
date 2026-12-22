@@ -361,7 +361,7 @@ sudo ffmate service install --start -- --port 8080 --database "/srv/ffmate/db.sq
 
 Everything after `--` is a flag of the [`server` command](#server-command-flags). After the command, `ffmate service status` prints `running`, and the Web UI is at `http://localhost:8080/ui`.
 
-On Windows, leave out `sudo` and run the command in a terminal opened as administrator.
+On Windows, run `ffmate service install --start -- --port 8080` in a terminal opened as administrator.
 
 The `service` command has six subcommands:
 
