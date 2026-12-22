@@ -146,7 +146,11 @@ This section outlines how FFmate runs a task, showing where pre- and post-proces
 6. **Task Completion**
    - If post-processing was successful (or not defined), the task status is set to `DONE_SUCCESSFUL`.
 
-If a task is canceled while a pre- or post-processing script is running, the script runs to the end. The task status changes to `DONE_CANCELED` right away and stays that way. When a task is canceled during pre-processing, FFmpeg doesn't run.
+If a task is canceled while a pre- or post-processing script is running, FFmate stops the script, and on macOS and Linux also the programs it started. The task status changes to `DONE_CANCELED` right away. When a task is canceled during pre-processing, FFmpeg doesn't run.
+
+::: info Canceling a script in a cluster
+In a [cluster](/docs/clustering.md), send the cancel request to the FFmate instance that runs the task. With any other FFmate instance, the script runs to the end.
+:::
 
 ```mermaid
 flowchart TD
