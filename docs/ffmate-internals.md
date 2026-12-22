@@ -303,7 +303,7 @@ In a [cluster](/docs/clustering.md), every FFmate instance sends the updates of 
 
 FFmate exposes metrics for a **Prometheus server** at **`GET /metrics`**, for example `http://localhost:3000/metrics`. If FFmate runs with [`--basic-auth`](/docs/flags.md#basic-auth), `/metrics` is protected too: Prometheus has to send either the username and password or an [API key](/docs/api-keys.md) in the `X-API-Key` header.
 
-Counters end in `_total`. They count only the events of the FFmate instance that answers and start from `0` every time it starts. In a [cluster](/docs/clustering.md), scrape every FFmate instance. The `ffmate_cluster_` metrics are the exception: FFmate reads them from the database, so every FFmate instance that shares a database reports the same values. Combine them with `max`, not `sum`, for example `max without(instance) (ffmate_cluster_tasks)`.
+Counters end in `_total`. They count only the events of the FFmate instance that answers and start from `0` every time it starts. In a [cluster](/docs/clustering.md), scrape every FFmate instance. The `ffmate_cluster_` metrics that don't end in `_total` are the exception: FFmate reads them from the database, so every FFmate instance that shares a database reports the same values. Combine them with `max`, not `sum`, for example `max without(instance) (ffmate_cluster_tasks)`.
 
 Besides the metrics below, `/metrics` also has the standard `go_` and `process_` metrics of the Go runtime.
 
@@ -360,6 +360,9 @@ Besides the metrics below, `/metrics` also has the standard `go_` and `process_`
     *   `ffmate_websocket_connects_total` and `ffmate_websocket_disconnects_total` – WebSocket connections opened and closed.
     *   `ffmate_websocket_messages_sent_total` – Messages sent to WebSocket connections.
     *   `ffmate_websocket_broadcasts_dropped_total{queue}` – Updates dropped because a queue was full, by `queue`: `local` or `cluster`.
+
+*   **Database**
+    *   `ffmate_db_query_duration_seconds{query}` – Histogram of how long three database queries took, by `query`. `queue_poll` looks for the next queued tasks, `cluster_state` reads the values of the `ffmate_cluster_` metrics, and `cleanup` finds tasks whose FFmate instance stopped unexpectedly and sets them to `DONE_ERROR`.
 
 *   **Cluster**
     *   `ffmate_cluster_tasks{status}` – Tasks in the database, by `status`, for example `ffmate_cluster_tasks{status="QUEUED"}`.
