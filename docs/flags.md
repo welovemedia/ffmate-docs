@@ -309,9 +309,13 @@ ffmate prune all
 
 FFmate shows how many records it removed, for example `tasks: 12 removed`.
 
-`all` covers every kind of record. To clean up only some of them, name one or more of `tasks`, `webhook-logs`, `presets`, `watchfolders` and `webhooks` instead, for example `ffmate prune tasks presets`.
+To remove only some of them, replace `all` with `tasks`, `presets`, `watchfolders` or `webhooks`, or combine them. For example, this command only removes deleted tasks and presets:
 
-Tasks that finished but were never deleted stay in the database, and so do [webhook logs](/docs/webhooks.md#webhook-logs). To remove them too, add the `--all` flag. For example, this command removes finished tasks and webhook logs that are older than 30 days:
+```bash
+ffmate prune tasks presets
+```
+
+By default, finished tasks that nobody deleted and [webhook logs](/docs/webhooks.md#webhook-logs) stay in the database. To remove them too, add the `--all` flag. For example, this command removes finished tasks and webhook logs that are older than 30 days:
 
 ```bash
 ffmate prune tasks webhook-logs --all --older-than 30d
