@@ -394,7 +394,7 @@ A service on macOS doesn't find FFmpeg installed with Homebrew by itself. Add it
 
 ### Reading the Log of the Service {#service-log}
 
-The log messages of FFmate, for example why it didn't start, are in a different place on each system:
+The log messages of FFmate, for example why it didn't start, are in a different place on each OS:
 
 | Service | Linux | macOS |
 | --- | --- | --- |
