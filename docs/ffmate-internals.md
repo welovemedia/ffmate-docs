@@ -77,6 +77,48 @@ The [REST API](/docs/swagger.md), is the primary way external clients (including
     *   Clients – Monitor the FFmate instances in your cluster (e.g., list all connected FFmate instances and their status).
     *   System & Status – Manage and monitor the FFmate (e.g., check instance health, get the application version, and adjust log verbosity at runtime).
 
+### Error Responses
+
+When the REST API can't process a request, it responds with a `4xx` or `5xx` status code and a JSON object that describes the error. For example, a request for a task that doesn't exist gets `400`:
+
+```json
+{
+  "code": "001.000.0003",
+  "err": "bad.request",
+  "message": "task for given uuid not found",
+  "docs": "https://docs.ffmate.io/docs/tasks#monitoring-a-task"
+}
+```
+
+*   **`message`** – What went wrong.
+*   **`docs`** – A link to the docs section about the request.
+*   **`code`** and **`err`** – The type of error, as a number and as a name:
+
+| `code` | `err` | Status code | When |
+| --- | --- | --- | --- |
+| `001.000.0003` | `bad.request` | `400` | FFmate can't carry out the request, for example because no task has this `uuid`. |
+| `001.000.0009` | `precondition.failed` | `412` | The current state doesn't allow the request, for example deleting a task that is still running. |
+
+If a field or query parameter is missing or has an invalid value, FFmate responds with `422` and lists what is wrong with each one. This is the response to a new task without a `name`:
+
+```json
+{
+  "error": {
+    "body": {
+      "fields": {
+        "name": {
+          "errors": ["The name must be a string.", "The name is required."]
+        }
+      }
+    }
+  }
+}
+```
+
+For an invalid query parameter, `error` contains `query` instead of `body`.
+
+Other errors only have an `error` text, for example `{"error":"Not Found"}` with `404` for a path that doesn't exist.
+
 ## Database
 
 FFmate supports **SQLite** for standalone instances (default out of the box) and **PostgreSQL** for clustered setups
