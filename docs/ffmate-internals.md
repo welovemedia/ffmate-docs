@@ -229,6 +229,7 @@ This endpoint lists all FFmate instances that are connected to the database and 
         "ffmpeg": "/usr/bin/ffmpeg",
         "maxConcurrentTasks": 3,
         "lastSeen": 1678886400000,
+        "stoppedAt": 0,
         "self": true
       },
       {
@@ -240,7 +241,8 @@ This endpoint lists all FFmate instances that are connected to the database and 
         "version": "2.1.0",
         "ffmpeg": "/usr/bin/ffmpeg",
         "maxConcurrentTasks": 3,
-        "lastSeen": 1678886395000
+        "lastSeen": 1678886395000,
+        "stoppedAt": 1678886395000
       }
     ]
     ```
@@ -253,6 +255,7 @@ This endpoint lists all FFmate instances that are connected to the database and 
     *   **`ffmpeg`**: The path of the `ffmpeg` binary the FFmate instance uses.
     *   **`maxConcurrentTasks`**: How many tasks the FFmate instance runs at the same time (from the [--max-concurrent-tasks](/docs/flags.md#max-concurrent-tasks) flag).
     *   **`lastSeen`**: The "heartbeat" timestamp (in Unix milliseconds) when the FFmate instance last checked in.
+    *   **`stoppedAt`**: When the FFmate instance was shut down, in Unix milliseconds. `0` while it is running, and also when it stopped without being shut down.
     *   **`self`**: `true` for the FFmate instance that answered the request. Left out for all others.
 
 #### When to Check It
@@ -309,21 +312,28 @@ Besides the metrics below, `/metrics` also has the standard `go_` and `process_`
     *   `ffmate_tasks_running` – Tasks this FFmate instance is processing right now.
     *   `ffmate_tasks_max_concurrent` – The value of [`--max-concurrent-tasks`](/docs/flags.md#max-concurrent-tasks).
     *   `ffmate_ffmpeg_available` – `1` if FFmate found FFmpeg, otherwise `0`.
+    *   `ffmate_instance_labels{label}` – Always `1`, once for each label set with [`--labels`](/docs/flags.md#labels).
 
 *   **Tasks and Batches**
-    *   `ffmate_tasks_created_total`, `ffmate_tasks_deleted_total`, `ffmate_tasks_canceled_total` and `ffmate_tasks_restarted_total` – Tasks created, deleted, canceled and restarted.
-    *   `ffmate_tasks_finished_total{result}` – Tasks that ended, by `result`: `success`, `error` or `canceled`.
+    *   `ffmate_tasks_created_total{source}` – Tasks created, by `source`: `api` or `watchfolder`. Tasks from the [MCP server](/docs/mcp.md) count as `api`.
+    *   `ffmate_tasks_deleted_total`, `ffmate_tasks_canceled_total` and `ffmate_tasks_restarted_total` – Tasks deleted, canceled and restarted.
+    *   `ffmate_tasks_finished_total{result, source}` – Tasks that ended, by `result` and `source`. `result` is `success`, `error` or `canceled`. A task with `retries` counts once, after its last try.
     *   `ffmate_tasks_failed_total{stage}` – Failed tasks, by the `stage` they failed in: `pre_processing`, `setup`, `ffmpeg`, `post_processing` or `interrupted`. `interrupted` counts tasks set to `DONE_ERROR` because their FFmate instance stopped unexpectedly.
     *   `ffmate_tasks_retried_total` – Automatic retries of failed tasks.
     *   `ffmate_tasks_updated_total` – Tasks set to `DONE_ERROR` after their FFmate instance stopped unexpectedly, plus every retry of a failed task. Other status changes and progress updates aren't counted.
     *   `ffmate_task_duration_seconds{result}` – Histogram of how long tasks took from start to end, by `result`.
     *   `ffmate_task_queue_wait_seconds` – Histogram of how long tasks waited in the queue before this FFmate instance started them.
     *   `ffmate_batches_created_total` and `ffmate_batches_finished_total` – Batches created, and batches whose tasks have all ended.
+    *   `ffmate_batch_duration_seconds` – Histogram of how long [batches](/docs/tasks.md#submitting-multiple-tasks-as-a-batch) took, from creating the batch to the end of its last task.
+    *   `ffmate_input_bytes_total` and `ffmate_output_bytes_total` – Size of the input and output files of successful tasks, in bytes. URLs and image sequences aren't counted.
 
 *   **FFmpeg**
     *   `ffmate_ffmpeg_speed_ratio` – Histogram of the encoding speed of finished FFmpeg commands. `1` is realtime, `2` is twice as fast.
     *   `ffmate_ffmpeg_media_seconds_total` – Seconds of media FFmpeg processed.
     *   `ffmate_ffmpeg_wall_seconds_total` – Seconds FFmpeg ran.
+    *   `ffmate_ffmpeg_cpu_seconds_total` – Seconds of CPU time FFmpeg used. Divided by the seconds FFmpeg ran, it shows how many CPU cores FFmpeg keeps busy.
+    *   `ffmate_ffmpeg_max_rss_bytes` – Histogram of the most memory each FFmpeg command used, in bytes. Not available on Windows.
+    *   `ffmate_ffmpeg_exit_codes_total{code}` – Exit codes of FFmpeg. `0` means success, `canceled` a canceled task, and `-1` that FFmpeg couldn't start or was stopped from outside FFmate.
 
 *   **Pre- and Post-Processing**
     *   `ffmate_processing_runs_total{stage, result}` – Script runs, by `stage` and `result`. `stage` is `pre` or `post`, `result` is `success` or `error`.
@@ -332,17 +342,17 @@ Besides the metrics below, `/metrics` also has the standard `go_` and `process_`
 
 *   **Presets, Watchfolders and Webhooks**
     *   `ffmate_presets_created_total`, `ffmate_presets_updated_total` and `ffmate_presets_deleted_total`, and the same three for `watchfolders` and `webhooks`, for example `ffmate_webhooks_created_total`.
-    *   `ffmate_presets_global_total{name}` – Presets created or updated from the built-in preset library, by the library preset's `name`.
-    *   `ffmate_watchfolder_scans_total{result}` – Watchfolder scans, by `result`: `success` or `error`.
-    *   `ffmate_watchfolder_scan_duration_seconds` – Histogram of how long a scan took.
-    *   `ffmate_watchfolder_files_queued_total` – Files watchfolders picked up, one task each.
+    *   `ffmate_watchfolder_scans_total{watchfolder, result}` – Watchfolder scans, by the `name` of the watchfolder and `result`: `success` or `error`.
+    *   `ffmate_watchfolder_scan_duration_seconds{watchfolder}` – Histogram of how long a scan took, by watchfolder.
+    *   `ffmate_watchfolder_files_queued_total{watchfolder}` – Files picked up, one task each, by watchfolder.
+    *   `ffmate_watchfolder_files_pending{watchfolder}` – Files that wait for their [`growthChecks`](/docs/watchfolder.md#watchfolder-properties) to finish, by watchfolder.
     *   `ffmate_webhooks_fired_total{kind}` – Webhooks fired, by `kind`: `global` or `direct`.
     *   `ffmate_webhook_delivery_attempts_total{status}` – Delivery tries, by the receiver's status class: `2xx`, `3xx`, `4xx`, `5xx`, or `error` when no response came back.
     *   `ffmate_webhook_deliveries_total{event, result}` – Deliveries that ended, by `event` and `result`: `success`, or `failed` after all retries.
     *   `ffmate_webhook_delivery_attempt_duration_seconds` – Histogram of how long one delivery try took.
 
 *   **REST API**
-    *   `ffmate_http_request_duration_seconds{method, route, code}` – Histogram of request durations, by HTTP method, endpoint and status code. Endpoints with a `uuid` share one series, for example `/api/v1/tasks/{uuid}`. Requests rejected with `401` are counted too.
+    *   `ffmate_http_request_duration_seconds{method, route, code}` – Histogram of request durations, by HTTP method, endpoint and status code. All requests to an endpoint with a `uuid` are counted together, for example as `/api/v1/tasks/{uuid}`. Requests to a path that doesn't exist count as `unmatched`. Requests rejected with `401` are counted too.
     *   `ffmate_http_requests_in_flight` – Requests FFmate is answering right now.
 
 *   **WebSocket**
@@ -353,7 +363,11 @@ Besides the metrics below, `/metrics` also has the standard `go_` and `process_`
 
 *   **Cluster**
     *   `ffmate_cluster_tasks{status}` – Tasks in the database, by `status`, for example `ffmate_cluster_tasks{status="QUEUED"}`.
-    *   `ffmate_cluster_clients{state}` – FFmate instances in the database, by `state`: `online`, or `offline` when not seen for 60 seconds.
+    *   `ffmate_cluster_clients{state}` – FFmate instances in the database, by `state`: `online`, `offline` or `stopped`. An FFmate instance that was shut down is `stopped`. One that disappears without being shut down is `offline` after 60 seconds and `stopped` after 7 days. An alert on `offline` therefore stays quiet when an FFmate instance is shut down for maintenance.
+    *   `ffmate_cluster_client_last_seen_timestamp_seconds{identifier}` – When each FFmate instance last sent its heartbeat, as a Unix timestamp. Only FFmate instances seen in the last 7 days.
+    *   `ffmate_cluster_client_max_concurrent_tasks{identifier}` – The value of `--max-concurrent-tasks` of each online FFmate instance. The sum is the number of tasks the cluster can run at the same time.
+    *   `ffmate_cluster_tasks_queued_by_priority{priority}` – `QUEUED` tasks, by `priority`: `low` is below 50, `normal` is 50 to 89, `high` is 90 and above.
+    *   `ffmate_cluster_tasks_queued_by_label{label}` – `QUEUED` tasks, by label. A task with several labels counts once for each. `none` counts tasks without labels.
     *   `ffmate_cluster_oldest_queued_task_age_seconds` – How long the task that has waited longest has been `QUEUED`. `0` if no task is queued.
     *   `ffmate_cluster_state_errors_total` – Failed database queries for the `ffmate_cluster_` metrics.
     *   `ffmate_cluster_notifications_sent_total`, `ffmate_cluster_notifications_received_total`, `ffmate_cluster_notification_errors_total{step}`, `ffmate_cluster_notification_bytes_total{direction}` and `ffmate_cluster_listener_events_total{event}` – Updates the FFmate instances of a cluster send each other through PostgreSQL. With SQLite, they stay at `0`.
@@ -362,8 +376,8 @@ Besides the metrics below, `/metrics` also has the standard `go_` and `process_`
 ```plain
 # HELP ffmate_tasks_finished_total Number of tasks that reached a final state, counted by the instance that set it
 # TYPE ffmate_tasks_finished_total counter
-ffmate_tasks_finished_total{result="success"} 18
-ffmate_tasks_finished_total{result="error"} 2
+ffmate_tasks_finished_total{result="success",source="api"} 18
+ffmate_tasks_finished_total{result="error",source="api"} 2
 # HELP ffmate_cluster_tasks Number of tasks in the database by status (same value on every instance sharing the database)
 # TYPE ffmate_cluster_tasks gauge
 ffmate_cluster_tasks{status="QUEUED"} 4
