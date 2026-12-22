@@ -113,8 +113,8 @@ The MCP server returns the result of the tool as JSON:
   "jsonrpc": "2.0",
   "id": 1,
   "result": {
-    "content": [{ "type": "text", "text": "{\"version\":\"2.3.0\"}" }],
-    "structuredContent": { "version": "2.3.0" }
+    "content": [{ "type": "text", "text": "{\"version\":\"2.4.0\"}" }],
+    "structuredContent": { "version": "2.4.0" }
   }
 }
 ```
