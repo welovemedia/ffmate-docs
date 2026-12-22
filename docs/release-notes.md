@@ -102,7 +102,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   <!-- commits: efa0635c3 -->
 
 - **Web UI**
-  The Web UI no longer stops updating when another browser connected to the same FFmate instance stops responding.
+  When several users have the Web UI open and one of them goes offline, the Web UI no longer stops updating for the others.
   <!-- commits: 040600d49 -->
 
 - **Interrupted Tasks**
