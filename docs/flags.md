@@ -309,13 +309,13 @@ ffmate prune all
 
 FFmate shows how many records it removed, for example `tasks: 12 removed`.
 
-To remove only some of them, replace `all` with `tasks`, `presets`, `watchfolders` or `webhooks`, or combine them. For example, this command only removes deleted tasks and presets:
+To remove specific entities, use `tasks`, `presets`, `watchfolders` or `webhooks`, or combine them, for example:
 
 ```bash
 ffmate prune tasks presets
 ```
 
-To also remove finished tasks and [webhook logs](/docs/webhooks.md#webhook-logs), add the `--all` flag. For example, this command removes only what is older than 30 days:
+To also remove finished tasks and [webhook logs](/docs/webhooks.md#webhook-logs), use `tasks` and `webhook-logs` with the `--all` flag. For example, this command removes the ones that finished or were sent more than 30 days ago:
 
 ```bash
 ffmate prune tasks webhook-logs --all --older-than 30d
