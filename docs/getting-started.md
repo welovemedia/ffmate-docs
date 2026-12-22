@@ -160,7 +160,7 @@ On ARM64, the files are `ffmate_<version>_arm64.deb` and `ffmate-<version>-1.aar
 
 The package installs `ffmate` to `/usr/bin`, so `ffmate server` starts from any folder. On Debian and Ubuntu, `apt` also installs FFmpeg. Fedora, RHEL and Rocky Linux get FFmpeg from [RPM Fusion](https://rpmfusion.org/): with RPM Fusion enabled, `dnf` installs FFmpeg too. Without it, install FFmpeg yourself.
 
-To update FFmate, download the newer package and install it with the same `apt install` or `dnf install` command.
+To update FFmate, download the newer package and install it with the `apt install` or `dnf install` command above.
 
 ### 🐳 Docker
 - [Run FFmate via Docker](https://github.com/welovemedia/ffmate/pkgs/container/ffmate)
@@ -198,6 +198,8 @@ info server started on port '3000' using driver 'sqlite3'
 ```
 
 If port `3000` is already in use, FFmate stops with `failed to start ffmate server: … address already in use`. Start it on a different port with [`--port`](/docs/flags.md#port), for example `ffmate server --port 8080`.
+
+To keep FFmate running in the background and start it with the computer, install it as a service with [`ffmate service install`](/docs/flags.md#service-command).
 
 ::: danger FFmate is reachable from your network by default
 FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, and does **not** require a password. Anyone who can reach port `3000` on your machine can run commands on it through [pre/post-processing scripts](/docs/pre-post-processing.md).
