@@ -359,7 +359,7 @@ The `service` command runs FFmate in the background and starts it again whenever
 sudo ffmate service install --start -- --port 8080 --database "/srv/ffmate/db.sqlite"
 ```
 
-Everything after `--` is a flag of the [`server` command](#server-command-flags). After the command, `ffmate service status` prints `running`, and the Web UI is at `http://localhost:8080/ui`.
+Everything after `--` is a flag of the [`server` command](#server-command-flags). After the command, `ffmate service status` shows `running`, and the Web UI is at `http://localhost:8080/ui`.
 
 On Windows, run `ffmate service install --start -- --port 8080` in a terminal opened as administrator.
 
@@ -367,7 +367,7 @@ The `service` command has six subcommands:
 
 - **`ffmate service install`** – Installs the service.
 - **`ffmate service start`**, **`stop`** and **`restart`** – Start, stop and restart the service.
-- **`ffmate service status`** – Prints `running`, `stopped` or `not installed`.
+- **`ffmate service status`** – Shows whether the service is `running`, `stopped` or `not installed`.
 - **`ffmate service uninstall`** – Stops and removes the service. The database stays.
 
 To change the flags of the server, uninstall the service and install it again with the new ones.
