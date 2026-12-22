@@ -22,11 +22,13 @@ The watchfolder feature is useful for **automatically transcoding** footage from
 
 3. **Create Tasks** – Each finished file results in a **new [task](/docs/tasks.md)** that FFmate processes automatically.
 
-    For each processed file, FFmate creates an empty `.lock` file next to it (e.g., `movie.mp4` → `movie.mp4.lock`).
+    Before FFmate creates the task, it writes an empty `.lock` file next to the file (e.g., `movie.mp4` → `movie.mp4.lock`).
     
     This special file ensures the file isn’t picked up again, even after a restart. If the `.lock` file is removed while the original is still in the folder, the watchfolder will see it as new and process it again.
 
-    If FFmate can't create the task, for example because the preset no longer exists, it writes no `.lock` file and tries again at a later scan.
+    FFmate therefore needs write access to the folder. Without it, FFmate creates no tasks, and the watchfolder's `error` says `the watchfolder must be writable`.
+
+    If FFmate can't create the task, for example because the preset no longer exists, it removes the `.lock` file and tries again at a later scan.
 
 ### Watchfolder metadata
 
@@ -68,8 +70,8 @@ flowchart LR
     %% Nodes
 A["Monitor Folder<br>Scan directory at set interval<br>&nbsp;"]:::monitor
 B["Detect New Files<br>Wait until file copy completes<br>&nbsp;"]:::detect
-C["Create Tasks<br>Create FFmate task for each file<br>&nbsp;"]:::create
-D["Write .lock File<br>Prevents file from being processed again<br>&nbsp;"]:::lock
+C["Mark File as Picked Up<br>FFmate processes each file only once<br>&nbsp;"]:::lock
+D["Create Tasks<br>Create FFmate task for each file<br>&nbsp;"]:::create
 
     %% Flow
     A --> B --> C --> D
@@ -150,7 +152,7 @@ FFmate adds these properties to every watchfolder it returns:
 - **`uuid`** – The unique ID of the watchfolder.
 - **`createdAt`** / **`updatedAt`** – When the watchfolder was created and last changed, in milliseconds since the Unix epoch.
 - **`lastCheck`** – When FFmate last scanned the folder, in milliseconds since the Unix epoch.
-- **`error`** – Why the last scan failed, for example because the folder doesn't exist. The next successful scan clears it.
+- **`error`** – Why the last scan failed, for example because the folder doesn't exist or FFmate can't write to it. The next successful scan clears it.
 
 ## Listing Watchfolders  
 
