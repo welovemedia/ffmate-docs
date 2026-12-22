@@ -137,7 +137,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events).
   <!-- commits: d98acc629, dd904aab3 -->
 
-- **Failed Pre-Processing Scripts**
+- **Pre-Processing Scripts**
   When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
   <!-- commits: d26bc7a92 -->
 
