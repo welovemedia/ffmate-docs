@@ -622,8 +622,6 @@ Learn more → [`ffmate backup restore`](/docs/flags#backup-restore)
 
 Tasks, presets, watchfolders and webhooks that were deleted in the Web UI or through the API still take up space in the database. `ffmate prune all` removes them.
 
-To also remove finished tasks and webhook logs that are older than 30 days, run `ffmate prune tasks webhook-logs --all --older-than 30d`.
-
 Learn more → [Prune Command](/docs/flags#prune-command)
 </details>
 
