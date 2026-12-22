@@ -12,7 +12,7 @@ The **command-line interface** in FFmate lets you start and update FFmate, back 
 * `mcp:` Starts the [Model Context Protocol (MCP) server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
 * `backup:` `ffmate backup export` saves tasks, presets, watchfolders, webhooks and API keys to a JSON file and `ffmate backup restore` restores them, either to the same system or to another FFmate instance.
 * `prune:` Removes old tasks and other data from the database, so it doesn't keep growing.
-* `service:` Runs FFmate in the background as a service that starts with the computer.
+* `service:` Installs FFmate as a service that runs in the background and starts with the computer.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
 
@@ -353,7 +353,7 @@ Run the command with `--dry-run` first to see how many records it would remove, 
 
 ## Service Command
 
-The `service` command runs FFmate in the background and starts it again whenever the computer starts, so no terminal has to stay open. It uses systemd on Linux, launchd on macOS and the service manager on Windows. For example, to install FFmate as a service on port `8080` and start it right away:
+The `service` command installs FFmate as a service, so it runs in the background and starts with the computer. No terminal has to stay open. It uses systemd on Linux, launchd on macOS and the service manager on Windows. For example, to install the service on port `8080` and start it right away:
 
 ```bash
 sudo ffmate service install --start -- --port 8080 --database "/srv/ffmate/db.sqlite"
