@@ -359,7 +359,7 @@ The `service` command runs FFmate in the background and starts it again whenever
 sudo ffmate service install --start -- --port 8080 --database "/srv/ffmate/db.sqlite"
 ```
 
-Everything after `--` is a flag of the [`server` command](#server-command-flags). The service never opens the Web UI in a browser by itself. After the command, `ffmate service status` prints `running`, and the Web UI is at `http://localhost:8080/ui`.
+Everything after `--` is a flag of the [`server` command](#server-command-flags). After the command, `ffmate service status` prints `running`, and the Web UI is at `http://localhost:8080/ui`.
 
 On Windows, leave out `sudo` and run the command in a terminal opened as administrator.
 
