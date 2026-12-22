@@ -301,13 +301,13 @@ A record with the same `uuid` as one in the database replaces it. Everything els
 
 ## Prune Command
 
-A task, preset, watchfolder or webhook that is deleted through the API or the Web UI no longer shows up in FFmate, but its record stays in the database. The `prune` command removes these records, so the database doesn't keep growing:
+By default, FFmate keeps deleted tasks, presets, watchfolders and webhooks in the database, even though they no longer show up in the API or the Web UI. The `prune` command removes them for good, so the database doesn't keep growing:
 
 ```bash
 ffmate prune all
 ```
 
-FFmate prints how many records it removed, for example `tasks: 12 removed`, and can keep running during the command. Input and output files stay on disk.
+FFmate shows how many records it removed, for example `tasks: 12 removed`, and can keep running during the command. Input and output files stay on disk.
 
 `all` covers every kind of record. To clean up only some of them, name one or more of `tasks`, `webhook-logs`, `presets`, `watchfolders` and `webhooks` instead, for example `ffmate prune tasks presets`.
 
@@ -339,7 +339,7 @@ Run the command with `--dry-run` first to see how many records it would remove, 
 ### `--dry-run` {#prune-dry-run}
 
 *   **Syntax:** `--dry-run`
-*   **Purpose:** Shows how many tasks, presets, watchfolders, webhooks and webhook logs `ffmate prune` would remove from the database, without removing them. For example, FFmate prints `tasks: 12 would be removed`.
+*   **Purpose:** Shows how many tasks, presets, watchfolders, webhooks and webhook logs `ffmate prune` would remove from the database, without removing them. For example, FFmate shows `tasks: 12 would be removed`.
 *   **Default:** Disabled.
 *   **Example:** `ffmate prune tasks --dry-run`
 
