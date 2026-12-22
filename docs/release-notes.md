@@ -97,7 +97,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   FFmate no longer accepts a batch that has no tasks or contains a task without a `name`, and responds with `422` instead. For details, see [How to Submit a Batch of Tasks](/docs/tasks.md#how-to-submit-a-batch-of-tasks).
   <!-- commits: d18a05100 -->
 
-- **`batch.finished` Webhook**
+- **Webhook**
   The `batch.finished` webhook no longer fires while a failed task in the batch still has a retry left. For details, see [Batch Events](/docs/webhooks.md#batch-events).
   <!-- commits: efa0635c3 -->
 
