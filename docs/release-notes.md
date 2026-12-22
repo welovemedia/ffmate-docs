@@ -106,7 +106,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   <!-- commits: 040600d49 -->
 
 - **Interrupted Tasks**
-  When FFmate stops unexpectedly, `finishedAt` of its interrupted tasks now shows when FFmate stopped instead of when it started again.
+  When FFmate crashes while a task is running, the task's end time is now the time of the crash, not the time FFmate was started again.
   <!-- commits: 59eba6a70 -->
 
 - **MCP Tasks**
