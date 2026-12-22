@@ -79,7 +79,7 @@ FFmate supports a range of webhook events, organized into categories based on wh
 | Event | Description |
 | --- | --- |
 | `batch.created` | Triggered when a new batch of tasks is created |
-| `batch.finished` | Triggered when a batch of tasks is completed |
+| `batch.finished` | Triggered when every task in the batch has ended, including the retries of failed tasks |
 
 ---
 

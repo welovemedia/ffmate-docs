@@ -277,7 +277,13 @@ curl -X PATCH 'http://localhost:3000/api/v1/tasks/{uuid}/cancel'
 
 FFmate responds with a JSON object containing the updated details of the task. The task's status will be changed to `DONE_CANCELED`, and the progress will be set to 100. A `task.updated` event is also fired via [Global webhook](/docs/webhooks#task-events-1) and [Direct webhook](/docs/webhooks#task-events), with `status` set to `DONE_CANCELED`. There is no separate cancel event. If this was the last unfinished task of a batch, `batch.finished` is fired too.
 
-If `FFmpeg` is already running, FFmate stops it. A [pre- or post-processing script](/docs/pre-post-processing.md) that is already running isn't stopped. It runs to the end, and the task stays `DONE_CANCELED`.
+If `FFmpeg` or a [pre- or post-processing script](/docs/pre-post-processing.md) is running, FFmate stops it. On macOS and Linux, FFmate also stops the programs the script started. On Windows, it only stops the script itself.
+
+::: info Canceling a script in a cluster
+In a [cluster](/docs/clustering.md), a script is only stopped when the cancel request goes to the FFmate instance that runs the task. The task's `client` field names it. With any other FFmate instance, the script runs to the end, and the task stays `DONE_CANCELED`.
+:::
+
+A failed task that waits for its next retry can be canceled too. FFmate then doesn't run it again.
 
 💡 Tip: You can also cancel a running task directly from the [FFmate Web UI](/docs/web-ui.md#canceling-tasks) with a single click—no API call needed.
 
@@ -295,7 +301,7 @@ FFmate responds with a JSON object containing the updated details of the task. T
 
 > [!Note]
 > - Restarting a task will **re-run the exact same command** using the original input and output paths.  
-> - If the task was previously processing, it will start from the beginning.
+> - A task with the status `PRE_PROCESSING`, `RUNNING` or `POST_PROCESSING` can't be restarted. FFmate responds with `412` and the message `task is currently being processed, cancel it before restarting`, and the task keeps running. [Cancel the task](#canceling-a-task) first, then restart it.
 
 Once restarted, the task will move back into the **queued** state and follow the standard [task lifecycle](#task-flow). A `task.updated` event is also fired via [Global webhook](/docs/webhooks#task-events-1) and [Direct webhook](/docs/webhooks#task-events), with `status` set to `QUEUED`.
 
@@ -303,7 +309,7 @@ Once restarted, the task will move back into the **queued** state and follow the
 
 ## Deleting a Task
 
-Once a task is completed, canceled, or no longer needed, you can **permanently remove** it from FFmate.
+Once a task is completed, canceled, or no longer needed, you can remove it from FFmate.
 
 To delete a task, send a `DELETE` request to the FFmate API by including the task's `uuid` in the path:
 
@@ -315,7 +321,11 @@ FFmate responds with a `204` No Content status. The task is removed from FFmate.
 A task with the status `PRE_PROCESSING`, `RUNNING` or `POST_PROCESSING` can't be deleted. FFmate responds with `412` and the message `task is currently being processed, cancel it before deleting`, and the task keeps running. [Cancel the task](#canceling-a-task) first, then delete it.
 
 ::: warning Files stay on disk
-Deleting a task **removes the database entry** from FFmate but **does not** delete the input or output files.
+Deleting a task removes it from FFmate but **does not** delete the input or output files.
+:::
+
+::: info
+A deleted task no longer shows up in the API or the Web UI, but its record stays in the database. To remove deleted tasks from the database for good, run [`ffmate prune tasks`](/docs/flags.md#prune-command).
 :::
 
 💡 Tip: Tasks can also be deleted from the [FFmate Web UI](/docs/web-ui.md#deleting-tasks)
@@ -373,7 +383,9 @@ curl -X POST http://localhost:3000/api/v1/batches \
      }'
 ```
 
-Replace the value of `preset` with the `uuid` of your preset. The server will respond with a **JSON object** containing the unique `uuid` of the batch and a `tasks` array with the full details of each newly created task.
+Replace the value of `preset` with the `uuid` of your preset.
+
+FFmate responds with a **JSON object** containing the unique `uuid` of the batch and a `tasks` array with the full details of each newly created task.
 
   ```json{2}
 {
@@ -395,7 +407,11 @@ Replace the value of `preset` with the `uuid` of your preset. The server will re
 }
 ```
 
-A `batch.created` event is fired when the batch is submitted, and a `batch.finished` event is fired once the last task in the batch is complete. [See batch webhook events](/docs/webhooks#batch-events)
+::: info Note
+Every task in the batch needs a `name` and either a `command` or a `preset`, like a [single task](#task-properties). If one task is invalid, or `tasks` is empty, FFmate responds with `422` and creates none of the tasks.
+:::
+
+A `batch.created` event is fired when the batch is submitted, and a `batch.finished` event is fired once every task in the batch has ended. If a failed task in the batch has `retries` left, FFmate fires `batch.finished` after its last retry. [See batch webhook events](/docs/webhooks#batch-events)
 
 ### Managing and Monitoring Batches
 
