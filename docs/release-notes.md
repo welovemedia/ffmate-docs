@@ -170,7 +170,7 @@ An overview of new features, enhancements, and bug fixes for each version.
 ### Bug Fixes
 
 - **Task Progress**
-  A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`.
+  A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`. Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: 60fb62c0d -->
 
 - **Update Check**
