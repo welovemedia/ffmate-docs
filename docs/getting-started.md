@@ -158,9 +158,11 @@ sudo dnf install ./ffmate-<version>-1.x86_64.rpm
 
 On ARM64, the files are `ffmate_<version>_arm64.deb` and `ffmate-<version>-1.aarch64.rpm`.
 
-The package installs `ffmate` to `/usr/bin`, so `ffmate server` starts from any folder. On Debian and Ubuntu, `apt` also installs FFmpeg. Fedora, RHEL and Rocky Linux get FFmpeg from [RPM Fusion](https://rpmfusion.org/): with RPM Fusion enabled, `dnf` installs FFmpeg too. Without it, install FFmpeg yourself.
+The package installs `ffmate` to `/usr/bin`, so `ffmate server` starts from any folder.
 
-To update FFmate, download the newer package and install it with the `apt install` or `dnf install` command above.
+On Debian and Ubuntu, `apt install` installs FFmate and FFmpeg together. On Fedora, RHEL and Rocky Linux, `dnf install` installs FFmate and FFmpeg together if [RPM Fusion](https://rpmfusion.org/Configuration) is enabled.
+
+To update FFmate to a newer release, download the new package and run the `apt install` or `dnf install` command above.
 
 ### 🐳 Docker
 - [Run FFmate via Docker](https://github.com/welovemedia/ffmate/pkgs/container/ffmate)
