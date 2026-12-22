@@ -15,7 +15,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   The tools of the MCP server now take `name`, `command` and all other properties of a task, preset, watchfolder or webhook directly as arguments, no longer inside `body`. For details, see [Tools](/docs/mcp.md#tools).
   <!-- commits: 8cbabed5f -->
 
-- **`ffmate_presets_global_total` Metric**
+- **Metrics**
   The Prometheus metric `ffmate_presets_global_total`, which counted presets created from the built-in preset library, is no longer on `/metrics`. For details, see [Metrics](/docs/ffmate-internals.md#metrics).
   <!-- commits: 448fce72e -->
 
@@ -73,19 +73,19 @@ An overview of new features, enhancements, and bug fixes for each version.
 
 ### Bug Fixes
 
-- **Read-Only Watchfolders**
+- **Watchfolders**
   FFmate no longer creates a new task for the same file at every scan when it can't write to the watchfolder. The watchfolder's `error` now says that the folder must be writable. For details, see [How Watchfolders Work](/docs/watchfolder.md#how-watchfolders-work).
   <!-- commits: c4f4d8fc8 -->
 
-- **Speed with Many Tasks**
+- **Task Performance**
   Opening or updating a task no longer takes longer the more tasks FFmate has saved.
   <!-- commits: f23eb4589 -->
 
-- **Long FFmpeg Output**
+- **Task Status**
   A task no longer stays `RUNNING` forever when FFmpeg prints a very long line, e.g. when it writes long metadata to its output.
   <!-- commits: f3b600b46 -->
 
-- **Canceling Retries**
+- **Task Retries**
   Canceling a failed task that waits for its next retry now stops the retry. For details, see [Canceling a Task](/docs/tasks.md#canceling-a-task).
   <!-- commits: 05057f3e7 -->
 
@@ -93,7 +93,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   FFmate no longer restarts a task while it is running and responds with `412` instead. For details, see [Restarting a Task](/docs/tasks.md#restarting-a-task).
   <!-- commits: 9bba1b1c1 -->
 
-- **Invalid Batches**
+- **Batches**
   FFmate no longer accepts a batch that has no tasks or contains a task without a `name`, and responds with `422` instead. For details, see [How to Submit a Batch of Tasks](/docs/tasks.md#how-to-submit-a-batch-of-tasks).
   <!-- commits: d18a05100 -->
 
@@ -101,39 +101,39 @@ An overview of new features, enhancements, and bug fixes for each version.
   The `batch.finished` webhook no longer fires while a failed task in the batch still has a retry left. For details, see [Batch Events](/docs/webhooks.md#batch-events).
   <!-- commits: efa0635c3 -->
 
-- **Live Updates in the Web UI**
+- **Web UI**
   The Web UI no longer stops updating when another browser connected to the same FFmate instance stops responding.
   <!-- commits: 040600d49 -->
 
-- **End Time of Interrupted Tasks**
+- **Interrupted Tasks**
   When FFmate stops unexpectedly, `finishedAt` of its interrupted tasks now shows when FFmate stopped instead of when it started again.
   <!-- commits: 59eba6a70 -->
 
-- **Retries in MCP Tasks**
+- **MCP Tasks**
   AI agents that follow a task with MCP tasks no longer see a failed task as `completed` while it still has a retry left. For details, see [Following Tasks](/docs/mcp.md#following-tasks).
   <!-- commits: 05057f3e7 -->
 
-- **Failed Tasks in Metrics**
+- **Task Metrics**
   A failed task with `retries` is no longer counted again for every retry in `ffmate_tasks_failed_total` and `ffmate_tasks_finished_total`. For details, see [Metrics](/docs/ffmate-internals.md#metrics).
   <!-- commits: 2f473c7ed -->
 
-- **WebSocket Connections**
+- **WebSocket Metrics**
   The `ffmate_websocket_connections` metric no longer counts connections that are already closed.
   <!-- commits: 040600d49 -->
 
-- **Presets in a Batch**
+- **Batch Presets**
   When the tasks in a batch use different presets, FFmate now runs each task with its own preset instead of using the first preset for all of them. For details, see [Submitting Multiple Tasks as a Batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch).
   <!-- commits: 5255ba28b, 434fe082c -->
 
-- **Output Paths**
-  When `inputFile` contains a wildcard, `${INPUT_FILE_DIR}` in `outputFile` now returns the real folder. For example, `/media/${DATE_YEAR}` becomes `/media/2026`. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file).
+- **Wildcards**
+  When `inputFile` contains wildcards, `${INPUT_FILE_DIR}` in `outputFile` is now replaced by the real folder of the input file, not by a path that still contains the wildcards. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file).
   <!-- commits: be73a1b01 -->
 
 - **Watchfolder Filters**
   A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties).
   <!-- commits: bbca27df9 -->
 
-- **Watchfolder and Webhook Events**
+- **Webhook Events**
   When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events).
   <!-- commits: d98acc629, dd904aab3 -->
 
@@ -141,7 +141,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
   <!-- commits: d26bc7a92 -->
 
-- **Empty Command Values**
+- **FFmpeg Commands**
   On Windows, a task no longer fails because its command contains an empty value in quotes, e.g. `-x264-params ""`.
   <!-- commits: 4ab483bb0 -->
 
