@@ -307,7 +307,7 @@ By default, FFmate keeps deleted tasks, presets, watchfolders and webhooks in th
 ffmate prune all
 ```
 
-FFmate shows how many records it removed, for example `tasks: 12 removed`, and can keep running during the command. Input and output files stay on disk.
+FFmate shows how many records it removed, for example `tasks: 12 removed`.
 
 `all` covers every kind of record. To clean up only some of them, name one or more of `tasks`, `webhook-logs`, `presets`, `watchfolders` and `webhooks` instead, for example `ffmate prune tasks presets`.
 
