@@ -325,7 +325,7 @@ Deleting a task removes it from FFmate but **does not** delete the input or outp
 :::
 
 ::: info
-A deleted task no longer shows up in the API or the Web UI, but its record stays in the database. To remove deleted tasks from the database for good, run [`ffmate prune tasks`](/docs/flags.md#prune-command).
+By default, tasks deleted in the Web UI or through the API remain in the FFmate database. To permanently delete them from the database, run [`ffmate prune tasks`](/docs/flags.md#prune-command).
 :::
 
 💡 Tip: Tasks can also be deleted from the [FFmate Web UI](/docs/web-ui.md#deleting-tasks)
