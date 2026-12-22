@@ -45,7 +45,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   Added `stoppedAt` to `GET /api/v1/clients`. It shows when an FFmate instance was shut down, so a planned stop can be told apart from a crash. For details, see [Client Endpoint](/docs/ffmate-internals.md#client-endpoint).
   <!-- commits: a9ef70872 -->
 
-- **Docker Image on Docker Hub**
+- **Docker Image**
   The Docker image is now also on Docker Hub as `welovemedia/ffmate`, with the same tags as `ghcr.io/welovemedia/ffmate`. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
   <!-- commits: d5ce5b9a6 -->
 
