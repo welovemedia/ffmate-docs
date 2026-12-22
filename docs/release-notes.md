@@ -26,7 +26,7 @@ An overview of new features, enhancements, and bug fixes for each version.
   <!-- commits: 7059bfd8d -->
 
 - **Database Cleanup**
-  Added a new `ffmate prune` command. It removes deleted tasks, presets, watchfolders and webhooks from the database, and with the `--all` flag also finished tasks and webhook logs. For details, see [Prune Command](/docs/flags.md#prune-command).
+  Added a new `ffmate prune` command. It removes deleted tasks, presets, watchfolders and webhooks from the database. For details, see [Prune Command](/docs/flags.md#prune-command).
   <!-- commits: a30008a24 -->
 
 - **MCP Resources and Prompts**
