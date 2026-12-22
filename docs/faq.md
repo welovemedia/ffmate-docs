@@ -69,6 +69,14 @@ Learn more → [`--no-ui`](/docs/flags#no-ui)
 </details>
 
 <details>
+<summary>How do I run FFmate in the background and start it with the computer?</summary>
+
+Install it as a service with `sudo ffmate service install --start`. To use another port or database, add `--` and then the flags of `ffmate server`, for example `sudo ffmate service install --start -- --port 8080`.
+
+Learn more → [Service Command](/docs/flags#service-command)
+</details>
+
+<details>
 <summary>Where does FFmate store its data?</summary>
 
 In a SQLite database. By default it's created at:
@@ -229,7 +237,7 @@ Learn more → [Webhooks](/docs/webhooks)
 <details>
 <summary>Can I use FFmate from an AI assistant such as Claude?</summary>
 
-Yes. FFmate has a Model Context Protocol (MCP) server that lets AI agents and assistants create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers 35 tools, for example `createTask` and `listTasks`.
+Yes. FFmate has a Model Context Protocol (MCP) server that lets AI agents and assistants create tasks, follow their progress and manage presets, watchfolders and webhooks. It offers 35 tools, for example `createTask` and `listTasks`, and prompts, for example to find out why a task failed.
 
 Learn more → [MCP Server](/docs/mcp)
 </details>
@@ -245,7 +253,7 @@ Learn more → [Connecting with stdio](/docs/mcp#connecting-with-stdio) and [Con
 <details>
 <summary>Does the MCP server work when FFmate runs with a username and password?</summary>
 
-Yes. The MCP server passes on basic auth credentials or an [API key](/docs/api-keys). With `ffmate mcp stdio`, set them with `--basic-auth`. With `ffmate mcp http`, the AI application sends them with each request. An assistant that should only read gets an API key with `read` access.
+Yes. The MCP server passes on basic auth credentials or an [API key](/docs/api-keys). With `ffmate mcp stdio`, set either of them with [`--basic-auth`](/docs/flags#mcp-basic-auth), for example `--basic-auth=<api-key>`. With `ffmate mcp http`, the AI agent sends them with each request. An AI agent that should only read gets an API key with `read` access.
 
 Learn more → [MCP Server](/docs/mcp)
 </details>
@@ -332,7 +340,7 @@ Learn more → [Task Properties](/docs/tasks#task-properties)
 <details>
 <summary>How do I cancel a running task?</summary>
 
-`PATCH /api/v1/tasks/{uuid}/cancel` marks a queued or running task `DONE_CANCELED` right away. A running FFmpeg command is stopped. A [pre- or post-processing script](/docs/pre-post-processing) that is already running isn't stopped. It runs to the end, and the task stays `DONE_CANCELED`.
+`PATCH /api/v1/tasks/{uuid}/cancel` marks a queued or running task `DONE_CANCELED` right away. FFmate stops a running FFmpeg command or [pre- or post-processing script](/docs/pre-post-processing).
 The Web UI offers a one-click "Cancel" button too.
 
 Learn more → [Canceling a Task](/docs/tasks#canceling-a-task)
@@ -341,7 +349,7 @@ Learn more → [Canceling a Task](/docs/tasks#canceling-a-task)
 <details>
 <summary>How do I restart a failed task?</summary>
 
-`PATCH /api/v1/tasks/{uuid}/restart` resets the task to `QUEUED`, clears its error, progress and retry count, and puts it back in the processing queue.
+`PATCH /api/v1/tasks/{uuid}/restart` resets the task to `QUEUED`, clears its error, progress and retry count, and puts it back in the processing queue. A task that is still being processed has to be canceled first.
 
 Learn more → [Restarting a Task](/docs/tasks#restarting-a-task)
 </details>
@@ -367,7 +375,7 @@ Learn more → [Clustering](/docs/clustering)
 <details>
 <summary>How do I submit a batch of tasks?</summary>
 
-POST to `/api/v1/batches` with the tasks in a `tasks` array: `{"tasks": [ … ]}`. FFmate assigns a shared `batch` ID so you can track them as a group while each task still runs independently. When the last task of the batch finishes or is canceled, FFmate sends a [`batch.finished`](/docs/webhooks#batch-events) webhook.
+POST to `/api/v1/batches` with the tasks in a `tasks` array: `{"tasks": [ … ]}`. FFmate assigns a shared `batch` ID so you can track them as a group while each task still runs independently. When every task of the batch has ended, FFmate sends a [`batch.finished`](/docs/webhooks#batch-events) webhook.
 
 Learn more → [Submitting Multiple Tasks as a Batch](/docs/tasks#submitting-multiple-tasks-as-a-batch)
 </details>
@@ -454,7 +462,7 @@ Learn more → [Pre and Post Processing](/docs/pre-post-processing)
 <details>
 <summary>How do I create a watchfolder that processes only .mov files?</summary>
 
-POST to `/api/v1/watchfolders` with a filter:
+Add this `filter` to the watchfolder:
 
 ```json
 "filter": { "extensions": { "include": ["mov"] } }
@@ -488,7 +496,7 @@ Learn more → [Task Metadata](/docs/wildcards#task-metadata)
 <details>
 <summary>Why does my watchfolder keep processing its own output?</summary>
 
-The output is saved inside the watchfolder. Because FFmate scans every subfolder too, each output file looks like a new file and gets its own task: `clip.mp4`, then `clip_out.mp4`, then `clip_out_out.mp4`, and so on. Save the output to a folder outside the watchfolder, for example `/media/output` for a watchfolder at `/media/incoming`.
+The output is saved inside the watchfolder. Because FFmate scans every subfolder too, it finds each output file as a new file and creates another task for it: `clip.mp4`, then `clip_out.mp4`, then `clip_out_out.mp4`, and so on. Save the output to a folder outside the watchfolder, for example `/media/output` for a watchfolder at `/media/incoming`.
 
 Learn more → [Watchfolders](/docs/watchfolder)
 </details>
@@ -498,11 +506,12 @@ Learn more → [Watchfolders](/docs/watchfolder)
 
 Check these:
 
-* A `.lock` file with the same name exists next to it, so FFmate has already processed it.
+* A `.lock` file for it, e.g. `movie.mp4.lock` for `movie.mp4`, exists next to it, so FFmate has already processed it.
 * The file name starts with `.`. Hidden files are skipped.
 * The file's extension doesn't pass the watchfolder's `filter`.
 * The file is still growing, or the `growthChecks` scans haven't finished yet.
 * The watchfolder is `suspended`.
+* FFmate can't write to the folder. The watchfolder's `error` then says `the watchfolder must be writable`.
 * The watchfolder has `labels`, and no FFmate instance has a matching label.
 
 Learn more → [Watchfolders](/docs/watchfolder)
@@ -511,7 +520,9 @@ Learn more → [Watchfolders](/docs/watchfolder)
 <details>
 <summary>Why are there <code>.lock</code> files in my watchfolder?</summary>
 
-FFmate creates an empty `.lock` file next to every file it has picked up, e.g. `movie.mp4.lock` next to `movie.mp4`. It marks the file as done, so FFmate doesn't process it again. FFmate therefore needs write access to the watchfolder. Without it, FFmate creates a new task for the same file at every scan.
+FFmate creates an empty `.lock` file next to every file it has picked up, e.g. `movie.mp4.lock` next to `movie.mp4`. It marks the file as done, so FFmate doesn't process it again.
+
+FFmate needs write access to the watchfolder to create these files. Without it, FFmate creates no tasks, and the watchfolder's `error` says `the watchfolder must be writable`.
 
 Learn more → [How Watchfolders Work](/docs/watchfolder#how-watchfolders-work)
 </details>
@@ -607,6 +618,16 @@ Learn more → [`ffmate backup restore`](/docs/flags#backup-restore)
 </details>
 
 <details>
+<summary>How do I keep the database small?</summary>
+
+Tasks, presets, watchfolders and webhooks that were deleted in the Web UI or through the API still take up space in the database. `ffmate prune all` removes them.
+
+To also remove finished tasks and webhook logs that are older than 30 days, run `ffmate prune tasks webhook-logs --all --older-than 30d`.
+
+Learn more → [Prune Command](/docs/flags#prune-command)
+</details>
+
+<details>
 <summary>Which Prometheus metrics does FFmate have?</summary>
 
 Counters, gauges and histograms for tasks, FFmpeg speed, scripts, watchfolders, webhooks, requests and the cluster, for example `ffmate_tasks_finished_total` and `ffmate_cluster_tasks{status="QUEUED"}`. In a cluster, scrape every FFmate instance.
@@ -633,7 +654,7 @@ Learn more → [Swagger](/docs/swagger)
 <details>
 <summary>How do I update FFmate to the latest version?</summary>
 
-Run `ffmate update` for a manual download. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with the same `apt install` or `dnf install` command. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update`, then `helm upgrade` with the new chart version.
+Run `ffmate update` for a manual download. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with `sudo apt install ./<package>.deb` or `sudo dnf install ./<package>.rpm`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update`, then `helm upgrade` with the new chart version.
 
 Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 </details>
