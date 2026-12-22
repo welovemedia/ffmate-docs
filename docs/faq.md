@@ -654,7 +654,7 @@ Learn more → [Swagger](/docs/swagger)
 <details>
 <summary>How do I update FFmate to the latest version?</summary>
 
-Run `ffmate update` for a manual download. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with `sudo apt install ./<package>.deb` or `sudo dnf install ./<package>.rpm`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update`, then `helm upgrade` with the new chart version.
+If you downloaded the `ffmate` file yourself, run `ffmate update`. With Homebrew, run `brew upgrade ffmate`. With a `.deb` or `.rpm` package, download the newer package and install it with `sudo apt install ./<package>.deb` or `sudo dnf install ./<package>.rpm`. For Docker, pull the newest image and restart the container, e.g. `docker compose pull && docker compose up -d`. On Kubernetes, run `helm repo update`, then `helm upgrade` with the new chart version.
 
 Learn more → [Updating FFmate](/docs/getting-started#updating-ffmate)
 </details>

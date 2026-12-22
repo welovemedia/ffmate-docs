@@ -427,7 +427,9 @@ ffmate update
 ```
 
 ::: info Package manager installs aren't replaced
-`ffmate update` doesn't replace FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package. It prints the newer version and `please use your package manager to update ffmate`, so update with the package manager, for example `brew upgrade ffmate`. The same happens for any `ffmate` in `/usr/bin`, so put a manual download in another folder, for example `/usr/local/bin`.
+`ffmate update` doesn't replace FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package. It prints the newer version and `please use your package manager to update ffmate`, so update with the package manager, for example `brew upgrade ffmate`.
+
+If you downloaded `ffmate` into `/usr/bin`, the `ffmate update` command will not replace it. To get it working, move `ffmate` to `/usr/local/bin` instead.
 :::
 
 ## Version Command
