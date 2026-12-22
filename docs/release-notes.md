@@ -122,27 +122,27 @@ An overview of new features, enhancements, and bug fixes for each version.
   <!-- commits: 040600d49 -->
 
 - **Batch Presets**
-  When the tasks in a batch use different presets, FFmate now runs each task with its own preset instead of using the first preset for all of them. For details, see [Submitting Multiple Tasks as a Batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch). Special thanks to [@vefose](https://github.com/vefose).
+  When the tasks in a batch use different presets, FFmate now runs each task with its own preset instead of using the first preset for all of them. For details, see [Submitting Multiple Tasks as a Batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch). Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: 5255ba28b, 434fe082c -->
 
 - **Wildcards**
-  When `inputFile` contains wildcards, `${INPUT_FILE_DIR}` in `outputFile` is now replaced by the real folder of the input file, not by a path that still contains the wildcards. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file). Special thanks to [@vefose](https://github.com/vefose).
+  When `inputFile` contains wildcards, `${INPUT_FILE_DIR}` in `outputFile` is now replaced by the real folder of the input file, not by a path that still contains the wildcards. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file). Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: be73a1b01 -->
 
 - **Watchfolder Filters**
-  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties). Special thanks to [@vefose](https://github.com/vefose).
+  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties). Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: bbca27df9 -->
 
 - **Webhook Events**
-  When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events). Special thanks to [@Branson404](https://github.com/Branson404) and [@vefose](https://github.com/vefose).
+  When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events). Thanks to [@Branson404](https://github.com/Branson404) and [@vefose](https://github.com/vefose).
   <!-- commits: d98acc629, dd904aab3 -->
 
 - **Pre-Processing Scripts**
-  When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar). Special thanks to [@vefose](https://github.com/vefose).
+  When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar). Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: d26bc7a92 -->
 
 - **FFmpeg Commands**
-  On Windows, a task no longer fails because its command contains an empty value in quotes, e.g. `-x264-params ""`. Special thanks to [@vefose](https://github.com/vefose).
+  On Windows, a task no longer fails because its command contains an empty value in quotes, e.g. `-x264-params ""`. Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: 4ab483bb0 -->
 
 ## Version 2.3.0 (2026-12-09)
