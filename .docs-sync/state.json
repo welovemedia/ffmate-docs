@@ -2,16 +2,16 @@
   "code": {
     "repo": "welovemedia/ffmate",
     "branch": "dev",
-    "sha": "4ab483bb0db7c4e064777dce01cb1f0b20e18fc5",
+    "sha": "e7ec97a62d955354e6ee4ebbc67638cc446c46c9",
     "tag": "v2.3.0-dev-1"
   },
   "ui": {
     "repo": "welovemedia/ffmate-ui",
-    "sha": "cb3f2e6ec51f1c1b5d8c0857631b8b0caca4e2f5"
+    "sha": "8b0673a742cea83edb5d931570edcd8bba18c05b"
   },
   "release": {
     "tag": "v2.3.0",
     "publishedAt": "2026-12-09T08:43:09Z"
   },
-  "syncedAt": "2026-12-21"
+  "syncedAt": "2026-12-22"
 }
