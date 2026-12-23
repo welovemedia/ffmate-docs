@@ -2,7 +2,7 @@
   "code": {
     "repo": "welovemedia/ffmate",
     "branch": "dev",
-    "sha": "e7ec97a62d955354e6ee4ebbc67638cc446c46c9",
+    "sha": "1fae5629facb1bc2aca7bdabffd11bccf7617101",
     "tag": "v2.3.0-dev-1"
   },
   "ui": {
@@ -13,5 +13,5 @@
     "tag": "v2.3.0",
     "publishedAt": "2026-12-09T08:43:09Z"
   },
-  "syncedAt": "2026-12-22"
+  "syncedAt": "2026-12-23"
 }
