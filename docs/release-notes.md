@@ -138,8 +138,8 @@ An overview of new features, enhancements, and bug fixes for each version.
   <!-- commits: d98acc629, dd904aab3 -->
 
 - **Pre-Processing Scripts**
-  When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar). Thanks to [@vefose](https://github.com/vefose).
-  <!-- commits: d26bc7a92 -->
+  When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. When the script changes the input file or `metadata` in the sidecar, wildcards in `outputFile`, e.g. `${INPUT_FILE_BASENAME}`, now use the new values. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar). Thanks to [@vefose](https://github.com/vefose).
+  <!-- commits: d26bc7a92, 1fae5629f -->
 
 - **FFmpeg Commands**
   On Windows, a task no longer fails because its command contains an empty value in quotes, e.g. `-x264-params ""`. Thanks to [@vefose](https://github.com/vefose).
