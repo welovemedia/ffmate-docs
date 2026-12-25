@@ -22,11 +22,13 @@ The watchfolder feature is useful for **automatically transcoding** footage from
 
 3. **Create Tasks** – Each finished file results in a **new [task](/docs/tasks.md)** that FFmate processes automatically.
 
-    For each processed file, FFmate creates an empty `.lock` file next to it (e.g., `movie.mp4` → `movie.mp4.lock`).
+    Before FFmate creates the task, it writes an empty `.lock` file next to the file (e.g., `movie.mp4` → `movie.mp4.lock`).
     
     This special file ensures the file isn’t picked up again, even after a restart. If the `.lock` file is removed while the original is still in the folder, the watchfolder will see it as new and process it again.
 
-    If FFmate can't create the task, for example because the preset no longer exists, it writes no `.lock` file and tries again at a later scan.
+    FFmate therefore needs write access to the folder. Without it, FFmate creates no tasks, and the watchfolder's `error` says `the watchfolder must be writable`.
+
+    If FFmate can't create the task, for example because the preset no longer exists, it removes the `.lock` file and tries again at a later scan.
 
 ### Watchfolder metadata
 
@@ -68,8 +70,8 @@ flowchart LR
     %% Nodes
 A["Monitor Folder<br>Scan directory at set interval<br>&nbsp;"]:::monitor
 B["Detect New Files<br>Wait until file copy completes<br>&nbsp;"]:::detect
-C["Create Tasks<br>Create FFmate task for each file<br>&nbsp;"]:::create
-D["Write .lock File<br>Prevents file from being processed again<br>&nbsp;"]:::lock
+C["Mark File as Picked Up<br>FFmate processes each file only once<br>&nbsp;"]:::lock
+D["Create Tasks<br>Create FFmate task for each file<br>&nbsp;"]:::create
 
     %% Flow
     A --> B --> C --> D
@@ -133,23 +135,24 @@ A `watchfolder.created` event is also fired via [webhooks](/docs/webhooks#watchf
 - **`path`** *[mandatory, string]* – The **absolute path** of the directory to monitor.  
 - **`suspended`** *[optional, boolean]* – Pauses watchfolder scanning. When set to `true`, FFmate temporarily stops detecting and processing files in the folder. Default: `false`.
 - **`labels`** *[optional, array of strings]* – Up to 5 labels, each 1 to 32 characters long. Only an FFmate instance with at least one matching label scans the watchfolder. A watchfolder without labels is scanned by any FFmate instance. Labels can use `*` as a wildcard, for example `gpu-*`. The tasks it creates don't inherit these labels; they get the labels of the preset. See [`--labels`](/docs/flags.md#labels).
-- **`filter`** *[optional, object]* – Rules for file selection, set inside `filter.extensions`. Write extensions without the dot.  
-  - **`include`** *[array of strings]* – Only process files with these extensions (e.g., `mp4`, `mov`).  
-  - **`exclude`** *[array of strings]* – Ignore files with these extensions (e.g., `tmp`, `log`).  
+- **`filter`** *[optional, object]* – Selects by file extension the files FFmate creates tasks for. For example, to create tasks only for `.mov` and `.mp4` files and to skip `.tmp` files:
 
-::: tip How filters work  
-FFmate always checks the `exclude` list **first**.  
-If a file’s extension matches anything in `exclude`, the file will be skipped—**even if it also matches an extension in `include`**.
+  ```json
+  { "filter": { "extensions": { "include": ["mov", "mp4"], "exclude": ["tmp"] } } }
+  ```
 
-To keep things simple and predictable, it's best to use **either** `include` or `exclude`, not both at the same time.
-:::
+  An extension can be written with or without the dot, for example `mp4` or `.mp4`. It only matches after a dot, so `mov` doesn't match a file named `clipmov`. Default: no filter, so no file is skipped because of its extension.
+  - **`extensions.exclude`** *[optional, array of strings]* – FFmate checks this first and skips every file with one of these extensions, for example `tmp` and `log`.
+  - **`extensions.include`** *[optional, array of strings]* – For the files that are left, FFmate creates tasks only for these extensions, for example `mov` and `mp4`. Without `include`, FFmate creates a task for every file that isn't excluded.
+
+  An extension in both `exclude` and `include` is skipped, because `exclude` is checked first.
 
 FFmate adds these properties to every watchfolder it returns:
 
 - **`uuid`** – The unique ID of the watchfolder.
 - **`createdAt`** / **`updatedAt`** – When the watchfolder was created and last changed, in milliseconds since the Unix epoch.
 - **`lastCheck`** – When FFmate last scanned the folder, in milliseconds since the Unix epoch.
-- **`error`** – Why the last scan failed, for example because the folder doesn't exist. The next successful scan clears it.
+- **`error`** – Why the last scan failed, for example because the folder doesn't exist or FFmate can't write to it. The next successful scan clears it.
 
 ## Listing Watchfolders  
 

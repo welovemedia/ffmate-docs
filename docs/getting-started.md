@@ -142,6 +142,28 @@ The download is a `.tar.gz` file. Unpack it first, and `ffmate` is inside.
 
 The download is a `.tar.gz` file. Unpack it first, and `ffmate` is inside.
 
+### 🐧 Linux via .deb or .rpm Package {#linux-packages}
+
+FFmate is also available as a `.deb` package for Debian and Ubuntu and as an `.rpm` package for Fedora, RHEL and Rocky Linux. Download the package for your OS from [GitHub Releases](https://github.com/welovemedia/ffmate/releases) and install it. Replace `<version>` with the version you downloaded:
+
+```sh
+# Debian and Ubuntu
+sudo apt install ./ffmate_<version>_amd64.deb
+```
+
+```sh
+# Fedora, RHEL and Rocky Linux
+sudo dnf install ./ffmate-<version>-1.x86_64.rpm
+```
+
+On ARM64, the files are `ffmate_<version>_arm64.deb` and `ffmate-<version>-1.aarch64.rpm`.
+
+The package installs `ffmate` to `/usr/bin`, so `ffmate server` starts from any folder.
+
+On Debian and Ubuntu, `apt install` installs FFmate and FFmpeg together. On Fedora, RHEL and Rocky Linux, `dnf install` installs FFmate and FFmpeg together if [RPM Fusion](https://rpmfusion.org/Configuration) is enabled.
+
+To update FFmate to a newer release, download the new package and run the `apt install` or `dnf install` command above.
+
 ### 🐳 Docker
 - [Run FFmate via Docker](https://github.com/welovemedia/ffmate/pkgs/container/ffmate)
 
@@ -171,13 +193,15 @@ ffmate server
 By default, FFmate runs on port `3000` and can be opened at **[http://localhost:3000](http://localhost:3000)**. Once it's ready, FFmate prints:
 
 ```
-info ffmate version 2.2.0
+info ffmate version 2.4.0
 info connecting to database
 info ffmpeg binary found at '/usr/local/bin/ffmpeg'
 info server started on port '3000' using driver 'sqlite3'
 ```
 
 If port `3000` is already in use, FFmate stops with `failed to start ffmate server: … address already in use`. Start it on a different port with [`--port`](/docs/flags.md#port), for example `ffmate server --port 8080`.
+
+To keep FFmate running in the background and start it with the computer, install it as a service with [`ffmate service install`](/docs/flags.md#service-command).
 
 ::: danger FFmate is reachable from your network by default
 FFmate listens on **all network interfaces (`0.0.0.0`)**, not only `localhost`, and does **not** require a password. Anyone who can reach port `3000` on your machine can run commands on it through [pre/post-processing scripts](/docs/pre-post-processing.md).
@@ -195,8 +219,11 @@ See [`--host`](/docs/flags.md#host) and [`--basic-auth`](/docs/flags.md#basic-au
 
 ### Running FFmate with Docker
 
-FFmate is also available as a Docker image hosted on GitHub Container Registry, for `amd64` and `arm64`.
-The Docker image comes with [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg), an FFmpeg build with extra codecs, and `ffprobe`. It also includes `bash`, `jq` and `curl` for [pre/post-processing scripts](/docs/pre-post-processing.md).
+FFmate is also available as a Docker image for `amd64` and `arm64`. The examples below pull it from GitHub Container Registry as `ghcr.io/welovemedia/ffmate:latest`.
+
+The same image is on [Docker Hub](https://hub.docker.com/r/welovemedia/ffmate) as `welovemedia/ffmate:latest`, with the same tags.
+
+The Docker image comes with [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg), an FFmpeg build with extra codecs, and `ffprobe`. It also includes `bash`, `jq` and `curl`.
 
 You can pull and run FFmate using Docker with a single command:
 
@@ -429,6 +456,8 @@ ffmate update
 
 This command will check for the latest release and install the update automatically.
 
+If FFmate was installed with Homebrew or a `.deb` or `.rpm` package, `ffmate update` only prints the newer version. Update it with Homebrew or by installing the newer package instead.
+
 ### Update FFmate in Docker
 
 Pull the newest image and start the container again:
@@ -459,7 +488,7 @@ ffmate version
 FFmate prints the version, for example:
 
 ```
-version: 2.2.0
+version: 2.4.0
 ```
 
 ## Next Steps

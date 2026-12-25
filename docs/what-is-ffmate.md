@@ -30,6 +30,7 @@ Whether you’re a developer building a media pipeline, a workflow engineer need
 - **Web UI** – Follow tasks live, manage presets, watchfolders and webhooks, see every FFmate instance and read the logs, all in the browser. See [Web UI](/docs/web-ui.md#dashboard).
 - **Monitoring** – Check whether each FFmate instance is up and ready with the health endpoint, and track core metrics with Prometheus. See [FFmate Internals](/docs/ffmate-internals.md).
 - **API Keys** – Give each app, script or AI agent that needs to interact with FFmate its own `read` or `write` access API key.
+- **Runs as a Service** – Install FFmate once, and it runs in the background and starts with the computer. See [Service Command](/docs/flags.md#service-command).
 - **Runs Everywhere** – Windows, macOS, Linux, Docker and Kubernetes. See [Getting Started](/docs/getting-started.md).
 
 Want to see it in action? Skip to the [Getting started](/docs/getting-started.md)

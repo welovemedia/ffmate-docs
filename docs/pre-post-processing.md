@@ -44,7 +44,7 @@ FFmate saves the script's error output and exit code in the task's `error` field
 
 - **`sidecarPath`** *[optional]* – Specifies the path where FFmate should write a JSON "sidecar" file containing detailed information about the current task. This path supports [wildcards](/docs/wildcards.md). Your script can then read this file to get full context and make decisions accordingly. If FFmate can't write the sidecar, the script doesn't run and the task fails.
 
-- **`importSidecar`** *[optional, pre-processing only]* – If `true`, FFmate reads the sidecar back in after the pre-processing script finishes. Default: `false`. See [Importing a Task’s Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
+- **`importSidecar`** *[optional, pre-processing only]* – If `true`, FFmate reads the sidecar back in after the pre-processing script completes successfully. Default: `false`. See [Importing a Task’s Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar).
 
   - **What’s in the sidecar file?**  
     The sidecar JSON contains a snapshot of the task at the time the script runs. Empty properties are left out.
@@ -102,18 +102,20 @@ FFmate saves the script's error output and exit code in the task's `error` field
 
 ### Importing a Task’s Sidecar
 
-When the property `importSidecar` is set to **true**, FFmate will **re-import the sidecar JSON after your pre-processing script finishes**.
+When the property `importSidecar` is set to **true**, FFmate will **re-import the sidecar JSON after your pre-processing script completes successfully**.
 
 The flow is simple:
 
 1. When the task starts, FFmate writes the task’s [sidecar JSON](#configuration-parameters) to the path you configured in `preProcessing.sidecarPath`, then runs your pre-processing script.  
 2. Inside your script, you can **read and modify the sidecar JSON** programmatically.  
-3. When the script exits, FFmate re-imports the updated sidecar and continues processing the task with those updates.  
+3. When the script exits with code `0`, FFmate re-imports the updated sidecar and continues processing the task with those updates. If the script fails, FFmate doesn't import the sidecar, and the task fails with the script's error.  
 
 This way, the pre-processing script can change how FFmate processes the task. For example, it can:  
 
 - run tools like `ffprobe` or `MediaInfo` and inject the results into the `metadata` object.  
-- adjust the [task’s](/docs/tasks.md#task-properties) command, input file or output file based on resolution, bitrate, or aspect ratio. Change the `raw` value; FFmate resolves the wildcards after the import.  
+- adjust the [task’s](/docs/tasks.md#task-properties) command, input file or output file based on resolution, bitrate, or aspect ratio. Each of the three has a `raw` value in the sidecar. Change that value; it can contain wildcards, which FFmate resolves after the import.  
+
+If `outputFile` contains [wildcards](/docs/wildcards.md) for the input file or metadata, the output path changes with them. For example, a task has the output file `/output/${INPUT_FILE_BASENAME}.mp4`, and the script changes the input file from `/watch/movie.mov` to `/watch/movie_fixed.mov`. FFmate then writes `/output/movie_fixed.mp4` instead of `/output/movie.mp4`.
 
 FFmate imports only `name`, `command`, `inputFile`, `outputFile`, `metadata`, `priority` and `labels`. It ignores changes to every other property, for example `uuid`, `status`, `retries`, `webhooks` or `postProcessing`.
 
@@ -132,9 +134,9 @@ This section outlines how FFmate runs a task, showing where pre- and post-proces
    - FFmate resolves wildcards in `scriptPath`.
    - FFmate executes the pre-processing script.
    - If the script fails (non-zero exit code), the task status is set to `DONE_ERROR` and processing stops. The script error is saved in the task's `error` field.
-   - **If `importSidecar` is true:** FFmate re-imports the updated sidecar JSON after the script finishes. If re-import fails, the task is set to `DONE_ERROR`.
+   - **If `importSidecar` is true:** FFmate re-imports the updated sidecar JSON after the script completes successfully. If re-import fails, the task is set to `DONE_ERROR`.
 4. **FFmpeg Processing**
-   - If pre-processing was successful or isn't defined, FFmate resolves wildcards in the main command. If a sidecar import changed the input or output file, FFmate resolves that file again.
+   - If pre-processing was successful or isn't defined, FFmate resolves wildcards in the main command. If a sidecar import changed the input file, the output file or the metadata, FFmate resolves the paths that use them again.
    - FFmate creates the output file's folder if it doesn't exist.
    - FFmate executes the FFmpeg command.
    - If FFmpeg fails, the task status is set to `DONE_ERROR` and processing stops. Post-processing will not run.
@@ -146,7 +148,11 @@ This section outlines how FFmate runs a task, showing where pre- and post-proces
 6. **Task Completion**
    - If post-processing was successful (or not defined), the task status is set to `DONE_SUCCESSFUL`.
 
-If a task is canceled while a pre- or post-processing script is running, the script runs to the end. The task status changes to `DONE_CANCELED` right away and stays that way. When a task is canceled during pre-processing, FFmpeg doesn't run.
+If a task is canceled while a pre- or post-processing script is running, FFmate stops the script, and on macOS and Linux also the programs it started. The task status changes to `DONE_CANCELED` right away. When a task is canceled during pre-processing, FFmpeg doesn't run.
+
+::: info Canceling a script in a cluster
+In a [cluster](/docs/clustering.md), send the cancel request to the FFmate instance that runs the task. With any other FFmate instance, the script runs to the end.
+:::
 
 ```mermaid
 flowchart TD

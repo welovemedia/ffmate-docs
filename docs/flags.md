@@ -1,16 +1,18 @@
 ---
 title: "FFmate Command-Line Flags"
 outline: [2, 3]
-description: "Every FFmate command and flag: server options such as port, database, labels and basic auth, and the mcp, backup, update and version commands."
+description: "Every FFmate command and flag: server options such as port, database, labels and basic auth, and the service, prune, backup, mcp, update and version commands."
 ---
 
 # Command-Line Interface (CLI)
 
-FFmate’s command-line interface is the main way to start and manage the application. It follows a standard `ffmate [command] [flags]` pattern and provides five distinct commands:
+The **command-line interface** in FFmate lets you start and update FFmate, back up its data and connect AI agents. Every command follows the pattern `ffmate [command] [flags]`:
 
 * `server:` This is the main command that runs FFmate.
 * `mcp:` Starts the [Model Context Protocol (MCP) server](/docs/mcp.md) with `ffmate mcp stdio` or `ffmate mcp http`, so AI agents can control a running FFmate instance.
 * `backup:` `ffmate backup export` saves tasks, presets, watchfolders, webhooks and API keys to a JSON file and `ffmate backup restore` restores them, either to the same system or to another FFmate instance.
+* `prune:` Removes old tasks and other data from the database, so it doesn't keep growing.
+* `service:` Installs FFmate as a service that runs in the background and starts with the computer.
 * `update:` This is a utility command used to check for and install new versions of the FFmate binary.
 * `version:` This is a simple utility command that prints the currently installed version number.
 
@@ -245,6 +247,14 @@ The `mcp` command starts the [MCP server](/docs/mcp.md). It has two subcommands:
 *   **Default:** `3001`. The MCP server is reachable at `http://127.0.0.1:3001/mcp`.
 *   **Example:** `ffmate mcp http --server="http://localhost:3000" --port 3100`
 
+### `--allow-origin` {#mcp-allow-origin}
+
+*   **Syntax:** `--allow-origin <address>`
+*   **Purpose:** Lets a website connect to `ffmate mcp http` from the browser. AI agents that don't run in a browser don't need it.
+*   **Value:** The address of the website, for example `https://agent.example.com`. Repeat the flag for more than one website.
+*   **Default:** None. Requests from other websites are rejected with `403`.
+*   **Example:** `ffmate mcp http --server="http://localhost:3000" --allow-origin="https://agent.example.com"`
+
 The `mcp` command also accepts [`--debug`](#debug), for example `--debug="*:mcp"`.
 
 ## Backup Command
@@ -289,6 +299,118 @@ A record with the same `uuid` as one in the database replaces it. Everything els
 *   **Default:** The default SQLite database: `~/.ffmate/db.sqlite` on macOS and Linux, `%APPDATA%\ffmate\db.sql` on Windows.
 *   **Example:** `ffmate backup restore backup.json --database="postgresql://user:password@localhost:5432/ffmate"`
 
+## Prune Command
+
+By default, FFmate keeps deleted tasks, presets, watchfolders and webhooks in the database, even though they no longer show up in the API or the Web UI. The `prune` command removes them for good, so the database doesn't keep growing:
+
+```bash
+ffmate prune all
+```
+
+FFmate shows how many records it removed, for example `tasks: 12 removed`.
+
+To remove specific entities, use `tasks`, `presets`, `watchfolders` or `webhooks`, or combine them, for example:
+
+```bash
+ffmate prune tasks presets
+```
+
+To also remove finished tasks and [webhook logs](/docs/webhooks.md#webhook-logs), add the `--all` flag:
+
+```bash
+ffmate prune tasks webhook-logs --all
+```
+
+To keep recent records, use the `--older-than` flag. For example, this command keeps everything from the last 30 days:
+
+```bash
+ffmate prune tasks webhook-logs --all --older-than 30d
+```
+
+::: warning Pruned records can't be restored
+Run the command with `--dry-run` first to see how many records it would remove. Before you use `--all`, you can save finished tasks and webhook logs with [`ffmate backup export`](#backup-export). A backup doesn't include tasks, presets, watchfolders and webhooks that were already deleted.
+:::
+
+### `--all` {#prune-all}
+
+*   **Syntax:** `--all`
+*   **Purpose:** Removes every finished task and every webhook log from the database. Without this flag, `ffmate prune tasks` only removes tasks that were deleted in the Web UI or through the API. Tasks that are queued, running or waiting for a retry always stay.
+*   **Default:** Disabled.
+*   **Example:** `ffmate prune tasks --all`
+
+### `--older-than` {#prune-older-than}
+
+*   **Syntax:** `--older-than <age>`
+*   **Purpose:** Keeps everything newer than this age in the database. For example, `ffmate prune tasks --older-than 30d` keeps all tasks from the last 30 days. The age counts from the time a task finished, or from the time it was deleted in the Web UI or through the API.
+*   **Value:** Days or hours, for example `30d` or `72h`.
+*   **Default:** None.
+*   **Example:** `ffmate prune tasks --older-than 30d`
+
+### `--dry-run` {#prune-dry-run}
+
+*   **Syntax:** `--dry-run`
+*   **Purpose:** Shows how many tasks, presets, watchfolders, webhooks and webhook logs `ffmate prune` would remove from the database, without removing them. For example, FFmate shows `tasks: 12 would be removed`.
+*   **Default:** Disabled.
+*   **Example:** `ffmate prune tasks --dry-run`
+
+### `--database` {#prune-database}
+
+*   **Syntax:** `--database <value>` or `--database="<value>"`
+*   **Purpose:** Sets the database to clean up.
+*   **Value:** A SQLite file path or a PostgreSQL URI, the same as [`--database`](#database) of the `server` command. In a [cluster](/docs/clustering.md), run the command once, because all FFmate instances share the database.
+*   **Default:** The default SQLite database: `~/.ffmate/db.sqlite` on macOS and Linux, `%APPDATA%\ffmate\db.sql` on Windows.
+*   **Example:** `ffmate prune all --database="postgresql://user:password@localhost:5432/ffmate"`
+
+## Service Command
+
+The `service` command installs FFmate as a service, so it runs in the background and starts with the computer. No terminal has to stay open. It uses systemd on Linux, launchd on macOS and the service manager on Windows. For example, to install the service on port `8080` and start it right away:
+
+```bash
+sudo ffmate service install --start -- --port 8080 --database "/srv/ffmate/db.sqlite"
+```
+
+Everything after `--` is a flag of the [`server` command](#server-command-flags). After the command, `ffmate service status` shows `running`, and the Web UI is at `http://localhost:8080/ui`.
+
+On Windows, run `ffmate service install --start -- --port 8080` in a terminal opened as administrator.
+
+The `service` command has six subcommands:
+
+- **`ffmate service install`** – Installs the service.
+- **`ffmate service start`**, **`stop`** and **`restart`** – Start, stop and restart the service.
+- **`ffmate service status`** – Shows whether the service is `running`, `stopped` or `not installed`.
+- **`ffmate service uninstall`** – Stops and removes the service. The database stays.
+
+To change the flags of the server, uninstall the service and install it again with the new ones.
+
+::: tip Set the path to FFmpeg on macOS
+A service on macOS doesn't find FFmpeg installed with Homebrew by itself. Add its path after `--`, for example `--ffmpeg /opt/homebrew/bin/ffmpeg`. `which ffmpeg` prints the path.
+:::
+
+### `--user` {#service-user}
+
+*   **Syntax:** `--user`
+*   **Purpose:** Installs the service for the current user, without `sudo`. FFmate then runs with the permissions of that user instead of as `root`, and starts when the user logs in. We recommend it when tasks only need files this user can open. Add `--user` to every other `ffmate service` command too, for example `ffmate service status --user`.
+*   **Default:** Disabled. The service belongs to the system and starts with the computer.
+*   **Example:** `ffmate service install --user --start -- --port 8080`
+
+`--user` isn't available on Windows. On Linux, `sudo loginctl enable-linger <username>` makes the service start with the computer, before the user logs in.
+
+### `--start` {#service-start}
+
+*   **Syntax:** `--start`
+*   **Purpose:** Starts the service right after `ffmate service install`.
+*   **Default:** Disabled. The service starts with `ffmate service start` or the next time the computer starts.
+*   **Example:** `ffmate service install --user --start`
+
+### Reading the Log of the Service {#service-log}
+
+The log messages of FFmate, for example why it didn't start, are in a different place on each OS:
+
+| Service | Linux | macOS |
+| --- | --- | --- |
+| Installed with `sudo ffmate service install` | `journalctl -u ffmate` | `/var/log/ffmate.out.log` and `/var/log/ffmate.err.log` |
+| Installed with `ffmate service install --user` | `journalctl --user -u ffmate` | `~/Library/Logs/ffmate.out.log` and `~/Library/Logs/ffmate.err.log` |
+
 ## Update Command
 
 Checks for and applies new versions of the FFmate binary.  
@@ -314,8 +436,10 @@ ffmate update --dry
 ffmate update
 ```
 
-::: info  
-If you installed FFmate with **Homebrew**, use `brew upgrade ffmate` to update instead of the built-in `update` command.
+::: info Package manager installs aren't replaced
+`ffmate update` doesn't replace FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package. It prints the newer version and `please use your package manager to update ffmate`, so update with the package manager, for example `brew upgrade ffmate`.
+
+If you downloaded `ffmate` into `/usr/bin`, the `ffmate update` command will not replace it. To use `ffmate update`, move `ffmate` to `/usr/local/bin` instead.
 :::
 
 ## Version Command
@@ -330,5 +454,5 @@ Prints the currently installed FFmate version and exits.
 ```bash
 ffmate version
 Output:
-version: 2.2.0
+version: 2.4.0
 ```

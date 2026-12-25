@@ -7,6 +7,144 @@ description: "Changes in every FFmate release: breaking changes, new features, c
 
 An overview of new features, enhancements, and bug fixes for each version.
 
+## Version 2.4.0
+
+### Breaking Changes
+
+- **MCP Tool Arguments**
+  The tools of the MCP server now take `name`, `command` and all other properties of a task, preset, watchfolder or webhook directly as arguments, no longer inside `body`. For details, see [Tools](/docs/mcp.md#tools).
+  <!-- commits: 8cbabed5f -->
+
+- **Metrics**
+  The Prometheus metric `ffmate_presets_global_total`, which counted presets created from the built-in preset library, is no longer on `/metrics`. For details, see [Metrics](/docs/ffmate-internals.md#metrics).
+  <!-- commits: 448fce72e -->
+
+### New Features
+
+- **Service Command**
+  Added a new `ffmate service` command. It installs FFmate as a service on Linux, macOS and Windows, so FFmate runs in the background and starts with the computer. For details, see [Service Command](/docs/flags.md#service-command).
+  <!-- commits: 7059bfd8d -->
+
+- **Database Cleanup**
+  Added a new `ffmate prune` command. It removes deleted tasks, presets, watchfolders and webhooks from the database. For details, see [Prune Command](/docs/flags.md#prune-command).
+  <!-- commits: a30008a24 -->
+
+- **MCP Resources and Prompts**
+  Added resources and prompts to the MCP server. AI agents can read how FFmate commands and wildcards work, and get ready-made instructions for converting a file or finding out why a task failed. For details, see [Resources](/docs/mcp.md#resources) and [Prompts](/docs/mcp.md#prompts).
+  <!-- commits: 2ca55f3ce -->
+
+- **Prometheus Metrics**
+  Added Prometheus metrics that show, for example, how much CPU time and memory FFmpeg uses, how many tasks with each label are queued, and how many files each watchfolder has picked up. For details, see [Metrics](/docs/ffmate-internals.md#metrics).
+  <!-- commits: cc7415f69, 9221b8ee1, 2f79fbb60, 80bd6443a, efa0635c3, a0a882b57, d7a6f25e4 -->
+
+- **MCP Access for Websites**
+  Added an `--allow-origin` flag to `ffmate mcp http`, which allows a website to use the MCP server from the browser. For details, see [`--allow-origin`](/docs/flags.md#mcp-allow-origin).
+  <!-- commits: f9fdd5159 -->
+
+- **Shutdown Time of FFmate Instances**
+  Added `stoppedAt` to `GET /api/v1/clients`. It shows when an FFmate instance was shut down, so a planned stop can be told apart from a crash. For details, see [Client Endpoint](/docs/ffmate-internals.md#client-endpoint).
+  <!-- commits: a9ef70872 -->
+
+- **Docker Image**
+  The Docker image is now also on Docker Hub as `welovemedia/ffmate`, with the same tags as `ghcr.io/welovemedia/ffmate`. For details, see [Running FFmate with Docker](/docs/getting-started.md#running-ffmate-with-docker).
+  <!-- commits: d5ce5b9a6 -->
+
+- **Linux Packages**
+  FFmate is now also available as a `.deb` package for Debian and Ubuntu and as an `.rpm` package for Fedora, RHEL and Rocky Linux. For details, see [Linux via .deb or .rpm Package](/docs/getting-started.md#linux-packages).
+  <!-- commits: 45bfb9e7f -->
+
+### Changes
+
+- **Update Command**
+  `ffmate update` no longer replaces FFmate installed with Homebrew, Nix, Snap or a `.deb` or `.rpm` package, or any `ffmate` in `/usr/bin`. It prints the newer version and asks to update with the package manager instead. For details, see [Update Command](/docs/flags.md#update-command).
+  <!-- commits: 45bfb9e7f -->
+
+- **Canceling Scripts**
+  Canceling a task now also stops a pre- or post-processing script that is running. For details, see [Canceling a Task](/docs/tasks.md#canceling-a-task).
+  <!-- commits: 9bba1b1c1 -->
+
+- **MCP Response Format**
+  When an AI agent or script calls a tool through `ffmate mcp http`, the MCP server now answers with JSON. The JSON is no longer wrapped in an `event: message` block. For details, see [Sending Requests over HTTP](/docs/mcp.md#sending-requests-over-http).
+  <!-- commits: f9fdd5159 -->
+
+- **Swagger UI**
+  The Swagger UI now explains every property of a request body, with its limits, default value and an example. For details, see [Swagger](/docs/swagger.md).
+  <!-- commits: d18a05100 -->
+
+### Bug Fixes
+
+- **Watchfolders**
+  FFmate no longer creates a new task for the same file at every scan when it can't write to the watchfolder. The watchfolder's `error` now says that the folder must be writable. For details, see [How Watchfolders Work](/docs/watchfolder.md#how-watchfolders-work).
+  <!-- commits: c4f4d8fc8 -->
+
+- **Task Performance**
+  Opening or updating a task no longer takes longer the more tasks FFmate has saved.
+  <!-- commits: f23eb4589 -->
+
+- **Task Status**
+  A task no longer stays `RUNNING` forever when FFmpeg prints a very long line, e.g. when it writes long metadata to its output.
+  <!-- commits: f3b600b46 -->
+
+- **Task Retries**
+  Canceling a failed task that waits for its next retry now stops the retry. For details, see [Canceling a Task](/docs/tasks.md#canceling-a-task).
+  <!-- commits: 05057f3e7 -->
+
+- **Restarting Tasks**
+  FFmate no longer restarts a task while it is running and responds with `412` instead. For details, see [Restarting a Task](/docs/tasks.md#restarting-a-task).
+  <!-- commits: 9bba1b1c1 -->
+
+- **Batches**
+  FFmate no longer accepts a batch that has no tasks or contains a task without a `name`, and responds with `422` instead. For details, see [How to Submit a Batch of Tasks](/docs/tasks.md#how-to-submit-a-batch-of-tasks).
+  <!-- commits: d18a05100 -->
+
+- **Webhook**
+  The `batch.finished` webhook no longer fires while a failed task in the batch still has a retry left. For details, see [Batch Events](/docs/webhooks.md#batch-events).
+  <!-- commits: efa0635c3 -->
+
+- **Web UI**
+  When several users have the Web UI open and one of them goes offline, the Web UI no longer stops updating for the others.
+  <!-- commits: 040600d49 -->
+
+- **Interrupted Tasks**
+  When FFmate crashes while a task is running, the task's end time is now the time of the crash, not the time FFmate was started again.
+  <!-- commits: 59eba6a70 -->
+
+- **MCP Tasks**
+  AI agents that follow a task with MCP tasks no longer see a failed task as `completed` while it still has a retry left. For details, see [Following Tasks](/docs/mcp.md#following-tasks).
+  <!-- commits: 05057f3e7 -->
+
+- **Task Metrics**
+  A failed task with `retries` is no longer counted again for every retry in `ffmate_tasks_failed_total` and `ffmate_tasks_finished_total`. For details, see [Metrics](/docs/ffmate-internals.md#metrics).
+  <!-- commits: 2f473c7ed -->
+
+- **WebSocket Metrics**
+  The `ffmate_websocket_connections` metric no longer counts connections that are already closed.
+  <!-- commits: 040600d49 -->
+
+- **Batch Presets**
+  When the tasks in a batch use different presets, FFmate now runs each task with its own preset instead of using the first preset for all of them. For details, see [Submitting Multiple Tasks as a Batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch). Thanks to [@vefose](https://github.com/vefose).
+  <!-- commits: 5255ba28b, 434fe082c -->
+
+- **Wildcards**
+  When `inputFile` contains wildcards, `${INPUT_FILE_DIR}` in `outputFile` is now replaced by the real folder of the input file, not by a path that still contains the wildcards. For details, see [Wildcards in the Input File](/docs/wildcards.md#wildcards-in-the-input-file). Thanks to [@vefose](https://github.com/vefose).
+  <!-- commits: be73a1b01 -->
+
+- **Watchfolder Filters**
+  A watchfolder with both `include` and `exclude` in its `filter` no longer ignores `include`. The `filter` now also matches an extension only after a dot, so `mov` no longer matches a file named `clipmov`. For details, see [Watchfolder Properties](/docs/watchfolder.md#watchfolder-properties). Thanks to [@vefose](https://github.com/vefose).
+  <!-- commits: bbca27df9 -->
+
+- **Webhook Events**
+  When a watchfolder or webhook can't be saved, FFmate no longer fires a `watchfolder.created` or `webhook.created` webhook for it. For details, see [Global Webhook Events](/docs/webhooks.md#global-webhook-events). Thanks to [@Branson404](https://github.com/Branson404) and [@vefose](https://github.com/vefose).
+  <!-- commits: d98acc629, dd904aab3 -->
+
+- **Pre-Processing Scripts**
+  When a pre-processing script fails, the task's `error` now shows the script's error even if FFmate can't read the sidecar. When the script changes the input file or `metadata` in the sidecar, wildcards in `outputFile`, e.g. `${INPUT_FILE_BASENAME}`, now use the new values. For details, see [Importing a Task's Sidecar](/docs/pre-post-processing.md#importing-a-task-s-sidecar). Thanks to [@vefose](https://github.com/vefose).
+  <!-- commits: d26bc7a92, 1fae5629f -->
+
+- **FFmpeg Commands**
+  On Windows, a task no longer fails because its command contains an empty value in quotes, e.g. `-x264-params ""`. Thanks to [@vefose](https://github.com/vefose).
+  <!-- commits: 4ab483bb0 -->
+
 ## Version 2.3.0 (2026-12-09)
 
 ### Breaking Changes
@@ -32,8 +170,12 @@ An overview of new features, enhancements, and bug fixes for each version.
 ### Bug Fixes
 
 - **Task Progress**
-  A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`.
+  A task's `progress` and `remaining` no longer get invalid values when the input's duration is unknown or FFmpeg reports a speed of 0. `progress` stays at `0` and `remaining` is `-1`. Thanks to [@vefose](https://github.com/vefose).
   <!-- commits: 60fb62c0d -->
+
+- **Update Check**
+  `ffmate update` now reports `no newer version found` when the newest version is already installed, instead of installing it again.
+  <!-- commits: a4577f9ae -->
 
 ## Version 2.2.0 (2026-12-04)
 

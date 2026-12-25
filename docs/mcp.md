@@ -85,11 +85,12 @@ ffmate mcp http --server=http://localhost:3000
 
 The MCP server listens on `http://127.0.0.1:3001/mcp`.
 
-The `ffmate mcp http` command has three flags:
+The `ffmate mcp http` command has four flags:
 
 - **`--server`** *[mandatory]* – The URL of the FFmate instance, starting with `http://` or `https://`.
 - **`--host`** *[optional]* – The network interface the MCP server listens on. Default: `127.0.0.1`. Only AI applications on the same computer can connect.
 - **`--port`** *[optional]* – The port the MCP server listens on. Default: `3001`.
+- **`--allow-origin`** *[optional]* – The address of a website that may connect to the MCP server from the browser, for example `https://agent.example.com`. Repeat the flag for more than one website. By default, requests from other websites are rejected with `403`. AI agents that don't run in a browser don't need this flag.
 
 ### Sending Requests over HTTP
 
@@ -105,12 +106,20 @@ curl -X POST 'http://127.0.0.1:3001/mcp' \
      -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "getVersion", "arguments": {}}}'
 ```
 
-The MCP server returns the result of the tool as an event:
+The MCP server returns the result of the tool as JSON:
 
-```plain
-event: message
-data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"version\":\"2.2.0\"}"}]}}
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [{ "type": "text", "text": "{\"version\":\"2.4.0\"}" }],
+    "structuredContent": { "version": "2.4.0" }
+  }
+}
 ```
+
+`structuredContent` holds the result as a JSON object, and `content` holds the same result as text.
 
 ::: danger Anyone who can reach the MCP server can use the FFmate instance
 The MCP server doesn't check credentials itself. If the FFmate instance runs without `--basic-auth`, everyone who can reach the MCP server can create tasks. Anyone who can create a task, preset or watchfolder can run commands on the computer FFmate runs on. Only set `--host` to another address than `127.0.0.1` when the FFmate instance runs with `--basic-auth`.
@@ -133,30 +142,50 @@ The MCP server has one tool for each endpoint in the [Swagger UI](/docs/swagger.
 | [Debug](/docs/debugging.md#setting-debug-from-the-api) | `setDebugNamespace`, `disableDebug` |
 | Version | `getVersion` |
 
-Tools take the same input as their endpoints. Values from the path and the query string of an endpoint are arguments with the same name, for example `uuid`, `page`, `perPage` and `status`. The request body goes into the `body` argument. A `createTask` call with a `body`:
+Tools take the same input as their endpoints. Values from the path and the query string of an endpoint and the properties of its request body are all arguments with the same name, for example `uuid`, `page`, `name` and `command`. To create a task, an AI agent calls `createTask` like this:
 
 ```json
 {
   "name": "createTask",
   "arguments": {
-    "body": {
-      "name": "Convert interview_cam_a to ProRes",
-      "command": "-y -i ${INPUT_FILE} -c:v prores_ks -profile:v 3 ${OUTPUT_FILE}",
-      "inputFile": "/volumes/ingest/interview_cam_a.mov",
-      "outputFile": "/volumes/export/interview_cam_a_prores.mov"
-    }
+    "name": "Convert interview_cam_a to ProRes",
+    "command": "-y -i ${INPUT_FILE} -c:v prores_ks -profile:v 3 ${OUTPUT_FILE}",
+    "inputFile": "/volumes/ingest/interview_cam_a.mov",
+    "outputFile": "/volumes/export/interview_cam_a_prores.mov"
   }
 }
 ```
 
-Tools return the same JSON as their endpoints. A tool whose endpoint returns no body, for example `deleteTask`, returns `success (status 204)`.
+Tools return the same JSON as their endpoints. If a list is longer than 64 KB, the tool returns the first entries and says how many are missing. The AI agent gets the rest with `page` and `perPage`. A tool whose endpoint returns no body, for example `deleteTask`, returns `success (status 204)`.
 
 ::: info Note
 - If FFmate rejects a request, the tool returns an error that starts with `ffmate responded with status`, for example `ffmate responded with status 401` when the credentials are missing.
-- An API key with `read` access gets `ffmate responded with status 403` from every tool that creates, changes or deletes something.
+- With an [API key](/docs/api-keys.md) that only has `read` access, every tool that creates, changes or deletes something returns `ffmate responded with status 403`.
 - The API key tools only work with basic auth.
 - If the MCP server can't reach the FFmate instance, the error starts with `failed to reach ffmate`.
 :::
+
+## Resources
+
+With [resources](https://modelcontextprotocol.io/specification/2025-06-18/server/resources), an AI agent can look something up without calling a tool, for example how to write the command of a task. The MCP server has these resources:
+
+| Resource | Content |
+| --- | --- |
+| `ffmate://docs/commands` | How to write an FFmpeg command for a task |
+| `ffmate://docs/wildcards` | All [wildcards](/docs/wildcards.md), for example `${INPUT_FILE}` |
+| `ffmate://presets` | All [presets](/docs/presets.md) |
+| `ffmate://presets/{uuid}` | The preset with this `uuid` |
+| `ffmate://watchfolders` | All [watchfolders](/docs/watchfolder.md) |
+| `ffmate://tasks/{uuid}` | The [task](/docs/tasks.md) with this `uuid`, including its status and error |
+
+## Prompts
+
+Prompts are ready-made instructions that a person starts in the AI agent, so the request doesn't have to be written from scratch. The MCP server has two prompts:
+
+- **`transcode-media`** – Converts a file. The AI agent looks for a preset that fits or writes an FFmpeg command, creates the task and follows it until it's done. It takes an `input_file`, and optionally a `preset` and a `goal`, for example `H.264 MP4, 1080p, for the web`.
+- **`diagnose-task`** – Finds out why a task failed or doesn't start, and suggests a fix. It needs the `uuid` of the task.
+
+For example, `/mcp__ffmate__diagnose-task a1b2c3d4-e5f6-7890-1234-567890abcdef` starts `diagnose-task` for one task in [Claude Code](https://code.claude.com/docs/en/mcp).
 
 ## Following Tasks
 
@@ -170,14 +199,15 @@ The status of the MCP task follows the status of the task:
 | Task status | MCP task status | Status message |
 | --- | --- | --- |
 | `QUEUED`, `PRE_PROCESSING`, `POST_PROCESSING` | `working` | The task status, e.g. `QUEUED` |
-| `RUNNING` | `working` | The progress, e.g. `RUNNING 42%` |
+| `RUNNING` | `working` | The progress and, if known, the time left, e.g. `RUNNING 42% (about 3m10s left)` |
 | `DONE_SUCCESSFUL` | `completed` | `DONE_SUCCESSFUL` |
+| `DONE_ERROR` with `retries` left | `working` | The next try and the task's `error`, e.g. `RETRYING (1/3): …` |
 | `DONE_ERROR` | `completed` | `DONE_ERROR:` and the task's `error` |
 | `DONE_CANCELED` | `cancelled` | `DONE_CANCELED` |
 
-A `completed` MCP task holds the finished task as its result. For a task that ended as `DONE_ERROR`, the result is marked as an error.
+When the MCP task is `completed`, the MCP server returns the finished task as the result. For a task that ended as `DONE_ERROR`, it marks the result as an error.
 
-For a [batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch), the ID of the MCP task is `batch:` followed by the batch's `uuid`. The MCP task status stays `working` until every task in the batch is done, with a status message such as `50%: 1/2 tasks done, 1 running, 0 queued`. Once every task is done, the MCP task returns the batch and all its tasks.
+For a [batch](/docs/tasks.md#submitting-multiple-tasks-as-a-batch), the ID of the MCP task is `batch:` followed by the batch's `uuid`. The MCP task status stays `working` until every task in the batch is done, with a status message such as `50%: 1/2 tasks done, 1 running, 0 queued`. Once every task is done, the MCP server returns the batch and all its tasks as the result.
 
 ### Canceling an MCP Task
 
